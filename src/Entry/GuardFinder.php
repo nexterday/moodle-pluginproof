@@ -101,6 +101,9 @@ final class GuardFinder
                 $this->follow($call->target, [...$path, $call->target->label()], $result, $seen);
             }
         }
+        foreach ($this->calls->includes($unit) as $file) {
+            $this->follow($file, [...$path, $file->label()], $result, $seen);
+        }
     }
 
     /**

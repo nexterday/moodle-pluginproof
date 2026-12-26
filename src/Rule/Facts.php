@@ -26,6 +26,9 @@ final class Facts
     /** @var array<string, array{table: string, parameter: string, unit: Unit, line: int, write: bool, without: string[]}> Rows read by their id alone. */
     public array $rows = [];
 
+    /** @var array<string, true> Table and parameter of rows that are also read together with what they belong to. */
+    public array $compared = [];
+
     /** @var array<string, array{unit: Unit, line: int, what: string, parameter: string, near: bool, deep: bool}> Changes that a prepared link can start. */
     public array $changes = [];
 

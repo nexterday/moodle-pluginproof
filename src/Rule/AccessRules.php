@@ -245,6 +245,9 @@ final class AccessRules
     private function rows(AccessRow $row, Facts $facts): void
     {
         foreach ($row->of(Guard::TOKEN) === [] ? $facts->rows : [] as $found) {
+            if (isset($facts->compared[$found['table'] . ' ' . $found['parameter']])) {
+                continue;
+            }
             $fields = $this->schema->tables()[$found['table']] ?? [];
             $links = array_values(array_filter(
                 array_keys($fields),

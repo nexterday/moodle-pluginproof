@@ -343,7 +343,7 @@ final class Interpreter
     private function condition(Expr $condition, callable $then, callable $else, Frame $frame): int
     {
         $this->expression($condition, $frame);
-        $known = $this->core->knownAnswer($condition);
+        $known = $this->core->knownAnswer($condition) ?? $this->comparedConstants($condition, $frame);
         if ($known !== null) {
             return $known ? $then() : $else();
         }
@@ -367,6 +367,36 @@ final class Interpreter
         }
         $this->store->merge(array_values($live));
         return min($status);
+    }
+
+    private function comparedConstants(Expr $condition, Frame $frame): ?bool
+    {
+        if ($condition instanceof Expr\BinaryOp\Equal || $condition instanceof Expr\BinaryOp\Identical) {
+            return $this->isSameConstant($condition->left, $condition->right, $frame);
+        }
+        if ($condition instanceof Expr\BinaryOp\NotEqual || $condition instanceof Expr\BinaryOp\NotIdentical) {
+            $isSame = $this->isSameConstant($condition->left, $condition->right, $frame);
+            return $isSame === null ? null : !$isSame;
+        }
+        return null;
+    }
+
+    /**
+     * Compares an argument such as MYPLUGIN_FORMAT_LINK with such a constant. Null when it cannot be known.
+     */
+    private function isSameConstant(Expr $left, Expr $right, Frame $frame): ?bool
+    {
+        if (!$left instanceof Expr\Variable || !$right instanceof Expr\ConstFetch) {
+            return null;
+        }
+        $value = $this->expression($left, $frame);
+        $given = $value->constant();
+        $name = $right->name->getLast();
+        $isName = static fn(string $text): bool => preg_match('/^[A-Z][A-Z0-9]*_[A-Z0-9_]+$/', $text) === 1;
+        if ($value->states !== [] || !is_string($given) || !$isName($given) || !$isName($name)) {
+            return null;
+        }
+        return $given === $name;
     }
 
     private function loop(callable $body): void
@@ -430,6 +460,10 @@ final class Interpreter
                 continue;
             }
             $this->store->begin();
+            if ($case->cond !== null && $this->isSameConstant($statement->cond, $case->cond, $frame) === false) {
+                $this->store->end();
+                continue;
+            }
             if ($case->cond !== null) {
                 $this->narrow(new Expr\BinaryOp\Identical($statement->cond, $case->cond), true, $frame);
             }
@@ -495,6 +529,12 @@ final class Interpreter
         } elseif ($condition instanceof Expr\BinaryOp\BooleanAnd && $truth) {
             $this->narrow($condition->left, true, $frame);
             $this->narrow($condition->right, true, $frame);
+        } elseif ($condition instanceof Expr\BinaryOp\BooleanAnd) {
+            // "if ($x && !preg_match(..., $x))" is false when $x is empty or when it matches. Both are harmless.
+            $name = self::filled($condition->left);
+            if ($name !== null && self::isPatternOf($condition->right, $name)) {
+                $this->narrow($condition->right, false, $frame);
+            }
         } elseif ($condition instanceof Expr\BinaryOp\BooleanOr && !$truth) {
             $this->narrow($condition->left, false, $frame);
             $this->narrow($condition->right, false, $frame);
@@ -520,6 +560,28 @@ final class Interpreter
         } elseif ($condition instanceof Expr\FuncCall && $condition->name instanceof Node\Name && $truth) {
             $this->checkedBy($condition, $condition->name->toLowerString(), $frame);
         }
+    }
+
+    /**
+     * Name of the variable that a condition asks to be filled.
+     */
+    private static function filled(Expr $condition): ?string
+    {
+        if ($condition instanceof Expr\BooleanNot && $condition->expr instanceof Expr\Empty_) {
+            $condition = $condition->expr->expr;
+        }
+        return $condition instanceof Expr\Variable && is_string($condition->name) ? $condition->name : null;
+    }
+
+    private static function isPatternOf(Expr $condition, string $variable): bool
+    {
+        $call = $condition instanceof Expr\BooleanNot ? $condition->expr : null;
+        if (!$call instanceof Expr\FuncCall || !$call->name instanceof Node\Name) {
+            return false;
+        }
+        $subject = $call->args[1] ?? null;
+        return $call->name->toLowerString() === 'preg_match' && $subject instanceof Node\Arg
+            && $subject->value instanceof Expr\Variable && $subject->value->name === $variable;
     }
 
     private function checkedBy(Expr\FuncCall $call, string $function, Frame $frame): void

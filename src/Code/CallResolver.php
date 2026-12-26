@@ -48,6 +48,52 @@ final class CallResolver
     }
 
     /**
+     * The files of this plugin that a unit includes, such as a common beginning of all pages.
+     *
+     * @return Unit[]
+     */
+    public function includes(Unit $unit): array
+    {
+        $result = [];
+        /** @var Expr\Include_ $node */
+        foreach ($this->finder->findInstanceOf($unit->statements, Expr\Include_::class) as $node) {
+            $target = $this->included($unit, $node);
+            if ($target !== null && $target !== $unit) {
+                $result[] = $target;
+            }
+        }
+        return $result;
+    }
+
+    /**
+     * The path is mostly a constant or a variable and a text, and only the text is needed.
+     */
+    public function included(Unit $unit, Expr\Include_ $node): ?Unit
+    {
+        $text = '';
+        /** @var Node\Scalar\String_ $string */
+        foreach ($this->finder->findInstanceOf([$node->expr], Node\Scalar\String_::class) as $string) {
+            $text .= $string->value;
+        }
+        if (!str_ends_with($text, '.php') || preg_match('~(^|/)config\.php$~', $text)) {
+            return null;
+        }
+        $place = strrpos($text, '/' . $this->code->plugin->name() . '/');
+        if ($place !== false) {
+            return $this->code->units['file:' . substr($text, $place + strlen($this->code->plugin->name()) + 2)] ?? null;
+        }
+        $parts = [];
+        foreach (explode('/', dirname($unit->file->path) . '/' . $text) as $part) {
+            if ($part === '..') {
+                array_pop($parts);
+            } elseif ($part !== '' && $part !== '.') {
+                $parts[] = $part;
+            }
+        }
+        return $this->code->units['file:' . implode('/', $parts)] ?? null;
+    }
+
+    /**
      * All calls in a unit in the order of the source, including those in closures.
      *
      * @return Call[]

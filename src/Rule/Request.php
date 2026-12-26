@@ -325,11 +325,18 @@ final class Request
         $nodes = $this->finder->find(
             [$node],
             static fn(Node $n): bool => $n instanceof Expr\CallLike || $n instanceof Expr\Assign
+                || $n instanceof Expr\Include_
         );
         // Inner calls run before the assignment and before the call around them.
         foreach (array_reverse($nodes) as $part) {
             if ($part instanceof Expr\Assign) {
                 $this->assign($part, $unit, $known);
+            } elseif ($part instanceof Expr\Include_) {
+                $file = $this->analysis->calls->included($unit, $part);
+                if ($file !== null) {
+                    $this->unit($file, $known, $protected, $condition, $depth);
+                    $protected = $protected || $this->asksForKey($file);
+                }
             } elseif ($part instanceof Expr\CallLike && !$part->isFirstClassCallable()) {
                 $call = $this->calls[spl_object_id($part)] ??= $this->analysis->calls->describe($unit, $part);
                 $this->call($call, $unit, $known, $protected, $condition, $depth);
@@ -550,6 +557,7 @@ final class Request
                         'parameter' => (string) strstr($parameter, ':', true)];
                 }
             }
+            $this->compared($call, $table, $conditions, $unit, $known);
             if ($conditions instanceof Expr\Array_ && count($conditions->items) === 1) {
                 $item = $conditions->items[0];
                 $parameter = $this->requested($item->value, $unit, $known);
@@ -559,6 +567,28 @@ final class Request
                         'write' => $call->name === 'delete_records'
                             || $call->name === 'set_field'];
                 }
+            }
+        }
+    }
+
+    /**
+     * Some plugins have a function that only checks that a row belongs to a board or an activity.
+     *
+     * @param array<string, string> $known
+     */
+    private function compared(Call $call, string $table, ?Expr $conditions, Unit $unit, array $known): void
+    {
+        $isEnforced = $call->name === 'record_exists' || $this->finder->findFirst(
+            $call->node->getArgs(),
+            static fn(Node $n): bool => $n instanceof Expr\ConstFetch && $n->name->toString() === 'MUST_EXIST'
+        ) !== null;
+        if (!$isEnforced || !$conditions instanceof Expr\Array_ || count($conditions->items) < 2) {
+            return;
+        }
+        foreach ($conditions->items as $item) {
+            $parameter = $this->requested($item->value, $unit, $known);
+            if ($item->key instanceof Node\Scalar\String_ && $item->key->value === 'id' && $parameter !== null) {
+                $this->facts->compared[$table . ' ' . strstr($parameter, ':', true)] = true;
             }
         }
     }

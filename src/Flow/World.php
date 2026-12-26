@@ -134,7 +134,7 @@ final class World
                 continue;
             }
             $result->states[$state] = new Origin(
-                Origin::RECORD,
+                $origin->category === Origin::PERSON ? Origin::PERSON : Origin::RECORD,
                 $text,
                 $file,
                 $line,
