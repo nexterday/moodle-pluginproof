@@ -17,17 +17,18 @@ Early stage, version 0.1. It works and I use it, but expect rough edges, wrong f
 
 What works today:
 
-- `scan` ran over 184 plugins that are part of Moodle and 51 public plugins of other people without a crash.
+- `scan` ran over 184 plugins that are part of Moodle and about 850 public plugins of other people without a crash.
 - `prove` finds all planted faults of the [demo plugin](tests/fixtures/local_ppdemo) on a real Moodle 5.3 site, and says
   nothing about its correct pages. The same goes for `guards`.
 - Data for Moodle 4.5 to 5.3. A weekly job looks for new versions.
 
 What is still weak:
 
-- False alarms. I read every traced finding of medium or higher severity in plugins that I had not used for writing the
-  rules. In one group of 17 plugins 5 of 18 were wrong. After corrections, 6 of 57 were wrong in another group
-  of 19 plugins. The causes of these are corrected as well, so the next group may look better or not. These are small
-  samples, judged by me and not by the authors of the plugins.
+- False alarms. In the last measurement I took about 190 plugins at random from the plugin directory, which I had not used
+  for writing the rules, and read every traced finding of medium or higher severity: 14 of 65 were wrong, so about
+  one in five. In the two groups before it was 20 of 102 and 33 of 96, and the causes I found there are mostly
+  corrected. My goal is less than one in ten, and it is not reached yet. These are small samples, judged by me and not
+  by the authors of the plugins. So read a finding before you act on it, and please do not send it to an author unread.
 - Suspected findings are wrong more often. I have not measured how often.
 - How many faults it misses is not known.
 - `prove` has to guess data that fits the plugin. Pages with complicated data often stay closed without a
@@ -126,13 +127,14 @@ versions.
 
 | What | How much (version 0.1.0) |
 |---|---|
-| Unit tests | 67 tests with 259 checks, PHP 8.4 |
+| Unit tests | 67 tests with 295 checks, PHP 8.4 |
 | Tests on a real site | 2 (`prove` and `guards`), Moodle 5.3 with PostgreSQL |
 | Static analysis | PHPStan level 8, PSR-12 |
-| Trial on other code | 184 plugins of Moodle 5.3, 51 public plugins |
+| Trial on other code | 184 plugins of Moodle 5.3, about 850 public plugins |
+| Wrong traced findings (medium or higher) | 14 of 65 in about 190 random plugins |
 
 Not tested: Windows, other databases than PostgreSQL for the site, and Moodle versions other than 5.3 for `prove` and
-`guards`. These numbers do not replace a trial with your own plugin.
+`guards` (4.5 was tried once by hand). These numbers do not replace a trial with your own plugin.
 
 ## Licence
 

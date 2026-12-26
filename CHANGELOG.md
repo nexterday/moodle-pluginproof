@@ -19,3 +19,5 @@
 - Rules of your own in YAML, and `make-rule` to start one from a finding
 - Rule for secrets that are written to logs, badge file for shields.io, phar
 - Fewer false alarms for code that supports several versions of Moodle and for pages that are public on purpose
+- A missing session key check is one finding, with all changes that it leaves open
+- Bounded memory for very large plugins, and files outside of the plugin are not read
