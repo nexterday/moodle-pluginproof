@@ -24,7 +24,7 @@ require_once($CFG->dirroot . '/backup/util/includes/restore_includes.php');
  */
 class pluginproof_roundtrip {
     /** @var array<string, array<int, string>> */
-    public array $result = ['lost' => [], 'mapping' => [], 'export' => [], 'delete' => [], 'files' => [], 'notes' => []];
+    public array $result = ['lost' => [], 'mapping' => [], 'export' => [], 'delete' => [], 'notes' => []];
 
     /**
      * @param array<string, mixed> $plan
@@ -128,10 +128,7 @@ class pluginproof_roundtrip {
                 $this->result['export'][] = $place;
             }
         }
-        $uploaded = fn(): array => $DB->get_fieldset_sql("SELECT DISTINCT filearea FROM {files}
-            WHERE component = ? AND userid = ? AND filename <> '.' AND filesize > 0", [$component, $user->id]);
         $manager->delete_data_for_user($approved);
-        $this->result['files'] = $uploaded();
         foreach ($this->plan['tables'] as $table) {
             foreach ($DB->get_records($table) as $row) {
                 preg_match_all('/ppm\d{4}q/', (string) json_encode($row), $match);

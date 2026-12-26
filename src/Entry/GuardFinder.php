@@ -46,6 +46,9 @@ final class GuardFinder
     /** @var array<string, Guard[]> */
     private array $direct = [];
 
+    private const FOREIGN_CHECK = '/^(require|check|ensure|assert|verify)_?(\w+_)?'
+        . '(login|loggedin|view|access|permissions?|capability|capabilities|can_\w+)$/';
+
     public function __construct(private readonly CodeBase $code, private readonly CallResolver $calls)
     {
     }
@@ -147,6 +150,10 @@ final class GuardFinder
         if ($call->isMethod('delete_area_files', 'create_file_from_string', 'create_file_from_pathname')) {
             return [Guard::WRITE, 'files', true];
         }
+        // An object of another plugin, such as the activity that a subplugin belongs to. What it checks is not known.
+        if (!$call->node instanceof Expr\New_ && preg_match(self::FOREIGN_CHECK, $call->name)) {
+            return [Guard::LOGIN, $call->name . '() of other code', false];
+        }
         return null;
     }
 
@@ -157,6 +164,8 @@ final class GuardFinder
     {
         return match ($call->name) {
             'require_login', 'require_course_login' => [Guard::LOGIN, $call->name, true],
+            // Functions of Moodle that call require_login() themselves.
+            'useredit_setup_preference_page' => [Guard::LOGIN, $call->name, true],
             'require_user_key_login' => [Guard::LOGIN, $call->name, true],
             // Checks login, context and the right to see the question itself.
             'question_pluginfile' => [Guard::LOGIN, $call->name, true],

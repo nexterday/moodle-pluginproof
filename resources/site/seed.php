@@ -242,7 +242,9 @@ class pluginproof_seed {
      */
     private function choice(string $name, database_column_info $column): string|int|null {
         $isText = in_array($column->meta_type, ['C', 'X'], true);
-        if ($column->has_default || ($isText && ($column->meta_type === 'X' || (int) $column->max_length > 100))) {
+        // Moodle gives required text fields an empty default, which is no real choice.
+        $hasDefault = $column->has_default && (string) $column->default_value !== '';
+        if ($hasDefault || ($isText && ($column->meta_type === 'X' || (int) $column->max_length > 100))) {
             return null;
         }
         foreach ($this->choices[$name] ?? [] as $value) {

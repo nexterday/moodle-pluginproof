@@ -20,6 +20,9 @@ declare(strict_types=1);
  */
 class pluginproof_probe {
     private const PARALLEL = 6;
+
+    /** Requests that are sent a second time after a server error, at most. */
+    private const REPEATED = 40;
     private const MAX_SETS = 6;
     private const ROLES = ['visitor', 'unenrolled', 'student', 'peer', 'groupteacher', 'teacher', 'manager', 'admin'];
 
@@ -177,6 +180,7 @@ class pluginproof_probe {
     public function run(): void {
         $multi = curl_multi_init();
         $open = [];
+        $again = [];
         $requests = $this->requests();
         do {
             while (count($open) < self::PARALLEL && $requests->valid()) {
@@ -191,10 +195,31 @@ class pluginproof_probe {
             while ($done = curl_multi_info_read($multi)) {
                 [$curl, $request] = $open[spl_object_id($done['handle'])];
                 unset($open[spl_object_id($done['handle'])]);
-                $this->note($request, $curl);
+                if (self::isBroken($curl) && count($again) < self::REPEATED) {
+                    $again[] = $request;
+                } else {
+                    $this->note($request, $curl);
+                }
                 curl_multi_remove_handle($multi, $curl);
             }
         } while ($open !== [] || $requests->valid());
+        // A server with too much to do can fail once. A fault of the page comes back when it is asked alone.
+        foreach ($again as $request) {
+            $curl = $this->handle($request[1], $request[2], $request[3]);
+            curl_multi_add_handle($multi, $curl);
+            do {
+                curl_multi_exec($multi, $running);
+                curl_multi_select($multi, 0.2);
+            } while ($running > 0);
+            curl_multi_info_read($multi);
+            $this->note($request, $curl);
+            curl_multi_remove_handle($multi, $curl);
+        }
+    }
+
+    private static function isBroken(CurlHandle $curl): bool {
+        $status = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+        return $status === 0 || $status >= 500;
     }
 
     /**

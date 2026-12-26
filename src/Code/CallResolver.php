@@ -39,6 +39,9 @@ final class CallResolver
 
     private readonly NodeFinder $finder;
 
+    /** @var array<string, ?string> */
+    private array $returnTypes = [];
+
     public function __construct(private readonly CodeBase $code)
     {
         $this->finder = new NodeFinder();
@@ -139,13 +142,38 @@ final class CallResolver
         }
         if ($expr instanceof Expr\CallLike) {
             $call = $this->describe($unit, $expr);
-            $type = $call->target === null ? null : CodeBase::typeName($call->target->node?->getReturnType());
+            $type = $call->target === null ? null : $this->returnType($call->target);
             if ($type === 'self' || $type === 'static') {
                 return $call->class ?? $call->target->class?->key();
             }
             return $type;
         }
         return null;
+    }
+
+    /**
+     * Older code declares no return type. The class is then taken from the returned values, if they agree.
+     */
+    private function returnType(Unit $unit): ?string
+    {
+        $declared = $unit->node?->getReturnType();
+        if ($declared !== null) {
+            return CodeBase::typeName($declared);
+        }
+        if (array_key_exists($unit->id, $this->returnTypes)) {
+            return $this->returnTypes[$unit->id];
+        }
+        // Stays null while the function is looked at, because functions can call each other.
+        $this->returnTypes[$unit->id] = null;
+        $types = [];
+        /** @var Node\Stmt\Return_ $return */
+        foreach ($this->finder->findInstanceOf($unit->statements, Node\Stmt\Return_::class) as $return) {
+            $type = $return->expr === null ? null : $this->typeOf($unit, $return->expr);
+            if ($type !== null && $this->code->classInfo($type) !== null) {
+                $types[$type] = true;
+            }
+        }
+        return $this->returnTypes[$unit->id] = count($types) === 1 ? (string) array_key_first($types) : null;
     }
 
     public function className(Unit $unit, Node\Name $name): ?string

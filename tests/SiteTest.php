@@ -72,5 +72,6 @@ final class SiteTest extends TestCase
         }
         sort($found);
         self::assertSame($expected, array_values(array_unique($found)), $text);
+        self::assertStringNotContainsString('refused every request', $text);
     }
 }
