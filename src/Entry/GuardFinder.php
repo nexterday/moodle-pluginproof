@@ -46,8 +46,8 @@ final class GuardFinder
     /** @var array<string, Guard[]> */
     private array $direct = [];
 
-    private const FOREIGN_CHECK = '/^(require|check|ensure|assert|verify)_?(\w+_)?'
-        . '(login|loggedin|view|access|permissions?|capability|capabilities|can_\w+)$/';
+    private const FOREIGN_CHECK = '/^(require_\w+|(check|ensure|assert|verify)_?(\w+_)?'
+        . '(login|loggedin|view|access|permissions?|capability|capabilities|can_\w+))$/';
 
     public function __construct(private readonly CodeBase $code, private readonly CallResolver $calls)
     {
