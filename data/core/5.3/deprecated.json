@@ -1,0 +1,1694 @@
+{
+    "class assign_course_index_summary": {
+        "since": "5.0",
+        "replacement": ""
+    },
+    "class core\\aws\\admin_settings_aws_region": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "class core\\aws\\aws_helper": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "class core\\aws\\client_factory": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "class core_badges\\reportbuilder\\local\\systemreports\\course_badges": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "class core_badges_assertion": {
+        "since": "5.1",
+        "replacement": "\\core_badges\\achievement_credential"
+    },
+    "class core_course\\reportbuilder\\local\\formatters\\enrolment": {
+        "since": "5.2",
+        "replacement": ""
+    },
+    "class core_courseformat\\external\\create_module": {
+        "since": "5.0",
+        "replacement": ""
+    },
+    "class core_question\\output\\switch_question_bank": {
+        "since": "",
+        "replacement": "core_question"
+    },
+    "class core_webservice\\token_filter": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "class core_webservice\\token_table": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "class enrol_guest_enrol_form": {
+        "since": "5.0",
+        "replacement": "enrol_guest\\form\\enrol_form"
+    },
+    "class enrol_self_enrol_form": {
+        "since": "5.0",
+        "replacement": "enrol_self\\form\\enrol_form"
+    },
+    "class list_item": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "class mod_assign\\event\\marker_updated": {
+        "since": "5.3",
+        "replacement": ""
+    },
+    "class mod_assign_grading_batch_operations_form": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "class mod_book\\event\\course_module_instance_list_viewed": {
+        "since": "5.1",
+        "replacement": "\\core\\event\\course_resources_list_viewed"
+    },
+    "class mod_choice\\event\\answer_updated": {
+        "since": "3.2",
+        "replacement": ""
+    },
+    "class mod_folder\\event\\course_module_instance_list_viewed": {
+        "since": "5.1",
+        "replacement": "core\\event\\course_resources_list_viewed"
+    },
+    "class mod_imscp\\event\\course_module_instance_list_viewed": {
+        "since": "5.1",
+        "replacement": "core\\event\\course_resources_list_viewed"
+    },
+    "class mod_page\\event\\course_module_instance_list_viewed": {
+        "since": "5.1",
+        "replacement": "core\\event\\course_resources_list_viewed"
+    },
+    "class mod_quiz\\question\\qubaids_for_quiz_user": {
+        "since": "",
+        "replacement": "qubaids_for_users_attempts"
+    },
+    "class mod_resource\\event\\course_module_instance_list_viewed": {
+        "since": "5.1",
+        "replacement": "core\\event\\course_resources_list_viewed"
+    },
+    "class mod_url\\event\\course_module_instance_list_viewed": {
+        "since": "5.1",
+        "replacement": "\\core\\event\\course_resources_list_viewed"
+    },
+    "class moodle_list": {
+        "since": "",
+        "replacement": ""
+    },
+    "class moodlequickform_selectwithlink": {
+        "since": "3.2",
+        "replacement": ""
+    },
+    "class qbank_managecategories\\question_category_list": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "class qbank_managecategories\\question_category_list_item": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "class qbank_managecategories\\question_category_object": {
+        "since": "4.5",
+        "replacement": "\\core_question\\category_manager"
+    },
+    "class quiz_statistics\\event\\observer\\attempt_submitted": {
+        "since": "4.4",
+        "replacement": ""
+    },
+    "class quiz_statistics\\quiz_attempt_deleted": {
+        "since": "4.4",
+        "replacement": ""
+    },
+    "class tool_brickfield\\local\\htmlchecker\\common\\brickfield_accessibility_dom_element": {
+        "since": "",
+        "replacement": ""
+    },
+    "function ajax_capture_output": {
+        "since": "5.1",
+        "replacement": "\\core\\ajax::capture_output()"
+    },
+    "function ajax_check_captured_output": {
+        "since": "5.1",
+        "replacement": "\\core\\ajax::check_captured_output()"
+    },
+    "function badges_get_default_issuer": {
+        "since": "5.2",
+        "replacement": ""
+    },
+    "function calendar_add_month": {
+        "since": "5.0",
+        "replacement": "\\core_calendar\\type_factory::get_calendar_instance()"
+    },
+    "function calendar_day_representation": {
+        "since": "5.0",
+        "replacement": "\\core_calendar\\output\\humandate"
+    },
+    "function calendar_events_by_day": {
+        "since": "5.0",
+        "replacement": "calendar_events_by_day"
+    },
+    "function calendar_format_event_time": {
+        "since": "5.0",
+        "replacement": "\\core_calendar\\output\\humantimeperiod"
+    },
+    "function calendar_get_courselink": {
+        "since": "5.0",
+        "replacement": "calendar_get_courselink"
+    },
+    "function calendar_sub_month": {
+        "since": "5.0",
+        "replacement": "\\core_calendar\\type_factory::get_calendar_instance()"
+    },
+    "function calendar_time_representation": {
+        "since": "5.0",
+        "replacement": "\\core_calendar\\output\\humandate"
+    },
+    "function can_view_user_details_cap": {
+        "since": "5.3",
+        "replacement": "\\core\\user::can_view_user_details_cap()"
+    },
+    "function check_igbinary322_version": {
+        "since": "5.0",
+        "replacement": ""
+    },
+    "function course_delete_module": {
+        "since": "5.2",
+        "replacement": "core_courseformat\\local\\cmactions::delete"
+    },
+    "function course_format_ajax_support": {
+        "since": "5.0",
+        "replacement": ""
+    },
+    "function course_get_cm_edit_actions": {
+        "since": "5.0",
+        "replacement": "core_courseformat\\output\\local\\content\\cm\\controlmenu"
+    },
+    "function course_module_flag_for_async_deletion": {
+        "since": "5.2",
+        "replacement": "core_courseformat\\local\\cmactions::delete_async"
+    },
+    "function course_set_marker": {
+        "since": "5.2",
+        "replacement": "core_courseformat\\local\\sectionactions::set_marker"
+    },
+    "function data_export_csv": {
+        "since": "4.3",
+        "replacement": "\\mod_data\\local\\exporter\\csv_entries_exporter"
+    },
+    "function data_export_ods": {
+        "since": "4.3",
+        "replacement": "\\mod_data\\local\\exporter\\ods_entries_exporter"
+    },
+    "function data_export_xls": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "function data_get_exportdata": {
+        "since": "4.3",
+        "replacement": "\\mod_data\\local\\exporter\\utils::data_exportdata"
+    },
+    "function data_import_csv": {
+        "since": "4.3",
+        "replacement": "\\mod_data\\local\\importer\\csv_importer::import_csv"
+    },
+    "function disable_output_buffering": {
+        "since": "4.5",
+        "replacement": "This"
+    },
+    "function dndupload_add_to_course": {
+        "since": "5.0",
+        "replacement": "core_courformat::base"
+    },
+    "function duplicate_module": {
+        "since": "5.2",
+        "replacement": "core_courseformat\\local\\cmactions"
+    },
+    "function endecrypt": {
+        "since": "4.5",
+        "replacement": "\\core\\encryption"
+    },
+    "function external_create_service_token": {
+        "since": "4.4",
+        "replacement": "\\core_external\\util::generate_token"
+    },
+    "function external_delete_descriptions": {
+        "since": "4.4",
+        "replacement": "\\core_external\\util::delete_service_descriptions"
+    },
+    "function external_format_string": {
+        "since": "4.4",
+        "replacement": "\\core_external\\util::format_string"
+    },
+    "function external_format_text": {
+        "since": "4.4",
+        "replacement": "\\core_external\\util::format_text"
+    },
+    "function external_generate_token": {
+        "since": "4.4",
+        "replacement": "\\core_external\\util::generate_token"
+    },
+    "function external_generate_token_for_current_user": {
+        "since": "4.4",
+        "replacement": "\\core_external\\util::generate_token_for_current_user"
+    },
+    "function external_log_token_request": {
+        "since": "4.4",
+        "replacement": "\\core_external\\util::log_token_request"
+    },
+    "function external_validate_format": {
+        "since": "4.4",
+        "replacement": "\\core_external\\util::validate_format"
+    },
+    "function feedback_check_is_switchrole": {
+        "since": "4.5",
+        "replacement": "is_role_switched"
+    },
+    "function feedback_init_feedback_session": {
+        "since": "5.2",
+        "replacement": ""
+    },
+    "function file_encode_url": {
+        "since": "5.1",
+        "replacement": "core\\url"
+    },
+    "function forum_tp_get_untracked_forums": {
+        "since": "5.1",
+        "replacement": ""
+    },
+    "function get_component_directory": {
+        "since": "4.5",
+        "replacement": "core_component::get_component_directory"
+    },
+    "function get_core_subsystems": {
+        "since": "4.5",
+        "replacement": "core_component::get_core_subsystems"
+    },
+    "function get_next_version": {
+        "since": "",
+        "replacement": "\\core_question\\versions::get_next_version()"
+    },
+    "function get_plugin_directory": {
+        "since": "4.5",
+        "replacement": "core_component::get_plugin_directory"
+    },
+    "function get_plugin_list": {
+        "since": "4.5",
+        "replacement": "core_component::get_plugin_list"
+    },
+    "function get_plugin_list_with_class": {
+        "since": "4.5",
+        "replacement": "core_component::get_plugin_list_with_class"
+    },
+    "function get_plugin_types": {
+        "since": "4.5",
+        "replacement": "core_component::get_plugin_types"
+    },
+    "function imagecopybicubic": {
+        "since": "5.0",
+        "replacement": "imagecopyresampled"
+    },
+    "function is_url_deprecated": {
+        "since": "",
+        "replacement": ""
+    },
+    "function lti_build_standard_request": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "function lti_get_lti_types_by_course": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "function mod_quiz_output_fragment_switch_question_bank": {
+        "since": "5.2",
+        "replacement": "core_question\\route\\api\\bank::switcher"
+    },
+    "function moodle_process_email": {
+        "since": "5.0",
+        "replacement": ""
+    },
+    "function move_group_override": {
+        "since": "5.3",
+        "replacement": "\\mod_assign\\override_manager::move_group_override"
+    },
+    "function move_section_to": {
+        "since": "5.2",
+        "replacement": "core_courseformat\\local\\sectionactions"
+    },
+    "function moveto_module": {
+        "since": "5.2",
+        "replacement": "core_courseformat\\local\\cmactions"
+    },
+    "function normalize_component": {
+        "since": "4.5",
+        "replacement": "core_component::normalize_component"
+    },
+    "function print_grade_menu": {
+        "since": "4.5",
+        "replacement": "This"
+    },
+    "function print_graded_users_selector": {
+        "since": "5.0",
+        "replacement": "grade_get_graded_users_select()"
+    },
+    "function question_delete_course": {
+        "since": "5.0",
+        "replacement": "This"
+    },
+    "function question_delete_course_category": {
+        "since": "5.0",
+        "replacement": "This"
+    },
+    "function question_make_default_categories": {
+        "since": "5.0",
+        "replacement": "This"
+    },
+    "function rc4decrypt": {
+        "since": "4.5",
+        "replacement": "\\core\\encryption::decrypt"
+    },
+    "function rc4encrypt": {
+        "since": "4.5",
+        "replacement": "\\core\\encryption::encrypt"
+    },
+    "function reorder_group_overrides": {
+        "since": "5.3",
+        "replacement": "\\mod_assign\\override_manager::reorder_group_overrides"
+    },
+    "function reorder_sections": {
+        "since": "5.2",
+        "replacement": ""
+    },
+    "function reset_password_and_mail": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "function resource_print_heading": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function resource_print_intro": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function set_coursemodule_groupmode": {
+        "since": "5.2",
+        "replacement": "core_courseformat\\local\\cmactions"
+    },
+    "function set_section_visible": {
+        "since": "5.2",
+        "replacement": "core_courseformat\\local\\sectionactions::set_visibility"
+    },
+    "function upgrade_ensure_not_running": {
+        "since": "5.2",
+        "replacement": "Use"
+    },
+    "function url_print_heading": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function url_print_intro": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function user_add_password_history": {
+        "since": "5.3",
+        "replacement": "\\core\\user::add_password_history()"
+    },
+    "function user_can_view_profile": {
+        "since": "5.3",
+        "replacement": "\\core\\user::can_view_profile()"
+    },
+    "function user_convert_text_to_menu_items": {
+        "since": "5.3",
+        "replacement": "\\core\\user::convert_text_to_menu_items()"
+    },
+    "function user_count_login_failures": {
+        "since": "5.3",
+        "replacement": "\\core\\user::count_login_failures()"
+    },
+    "function user_create_user": {
+        "since": "5.3",
+        "replacement": "\\core\\user::create_user()"
+    },
+    "function user_delete_user": {
+        "since": "5.3",
+        "replacement": "\\core\\user::delete_user()"
+    },
+    "function user_edit_map_field_purpose": {
+        "since": "5.3",
+        "replacement": "\\core\\user::edit_map_field_purpose()"
+    },
+    "function user_get_course_lastaccess_sql": {
+        "since": "5.3",
+        "replacement": "\\core\\user::get_course_lastaccess_sql()"
+    },
+    "function user_get_default_fields": {
+        "since": "5.3",
+        "replacement": "\\core\\user::get_default_fields()"
+    },
+    "function user_get_default_homepage_options": {
+        "since": "5.3",
+        "replacement": "\\core\\user::get_default_homepage_options()"
+    },
+    "function user_get_lastaccess_sql": {
+        "since": "5.3",
+        "replacement": "\\core\\user::get_lastaccess_sql()"
+    },
+    "function user_get_tagged_users": {
+        "since": "5.3",
+        "replacement": "\\core\\user::get_tagged_users()"
+    },
+    "function user_get_user_details": {
+        "since": "5.3",
+        "replacement": "\\core\\user::get_user_details()"
+    },
+    "function user_get_user_details_courses": {
+        "since": "5.3",
+        "replacement": "\\core\\user::get_user_details_courses()"
+    },
+    "function user_get_user_lastaccess_sql": {
+        "since": "5.3",
+        "replacement": "\\core\\user::get_user_lastaccess_sql()"
+    },
+    "function user_get_user_navigation_info": {
+        "since": "5.3",
+        "replacement": "\\core\\user::get_user_navigation_info()"
+    },
+    "function user_get_users_by_id": {
+        "since": "5.3",
+        "replacement": "\\core\\user::get_users_by_id()"
+    },
+    "function user_is_previously_used_password": {
+        "since": "5.3",
+        "replacement": "\\core\\user::is_previously_used_password()"
+    },
+    "function user_list_view": {
+        "since": "5.3",
+        "replacement": "\\core\\user::list_view()"
+    },
+    "function user_mygrades_url": {
+        "since": "5.3",
+        "replacement": "\\core\\user::mygrades_url()"
+    },
+    "function user_process_profile_callbacks": {
+        "since": "5.3",
+        "replacement": "\\core\\user::process_profile_callbacks()"
+    },
+    "function user_remove_user_device": {
+        "since": "5.3",
+        "replacement": "\\core\\user::remove_user_device()"
+    },
+    "function user_update_device_public_key": {
+        "since": "5.3",
+        "replacement": "\\core_user\\devicekey::update_device_public_key()"
+    },
+    "function user_update_user": {
+        "since": "5.3",
+        "replacement": "\\core\\user::update_user()"
+    },
+    "function xmldb_bigbluebuttonbn_add_change_field": {
+        "since": "",
+        "replacement": ""
+    },
+    "function xmldb_bigbluebuttonbn_index_table": {
+        "since": "",
+        "replacement": ""
+    },
+    "method antivirus_clamav\\scanner::scan_data_execute_unixsocket": {
+        "since": "3.9",
+        "replacement": ""
+    },
+    "method antivirus_clamav\\scanner::scan_file_execute_unixsocket": {
+        "since": "3.9",
+        "replacement": ""
+    },
+    "method assign::delete_all_overrides": {
+        "since": "5.3",
+        "replacement": "\\mod_assign\\override_manager::delete_all_overrides"
+    },
+    "method assign::delete_override": {
+        "since": "5.3",
+        "replacement": "\\mod_assign\\override_manager::delete_overrides_by_id"
+    },
+    "method assign::get_allocated_markers": {
+        "since": "5.3",
+        "replacement": "assign::get_marker_allocations()"
+    },
+    "method assign::process_save_grading_options": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method assign::update_allocated_markers": {
+        "since": "5.3",
+        "replacement": "assign::update_marker_allocations()"
+    },
+    "method assign_course_index_summary::__construct": {
+        "since": "5.0",
+        "replacement": ""
+    },
+    "method assign_course_index_summary::add_assign_info": {
+        "since": "5.0",
+        "replacement": ""
+    },
+    "method assign_feedback_plugin::get_grading_batch_operations": {
+        "since": "4.5",
+        "replacement": "get_grading_batch_operation_details"
+    },
+    "method assign_files::preprocess": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method assign_grading_table::col_picture": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method assign_grading_table::col_userid": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method auth_plugin_db::clean_data": {
+        "since": "3.1",
+        "replacement": "core_user::clean_data()"
+    },
+    "method base_testcase::assertnottag": {
+        "since": "3.0",
+        "replacement": ""
+    },
+    "method base_testcase::asserttag": {
+        "since": "3.0",
+        "replacement": ""
+    },
+    "method comment_manager::__construct": {
+        "since": "5.1",
+        "replacement": "core_comment\\manager"
+    },
+    "method comment_manager::get_component_comments_since": {
+        "since": "5.1",
+        "replacement": "core_comment\\manager::get_component_comments_since"
+    },
+    "method comment_manager::print_comments": {
+        "since": "4.2",
+        "replacement": ""
+    },
+    "method core\\aws\\admin_settings_aws_region::output_html": {
+        "since": "4.5",
+        "replacement": "admin_settings_aws_region::output_html()"
+    },
+    "method core\\aws\\aws_helper::add_proxy_when_required": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method core\\aws\\aws_helper::configure_client_proxy": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method core\\aws\\aws_helper::get_proxy_string": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method core\\aws\\client_factory::get_client": {
+        "since": "4.5",
+        "replacement": "aws_helper::configure_client_proxy()"
+    },
+    "method core\\event\\base::can_view": {
+        "since": "2.7",
+        "replacement": ""
+    },
+    "method core\\hub\\api::add_screenshot": {
+        "since": "3.8",
+        "replacement": ""
+    },
+    "method core\\hub\\api::download_course_backup": {
+        "since": "3.8",
+        "replacement": ""
+    },
+    "method core\\hub\\api::get_courses": {
+        "since": "3.8",
+        "replacement": ""
+    },
+    "method core\\hub\\api::register_course": {
+        "since": "3.8",
+        "replacement": ""
+    },
+    "method core\\hub\\api::unregister_courses": {
+        "since": "3.8",
+        "replacement": ""
+    },
+    "method core\\hub\\api::upload_course_backup": {
+        "since": "3.8",
+        "replacement": ""
+    },
+    "method core\\hub\\registration::get_dataroot_size": {
+        "since": "5.3",
+        "replacement": "get_filepool_usage"
+    },
+    "method core\\hub\\registration::get_moodlenet_info": {
+        "since": "5.2",
+        "replacement": ""
+    },
+    "method core\\navigation\\global_navigation::load_section_activities": {
+        "since": "4.5",
+        "replacement": "load_section_activities_navigation"
+    },
+    "method core\\navigation\\navigation_node::build_flat_navigation_list": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method core\\output\\comboboxsearch::get_template": {
+        "since": "4.5",
+        "replacement": "named_templatable::get_template_name()"
+    },
+    "method core\\output\\core_renderer::render_action_menu_filler": {
+        "since": "4.5",
+        "replacement": "render_action_menu__filler"
+    },
+    "method core\\output\\core_renderer::render_action_menu_link": {
+        "since": "4.5",
+        "replacement": "render_action_menu__link"
+    },
+    "method core\\output\\core_renderer::render_action_menu_primary": {
+        "since": "4.5",
+        "replacement": "render_action_menu__link_primary"
+    },
+    "method core\\output\\core_renderer::render_action_menu_secondary": {
+        "since": "4.5",
+        "replacement": "render_action_menu__link_secondary"
+    },
+    "method core\\output\\core_renderer::render_context_header": {
+        "since": "4.5",
+        "replacement": "core_renderer::render"
+    },
+    "method core\\output\\core_renderer::sr_text": {
+        "since": "5.0",
+        "replacement": "core_renderer::visually_hidden_text()"
+    },
+    "method core\\output\\mustache_helper_collection::strip_blacklisted_helpers": {
+        "since": "3.10",
+        "replacement": "strip_disallowed_helpers"
+    },
+    "method core\\output\\renderer_base::pix_url": {
+        "since": "3.3",
+        "replacement": ""
+    },
+    "method core\\output\\requirements\\page_requirements_manager::data_for_js": {
+        "since": "",
+        "replacement": ""
+    },
+    "method core\\output\\requirements\\page_requirements_manager::js_function_call": {
+        "since": "",
+        "replacement": ""
+    },
+    "method core\\output\\theme_config::pix_url": {
+        "since": "3.3",
+        "replacement": ""
+    },
+    "method core\\output\\user_picture::fields": {
+        "since": "3.11",
+        "replacement": ""
+    },
+    "method core\\session\\manager::kill_all_sessions": {
+        "since": "4.5",
+        "replacement": "destroy_all"
+    },
+    "method core\\session\\manager::kill_session": {
+        "since": "4.5",
+        "replacement": "destroy"
+    },
+    "method core\\session\\manager::kill_sessions_for_auth_plugin": {
+        "since": "4.5",
+        "replacement": "destroy_by_auth_plugin"
+    },
+    "method core\\session\\manager::kill_user_sessions": {
+        "since": "4.5",
+        "replacement": "destroy_user_sessions"
+    },
+    "method core\\task\\manager::task_is_scheduled": {
+        "since": "5.3",
+        "replacement": "manager::get_queued_adhoc_task_record()"
+    },
+    "method core_admin\\setting\\setting\\num_course_sections::__construct": {
+        "since": "5.1",
+        "replacement": "admin_setting_configtext"
+    },
+    "method core_admin_renderer::admin_notifications_page": {
+        "since": "5.3",
+        "replacement": "notifications_page"
+    },
+    "method core_admin_renderer::campaign_content": {
+        "since": "5.3",
+        "replacement": ""
+    },
+    "method core_admin_renderer::marketplace_integration_notice": {
+        "since": "5.3",
+        "replacement": ""
+    },
+    "method core_admin_renderer::services_and_support_content": {
+        "since": "5.3",
+        "replacement": ""
+    },
+    "method core_admin_renderer::upgradekey_form_page": {
+        "since": "5.2",
+        "replacement": ""
+    },
+    "method core_admin_renderer::userfeedback_encouragement": {
+        "since": "5.3",
+        "replacement": ""
+    },
+    "method core_ai\\table\\aiprovider_management_table::get_action_url": {
+        "since": "5.0",
+        "replacement": ""
+    },
+    "method core_ai\\table\\aiprovider_management_table::get_plugintype": {
+        "since": "5.0",
+        "replacement": ""
+    },
+    "method core_badges\\reportbuilder\\local\\systemreports\\course_badges::add_columns": {
+        "since": "4.5",
+        "replacement": "course_badges::add_columns"
+    },
+    "method core_badges\\reportbuilder\\local\\systemreports\\course_badges::add_filters": {
+        "since": "4.5",
+        "replacement": "course_badges::add_filters"
+    },
+    "method core_badges\\reportbuilder\\local\\systemreports\\course_badges::can_view": {
+        "since": "4.5",
+        "replacement": "course_badges::can_view"
+    },
+    "method core_badges\\reportbuilder\\local\\systemreports\\course_badges::initialise": {
+        "since": "4.5",
+        "replacement": "course_badges::initialise"
+    },
+    "method core_badges_assertion::__construct": {
+        "since": "5.1",
+        "replacement": "\\core_badges\\achievement_credential::instance()"
+    },
+    "method core_badges_assertion::embed_data_badge_version2": {
+        "since": "5.1",
+        "replacement": ""
+    },
+    "method core_badges_assertion::get_alignments": {
+        "since": "5.1",
+        "replacement": "\\core_badges\\local\\backpack\\ob\\badge_exporter_interface::export_alignments"
+    },
+    "method core_badges_assertion::get_assertion_hash": {
+        "since": "5.1",
+        "replacement": "\\core_badges\\achievement_credential::get_hash()"
+    },
+    "method core_badges_assertion::get_badge_assertion": {
+        "since": "5.1",
+        "replacement": "\\core_badges\\local\\backpack\\helper::export_achievement_credential"
+    },
+    "method core_badges_assertion::get_badge_class": {
+        "since": "5.1",
+        "replacement": "\\core_badges\\local\\backpack\\helper::export_credential"
+    },
+    "method core_badges_assertion::get_badge_id": {
+        "since": "5.1",
+        "replacement": "\\core_badges\\achievement_credential::get_badge_id()"
+    },
+    "method core_badges_assertion::get_criteria_badge_class": {
+        "since": "5.1",
+        "replacement": "\\core_badges\\local\\backpack\\ob\\badge_exporter_interface::export_criteria"
+    },
+    "method core_badges_assertion::get_endorsement": {
+        "since": "5.1",
+        "replacement": ""
+    },
+    "method core_badges_assertion::get_issuer": {
+        "since": "5.1",
+        "replacement": "\\core_badges\\local\\backpack\\helper::export_issuer"
+    },
+    "method core_badges_assertion::get_related_badges": {
+        "since": "5.1",
+        "replacement": "\\core_badges\\local\\backpack\\ob\\badge_exporter_interface::export_related_badges"
+    },
+    "method core_badges_assertion::get_tags": {
+        "since": "5.1",
+        "replacement": ""
+    },
+    "method core_cache\\dummy_cachestore::cleanup": {
+        "since": "3.2",
+        "replacement": ""
+    },
+    "method core_calendar\\external\\calendar_event_exporter::get_module_timestamp_max_limit": {
+        "since": "3.6",
+        "replacement": "get_timestamp_max_limit()"
+    },
+    "method core_calendar\\external\\calendar_event_exporter::get_module_timestamp_min_limit": {
+        "since": "3.6",
+        "replacement": "get_timestamp_min_limit()"
+    },
+    "method core_comment\\manager::get_compontent": {
+        "since": "2.9",
+        "replacement": ""
+    },
+    "method core_course\\external\\course_summary_exporter::coursecolor": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "method core_course\\external\\course_summary_exporter::get_course_pattern": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "method core_course\\reportbuilder\\local\\formatters\\completion::get_days": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method core_course\\reportbuilder\\local\\formatters\\enrolment::enrolment_status": {
+        "since": "5.2",
+        "replacement": ""
+    },
+    "method core_course\\reportbuilder\\local\\formatters\\enrolment::enrolment_values": {
+        "since": "5.2",
+        "replacement": ""
+    },
+    "method core_course_category::count_all": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "method core_course_external::edit_module": {
+        "since": "5.0",
+        "replacement": ""
+    },
+    "method core_course_external::edit_module_parameters": {
+        "since": "5.0",
+        "replacement": ""
+    },
+    "method core_course_external::edit_module_returns": {
+        "since": "5.0",
+        "replacement": ""
+    },
+    "method core_course_external::edit_section": {
+        "since": "5.0",
+        "replacement": ""
+    },
+    "method core_course_external::edit_section_parameters": {
+        "since": "5.0",
+        "replacement": ""
+    },
+    "method core_course_external::edit_section_returns": {
+        "since": "5.0",
+        "replacement": ""
+    },
+    "method core_course_external::get_course_content_items": {
+        "since": "5.1",
+        "replacement": ""
+    },
+    "method core_course_external::get_course_content_items_parameters": {
+        "since": "5.1",
+        "replacement": ""
+    },
+    "method core_course_external::get_course_content_items_returns": {
+        "since": "5.1",
+        "replacement": ""
+    },
+    "method core_course_external::get_module": {
+        "since": "5.0",
+        "replacement": ""
+    },
+    "method core_course_external::get_module_parameters": {
+        "since": "5.0",
+        "replacement": ""
+    },
+    "method core_course_external::get_module_returns": {
+        "since": "5.0",
+        "replacement": ""
+    },
+    "method core_course_renderer::course_activitychooser": {
+        "since": "5.1",
+        "replacement": ""
+    },
+    "method core_course_renderer::course_category_tree": {
+        "since": "2.5",
+        "replacement": ""
+    },
+    "method core_course_renderer::course_section_add_cm_control": {
+        "since": "5.1",
+        "replacement": "section_add_cm_controls"
+    },
+    "method core_courseformat\\base::get_max_sections": {
+        "since": "5.1",
+        "replacement": ""
+    },
+    "method core_courseformat\\base::get_non_ajax_cm_action_url": {
+        "since": "5.0",
+        "replacement": "core_courseformat\\base::get_update_url"
+    },
+    "method core_courseformat\\base::get_return_section": {
+        "since": "5.3",
+        "replacement": "base::get_page_section"
+    },
+    "method core_courseformat\\external\\create_module::execute": {
+        "since": "5.0",
+        "replacement": ""
+    },
+    "method core_courseformat\\external\\create_module::execute_parameters": {
+        "since": "5.0",
+        "replacement": ""
+    },
+    "method core_courseformat\\external\\create_module::execute_returns": {
+        "since": "5.0",
+        "replacement": ""
+    },
+    "method core_courseformat\\hook_listener::before_course_viewed": {
+        "since": "5.0",
+        "replacement": "core_courseformat\\hook\\hook_listener::before_course_viewed"
+    },
+    "method core_courseformat\\output\\local\\content\\addsection::get_num_sections_data": {
+        "since": "5.1",
+        "replacement": ""
+    },
+    "method core_courseformat\\output\\local\\content\\cm\\controlmenu::cm_control_items": {
+        "since": "5.0",
+        "replacement": "get_cm_control_items"
+    },
+    "method core_courseformat\\output\\local\\content\\cm\\delegatedcontrolmenu::delegated_control_items_legacy": {
+        "since": "5.0",
+        "replacement": "delegated_control_items"
+    },
+    "method core_courseformat\\output\\local\\content\\section\\controlmenu::get_section_movedown_item": {
+        "since": "5.0",
+        "replacement": "core_courseformat\\output\\local\\content\\section::get_section_movesection_item"
+    },
+    "method core_courseformat\\output\\local\\content\\section\\controlmenu::get_section_moveup_item": {
+        "since": "5.0",
+        "replacement": "core_courseformat\\output\\local\\content\\section::get_section_movesection_item"
+    },
+    "method core_courseformat\\output\\local\\content\\section\\controlmenu::section_control_items_legacy": {
+        "since": "5.0",
+        "replacement": "section_control_items"
+    },
+    "method core_courseformat\\stateactions::create_module": {
+        "since": "5.0",
+        "replacement": "new_module"
+    },
+    "method core_courseformat\\stateupdates::add_cm_delete": {
+        "since": "4.1",
+        "replacement": ""
+    },
+    "method core_courseformat\\stateupdates::add_section_delete": {
+        "since": "4.1",
+        "replacement": ""
+    },
+    "method core_grades_renderer::group_selector": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method core_grades_renderer::initials_selector": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method core_question\\local\\bank\\condition::display_options": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method core_question\\local\\bank\\condition::display_options_adv": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method core_question\\output\\switch_question_bank::__construct": {
+        "since": "",
+        "replacement": "core_question"
+    },
+    "method core_question\\output\\switch_question_bank::export_for_template": {
+        "since": "",
+        "replacement": "core_question"
+    },
+    "method core_question_bank_renderer::render_question_pagination": {
+        "since": "5.1",
+        "replacement": ""
+    },
+    "method core_reportbuilder\\local\\audiences\\base::get_category": {
+        "since": "4.2",
+        "replacement": ""
+    },
+    "method core_reportbuilder\\local\\helpers\\schedule::create_schedule": {
+        "since": "5.1",
+        "replacement": "base"
+    },
+    "method core_reportbuilder\\local\\helpers\\schedule::get_report_empty_options": {
+        "since": "5.1",
+        "replacement": ""
+    },
+    "method core_reportbuilder\\local\\helpers\\schedule::get_schedule_report_count": {
+        "since": "5.0",
+        "replacement": "report::get_report_row_count"
+    },
+    "method core_reportbuilder\\local\\helpers\\schedule::send_schedule_message": {
+        "since": "5.1",
+        "replacement": ""
+    },
+    "method core_reportbuilder\\local\\helpers\\user_filter_manager::get_all_for_user": {
+        "since": "5.0",
+        "replacement": ""
+    },
+    "method core_reportbuilder\\local\\helpers\\user_filter_manager::merge": {
+        "since": "5.2",
+        "replacement": ""
+    },
+    "method core_reportbuilder\\local\\helpers\\user_filter_manager::reset_all": {
+        "since": "5.2",
+        "replacement": ""
+    },
+    "method core_reportbuilder\\local\\helpers\\user_filter_manager::reset_single": {
+        "since": "5.2",
+        "replacement": ""
+    },
+    "method core_reportbuilder\\local\\report\\base::get_main_table": {
+        "since": "5.3",
+        "replacement": ""
+    },
+    "method core_reportbuilder\\output\\renderer::render_new_report_button": {
+        "since": "5.0",
+        "replacement": "\\core_reportbuilder\\system_report::set_report_action"
+    },
+    "method core_table\\flexible_table::print_html": {
+        "since": "1.9",
+        "replacement": ""
+    },
+    "method core_table\\flexible_table::print_one_initials_bar": {
+        "since": "3.3",
+        "replacement": ""
+    },
+    "method core_user\\hook\\extend_user_menu::add_navitem": {
+        "since": "5.3",
+        "replacement": "add_menu_item"
+    },
+    "method core_user\\hook\\extend_user_menu::get_navitems": {
+        "since": "5.3",
+        "replacement": "get_menu_items"
+    },
+    "method core_user\\table\\participants_search::get_total_participants_count": {
+        "since": "4.5",
+        "replacement": "participants_search::get_participants()"
+    },
+    "method database_manager::change_field_unsigned": {
+        "since": "2.3",
+        "replacement": ""
+    },
+    "method database_manager::drop_temp_table": {
+        "since": "2.3",
+        "replacement": "drop_table()"
+    },
+    "method enrol_database_plugin::db_addslashes": {
+        "since": "5.3",
+        "replacement": "parameterised"
+    },
+    "method enrol_database_plugin::db_get_sql": {
+        "since": "6.0",
+        "replacement": "enrol_database_plugin::db_get_query"
+    },
+    "method enrol_manual_plugin::enrol_cohort": {
+        "since": "5.3",
+        "replacement": ""
+    },
+    "method enrol_self_plugin::email_welcome_message": {
+        "since": "4.4",
+        "replacement": "enrol_plugin::send_course_welcome_message_to_user"
+    },
+    "method format_topics\\output\\courseformat\\content\\section\\controlmenu::get_course_url": {
+        "since": "5.0",
+        "replacement": ""
+    },
+    "method format_topics\\output\\courseformat\\content\\section\\controlmenu::get_highlight_control": {
+        "since": "5.0",
+        "replacement": "get_section_highlight_item"
+    },
+    "method grade_category::aggregate_values": {
+        "since": "2.8",
+        "replacement": ""
+    },
+    "method grade_export::deprecated_constructor": {
+        "since": "2.8",
+        "replacement": ""
+    },
+    "method grade_export::display_preview": {
+        "since": "2.8",
+        "replacement": ""
+    },
+    "method grade_export::print_continue": {
+        "since": "2.8",
+        "replacement": ""
+    },
+    "method grade_item::update_deducted_mark": {
+        "since": "5.3",
+        "replacement": ""
+    },
+    "method grade_report::blank_hidden_total": {
+        "since": "2.8",
+        "replacement": ""
+    },
+    "method gradereport_singleview\\local\\screen\\screen::load_users": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method gradereport_user_renderer::users_selector": {
+        "since": "4.5",
+        "replacement": "user_selector"
+    },
+    "method gradereport_user_renderer::view_mode_selector": {
+        "since": "4.5",
+        "replacement": "select_menu"
+    },
+    "method list_item::__construct": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method list_item::create_children": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method list_item::image_icon": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method list_item::image_spacer": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method list_item::item_html": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method list_item::set_icon_html": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method list_item::set_parent": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method list_item::to_html": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method ltiservice_gradebookservices\\local\\service\\gradebookservices::save_score": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "method ltiservice_memberships\\local\\service\\memberships::get_users_json": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "method mod_assign\\output\\renderer::render_assign_course_index_summary": {
+        "since": "5.0",
+        "replacement": ""
+    },
+    "method mod_assign_grading_batch_operations_form::definition": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method mod_book\\event\\course_module_instance_list_viewed::init": {
+        "since": "5.1",
+        "replacement": "\\core\\event\\course_resources_list_viewed"
+    },
+    "method mod_choice_renderer::display_publish_anonymous_horizontal": {
+        "since": "3.2",
+        "replacement": ""
+    },
+    "method mod_choice_renderer::display_publish_anonymous_vertical": {
+        "since": "3.2",
+        "replacement": ""
+    },
+    "method mod_data_renderer::render_fields_footer": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method mod_feedback\\event\\course_module_viewed::can_view": {
+        "since": "2.7",
+        "replacement": ""
+    },
+    "method mod_feedback\\event\\response_deleted::can_view": {
+        "since": "2.7",
+        "replacement": ""
+    },
+    "method mod_feedback\\event\\response_submitted::can_view": {
+        "since": "2.7",
+        "replacement": ""
+    },
+    "method mod_feedback\\output\\renderer::create_template_form": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method mod_folder\\event\\course_module_instance_list_viewed::init": {
+        "since": "5.1",
+        "replacement": "core\\event\\course_resources_list_viewed"
+    },
+    "method mod_forum\\reportbuilder\\local\\entities\\forum::get_context_joins": {
+        "since": "5.2",
+        "replacement": ""
+    },
+    "method mod_imscp\\event\\course_module_instance_list_viewed::init": {
+        "since": "5.1",
+        "replacement": "core\\event\\course_resources_list_viewed"
+    },
+    "method mod_lti\\local\\ltiservice\\resource_base::check_tool_proxy": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "method mod_lti\\local\\ltiservice\\resource_base::check_type": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "method mod_lti\\local\\ltiservice\\resource_base::get_permissions": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "method mod_lti\\local\\ltiservice\\service_base::check_tool_proxy": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "method mod_lti\\local\\ltiservice\\service_base::check_type": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "method mod_lti\\local\\ltiservice\\service_base::get_configuration_parameter_names": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "method mod_page\\event\\course_module_instance_list_viewed::init": {
+        "since": "5.1",
+        "replacement": "core\\event\\course_resources_list_viewed"
+    },
+    "method mod_quiz\\local\\override_manager::get_effective_open_close_times": {
+        "since": "5.3",
+        "replacement": "override_manager::get_effective_times"
+    },
+    "method mod_quiz\\output\\renderer::filter_review_summary_table": {
+        "since": "4.4",
+        "replacement": "filter_review_attempt_summary"
+    },
+    "method mod_quiz\\output\\renderer::review_summary_table": {
+        "since": "4.4",
+        "replacement": "review_attempt_summary"
+    },
+    "method mod_quiz\\output\\renderer::view_table": {
+        "since": "4.4",
+        "replacement": "list_of_attempts"
+    },
+    "method mod_quiz\\quiz_attempt::process_finish": {
+        "since": "5.0",
+        "replacement": "process_submit()"
+    },
+    "method mod_quiz_external::get_user_attempts": {
+        "since": "5.0",
+        "replacement": "mod_quiz_external::get_user_quiz_attempts"
+    },
+    "method mod_quiz_external::get_user_attempts_parameters": {
+        "since": "5.0",
+        "replacement": "mod_quiz_external::get_user_quiz_attempts_parameters"
+    },
+    "method mod_quiz_external::get_user_attempts_returns": {
+        "since": "5.0",
+        "replacement": "mod_quiz_external::get_user_quiz_attempts_returns"
+    },
+    "method mod_resource\\event\\course_module_instance_list_viewed::init": {
+        "since": "5.1",
+        "replacement": "core\\event\\course_resources_list_viewed"
+    },
+    "method mod_scorm\\report::generate_master_checkbox": {
+        "since": "5.1",
+        "replacement": "\\mod_scorm\\report::generate_toggler_checkbox()"
+    },
+    "method mod_url\\event\\course_module_instance_list_viewed::init": {
+        "since": "5.1",
+        "replacement": "\\core\\event\\course_resources_list_viewed"
+    },
+    "method moodle_database::get_configuration_hints": {
+        "since": "2.6",
+        "replacement": ""
+    },
+    "method moodle_database::perf_get_reads_slave": {
+        "since": "5.0",
+        "replacement": "perf_get_reads_replica"
+    },
+    "method moodle_database::sql_cast_2signed": {
+        "since": "2.3",
+        "replacement": ""
+    },
+    "method moodle_database::want_read_slave": {
+        "since": "5.0",
+        "replacement": "want_read_replica"
+    },
+    "method moodle_list::__construct": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::add_item": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::display_page_numbers": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::find_item": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::get_child_ids": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::get_items_peers": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::get_records": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::get_top_level_parent_id": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::item_is_first_on_page": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::item_is_last_on_page": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::list_from_records": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::move_item_left": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::move_item_right": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::move_item_up_down": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::process_actions": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::reorder_peers": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::set_parent": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::to_html": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_read_slave_trait::commit_delegated_transaction": {
+        "since": "5.0",
+        "replacement": "moodle_read_replica_trait::commit_delegated_transaction"
+    },
+    "method moodle_read_slave_trait::connect": {
+        "since": "5.0",
+        "replacement": "moodle_read_replica_trait::connect"
+    },
+    "method moodle_read_slave_trait::perf_get_reads_slave": {
+        "since": "5.0",
+        "replacement": "moodle_read_replica_trait::perf_get_reads_replica"
+    },
+    "method moodle_read_slave_trait::start_delegated_transaction": {
+        "since": "5.0",
+        "replacement": "moodle_read_replica_trait::start_delegated_transaction"
+    },
+    "method moodle_read_slave_trait::want_read_slave": {
+        "since": "5.0",
+        "replacement": "moodle_read_replica_trait::want_read_replica"
+    },
+    "method moodleexcelformat::set_pattern": {
+        "since": "",
+        "replacement": "set_bg_color()"
+    },
+    "method moodleform::_get_post_params": {
+        "since": "2.6",
+        "replacement": ""
+    },
+    "method moodleform_mod::add_intro_editor": {
+        "since": "",
+        "replacement": "moodleform_mod::standard_intro_elements()"
+    },
+    "method moodleodsformat::set_pattern": {
+        "since": "",
+        "replacement": "set_bg_color()"
+    },
+    "method mysqli_native_moodle_database::sql_cast_2signed": {
+        "since": "2.3",
+        "replacement": ""
+    },
+    "method qbank_bulkmove\\output\\renderer::render_bulk_move_form": {
+        "since": "5.0",
+        "replacement": "qbank_bulkmove\\output\\bulk_move"
+    },
+    "method qbank_editquestion\\editquestion_helper::create_new_question_button": {
+        "since": "4.3",
+        "replacement": "add_new_question"
+    },
+    "method qbank_editquestion\\output\\renderer::render_create_new_question_button": {
+        "since": "4.3",
+        "replacement": "add_new_question"
+    },
+    "method qbank_history\\helper::question_history_url": {
+        "since": "5.0",
+        "replacement": "qbank_history\\helper::get_question_history_url"
+    },
+    "method qbank_managecategories\\helper::question_can_delete_cat": {
+        "since": "",
+        "replacement": "core_question\\category_manager::can_delete_category"
+    },
+    "method qbank_managecategories\\helper::question_is_only_child_of_top_category_in_context": {
+        "since": "",
+        "replacement": "core_question\\category_manager::is_only_child_of_top_category_in_context"
+    },
+    "method qbank_managecategories\\helper::question_is_top_category": {
+        "since": "",
+        "replacement": "core_question\\category_manager::is_top_category"
+    },
+    "method qbank_managecategories\\question_category_list::__construct": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method qbank_managecategories\\question_category_list::get_records": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method qbank_managecategories\\question_category_list::get_top_level_parent_id": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method qbank_managecategories\\question_category_list::process_actions": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method qbank_managecategories\\question_category_list_item::item_html": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method qbank_managecategories\\question_category_list_item::set_icon_html": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method qbank_managecategories\\question_category_object::__construct": {
+        "since": "",
+        "replacement": "\\qbank_managecategories\\question_categories"
+    },
+    "method qbank_managecategories\\question_category_object::add_category": {
+        "since": "",
+        "replacement": "\\core_question\\category_manager::add_category"
+    },
+    "method qbank_managecategories\\question_category_object::delete_category": {
+        "since": "",
+        "replacement": "\\core_question\\category_manager::delete_category"
+    },
+    "method qbank_managecategories\\question_category_object::display_move_form": {
+        "since": "4.2",
+        "replacement": ""
+    },
+    "method qbank_managecategories\\question_category_object::display_user_interface": {
+        "since": "",
+        "replacement": "\\core_question\\category_manager::get_real_question_ids_in_category"
+    },
+    "method qbank_managecategories\\question_category_object::edit_single_category": {
+        "since": "",
+        "replacement": "\\core_question\\category_manager::get_real_question_ids_in_category"
+    },
+    "method qbank_managecategories\\question_category_object::get_course_ids": {
+        "since": "",
+        "replacement": "\\core_question\\category_manager::get_real_question_ids_in_category"
+    },
+    "method qbank_managecategories\\question_category_object::get_question_categories": {
+        "since": "",
+        "replacement": "\\core_question\\category_manager::get_real_question_ids_in_category"
+    },
+    "method qbank_managecategories\\question_category_object::get_real_question_ids_in_category": {
+        "since": "",
+        "replacement": "\\core_question\\category_manager::get_real_question_ids_in_category"
+    },
+    "method qbank_managecategories\\question_category_object::initialize": {
+        "since": "",
+        "replacement": "\\qbank_managecategories\\question_categories"
+    },
+    "method qbank_managecategories\\question_category_object::move_questions": {
+        "since": "",
+        "replacement": "\\core_question\\category_manager::move_questions"
+    },
+    "method qbank_managecategories\\question_category_object::move_questions_and_delete_category": {
+        "since": "",
+        "replacement": "\\core_question\\category_manager::move_questions_and_delete_category"
+    },
+    "method qbank_managecategories\\question_category_object::output_edit_lists": {
+        "since": "",
+        "replacement": "\\core_question\\category_manager::get_real_question_ids_in_category"
+    },
+    "method qbank_managecategories\\question_category_object::output_new_table": {
+        "since": "",
+        "replacement": "\\core_question\\category_manager::get_real_question_ids_in_category"
+    },
+    "method qbank_managecategories\\question_category_object::set_viable_parents": {
+        "since": "",
+        "replacement": "\\core_question\\category_manager::get_real_question_ids_in_category"
+    },
+    "method qbank_managecategories\\question_category_object::update_category": {
+        "since": "",
+        "replacement": "\\core_question\\category_manager::update_category"
+    },
+    "method qtype_essay_format_editorfilepicker_renderer::specific_filepicker_options": {
+        "since": "3.5",
+        "replacement": ""
+    },
+    "method question_edit_form::get_non_collabsible_editor_options": {
+        "since": "2.6",
+        "replacement": ""
+    },
+    "method question_type::generate_test": {
+        "since": "5.0",
+        "replacement": ""
+    },
+    "method quiz_statistics\\event\\observer\\attempt_submitted::process": {
+        "since": "4.4",
+        "replacement": ""
+    },
+    "method quiz_statistics\\quiz_attempt_deleted::callback": {
+        "since": "4.4",
+        "replacement": ""
+    },
+    "method report_log_renderer::render_report_log_renderable": {
+        "since": "2.8",
+        "replacement": ""
+    },
+    "method report_loglive_renderer::render_report_loglive_renderable": {
+        "since": "2.8",
+        "replacement": ""
+    },
+    "method report_loglive_renderer_ajax::render_report_loglive_renderable": {
+        "since": "2.8",
+        "replacement": ""
+    },
+    "method report_progress\\output\\renderer::render_download_buttons": {
+        "since": "5.1",
+        "replacement": ""
+    },
+    "method repository::antivir_scan_file": {
+        "since": "3.0",
+        "replacement": ""
+    },
+    "method repository::append_suffix": {
+        "since": "2.5",
+        "replacement": ""
+    },
+    "method repository::uses_post_requests": {
+        "since": "3.2",
+        "replacement": ""
+    },
+    "method repository_googledocs::build_breadcrumb": {
+        "since": "3.11",
+        "replacement": ""
+    },
+    "method repository_googledocs::build_node_path": {
+        "since": "3.11",
+        "replacement": ""
+    },
+    "method repository_googledocs::explode_node_path": {
+        "since": "3.11",
+        "replacement": ""
+    },
+    "method repository_googledocs::query": {
+        "since": "3.11",
+        "replacement": ""
+    },
+    "method testing_module_generator::post_add_instance": {
+        "since": "2.6",
+        "replacement": ""
+    },
+    "method testing_module_generator::precreate_course_module": {
+        "since": "2.6",
+        "replacement": ""
+    },
+    "method tgz_packer::has_required_extension": {
+        "since": "2.7",
+        "replacement": ""
+    },
+    "method tool_brickfield\\local\\areas\\core_question\\answerbase::find_system_areas": {
+        "since": "5.0",
+        "replacement": ""
+    },
+    "method tool_brickfield\\local\\areas\\core_question\\base::find_system_areas": {
+        "since": "5.0",
+        "replacement": ""
+    },
+    "method tool_usertours\\step::get_string_from_input": {
+        "since": "4.0",
+        "replacement": "helper::get_string_from_input()"
+    },
+    "method webservice::get_user_capabilities": {
+        "since": "3.11",
+        "replacement": ""
+    },
+    "method workshop::clean_file_extensions": {
+        "since": "3.4",
+        "replacement": "core_form\\filetypes_util"
+    },
+    "method workshop::count_assessments": {
+        "since": "5.1",
+        "replacement": "count_all_assessments"
+    },
+    "method workshop::count_submissions": {
+        "since": "5.1",
+        "replacement": "count_all_submissions"
+    },
+    "method workshop::invalid_file_extensions": {
+        "since": "3.4",
+        "replacement": "core_form\\filetypes_util"
+    },
+    "method workshop::is_allowed_file_type": {
+        "since": "3.4",
+        "replacement": "core_form\\filetypes_util"
+    },
+    "method workshop::log": {
+        "since": "2.7",
+        "replacement": ""
+    },
+    "method workshop::normalize_file_extensions": {
+        "since": "3.4",
+        "replacement": "core_form\\filetypes_util"
+    },
+    "method xmldb_field::getunsigned": {
+        "since": "2.3",
+        "replacement": ""
+    },
+    "method xmldb_field::setunsigned": {
+        "since": "2.3",
+        "replacement": ""
+    }
+}

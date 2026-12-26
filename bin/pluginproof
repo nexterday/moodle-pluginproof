@@ -1,0 +1,27 @@
+#!/usr/bin/env php
+<?php
+// PluginProof, a security scanner for Moodle plugins.
+//
+// Copyright 2026 Nexterday (https://github.com/nexterday)
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version. It comes without any warranty.
+// See the LICENSE file for details.
+
+declare(strict_types=1);
+
+// Large plugins need more than the 128 MB that PHP allows by default.
+if (ini_get('memory_limit') !== '-1' && ini_parse_quantity((string) ini_get('memory_limit')) < 2 ** 31) {
+    ini_set('memory_limit', '2G');
+}
+
+foreach ([__DIR__ . '/../vendor/autoload.php', __DIR__ . '/../../../autoload.php'] as $autoload) {
+    if (is_file($autoload)) {
+        require $autoload;
+        exit((new PluginProof\Cli\Application())->run(array_slice($argv, 1)));
+    }
+}
+fwrite(STDERR, "Run \"composer install\" first.\n");
+exit(2);

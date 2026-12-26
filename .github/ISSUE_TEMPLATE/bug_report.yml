@@ -1,0 +1,30 @@
+name: Wrong or missing finding
+description: The scanner complains about correct code, misses a fault, or stops.
+body:
+  - type: markdown
+    attributes:
+      value: Please do not post faults of other people's plugins that are not fixed yet.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What happened
+      options: [Correct code is reported, A fault is missed, The program stops, Something else]
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Shortest code that shows it
+      render: php
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Output, and what you expected
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Output of "pluginproof version" and "php -v"

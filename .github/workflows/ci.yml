@@ -1,0 +1,100 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3', '8.4']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - run: composer validate --strict
+      - run: composer install --no-interaction --no-progress
+      - run: composer audit
+      - run: vendor/bin/phpcs -q
+      - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+      - run: vendor/bin/phpunit --exclude-group site
+
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - moodle: MOODLE_405_STABLE
+            database: mariadb
+          - moodle: MOODLE_501_STABLE
+            database: pgsql
+          - moodle: MOODLE_503_STABLE
+            database: pgsql
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.3'
+          coverage: none
+      - run: composer install --no-interaction --no-progress
+      - name: Get Moodle
+        env:
+          BRANCH: ${{ matrix.moodle }}
+        run: git clone --quiet --depth 1 --branch "$BRANCH" https://github.com/moodle/moodle.git "$RUNNER_TEMP/moodle"
+      - name: Run a plugin with known faults on a throwaway site
+        env:
+          PLUGINPROOF_DATABASE: ${{ matrix.database }}
+        run: PLUGINPROOF_MOODLE="$RUNNER_TEMP/moodle" vendor/bin/phpunit --group site
+
+  phar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.2'
+          coverage: none
+          ini-values: phar.readonly=0
+      - run: .github/scripts/build-phar.sh pluginproof.phar
+      - name: Compare the phar with the source
+        run: |
+          composer install --no-dev --no-interaction --no-progress
+          for command in scan table; do
+            php bin/pluginproof "$command" tests/fixtures > source.txt || [ $? -eq 1 ]
+            php pluginproof.phar "$command" tests/fixtures > phar.txt || [ $? -eq 1 ]
+            diff source.txt phar.txt
+          done
+
+  ci-result:
+    if: always()
+    needs: [test, site, phar]
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do [ "$result" = success ] || exit 1; done

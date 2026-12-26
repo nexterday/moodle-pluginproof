@@ -1,0 +1,18 @@
+{{! Example {{{title}}} in a comment is ignored. }}
+{{#hasrows}}
+<ul class="list {{#rows}}x{{/rows}}">
+{{#rows}}
+  <li title="{{title}}" data-title="{{title}}" data-formatted="{{formatted}}">{{title}}</li>
+  <li>{{{title}}}</li>{{! BAD xss-html }}
+  <li title="{{{formatted}}}">{{{formatted}}}</li>{{! BAD xss-attribute }}
+  <li>{{formatted}}</li>{{! BAD double-escaping }}
+  <li>{{plain}} {{{clean}}} {{{state}}} {{{score}}}</li>
+  <a href="{{body}}">x</a>{{! BAD unsafe-link }}
+  <a href="/x.php?q={{body}}">x</a>
+  <button onclick="go('{{title}}')">x</button>{{! BAD xss-script }}
+{{/rows}}
+</ul>
+{{/hasrows}}
+{{#js}}
+var a = '{{{hasrows}}}';
+{{/js}}

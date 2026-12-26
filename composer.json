@@ -1,0 +1,32 @@
+{
+    "name": "nexterday/moodle-pluginproof",
+    "description": "Security scanner for Moodle plugins: access checks, XSS, SQL injection, groups, hidden grades, backup and GDPR",
+    "type": "project",
+    "license": "GPL-3.0-or-later",
+    "keywords": ["moodle", "moodle-plugin", "security-scanner", "static-analysis", "xss", "gdpr"],
+    "require": {
+        "php": ">=8.2",
+        "ext-dom": "*",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "ext-simplexml": "*",
+        "mck89/peast": "^1.16",
+        "nikic/php-parser": "^5.3",
+        "symfony/yaml": "^7.0"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^11.5",
+        "squizlabs/php_codesniffer": "^3.11"
+    },
+    "autoload": {"psr-4": {"PluginProof\\": "src/"}},
+    "autoload-dev": {"psr-4": {"PluginProof\\Tests\\": "tests/"}},
+    "bin": ["bin/pluginproof"],
+    "config": {"sort-packages": true, "platform": {"php": "8.2.0"}},
+    "scripts": {
+        "lint": "phpcs -q",
+        "analyse": "phpstan analyse --no-progress --memory-limit=1G",
+        "test": "phpunit",
+        "check": ["@lint", "@analyse", "@test"]
+    }
+}

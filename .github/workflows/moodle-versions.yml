@@ -1,0 +1,55 @@
+name: Moodle versions
+
+# Looks for new Moodle versions every week and suggests an update of data/core.
+on:
+  schedule:
+    - cron: '17 4 * * 2'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: moodle-versions
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.3'
+          coverage: none
+      - run: composer install --no-interaction --no-progress
+      - name: Read the Moodle versions
+        run: .github/scripts/update-core-data.sh "$RUNNER_TEMP/moodle" "$RUNNER_TEMP/summary.md"
+      - name: Run the tests with the new data
+        id: tests
+        continue-on-error: true
+        run: vendor/bin/phpunit
+      - name: Open a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TESTS: ${{ steps.tests.outcome }}
+        run: |
+          git add data/core
+          if git diff --cached --quiet; then
+            echo "Nothing new" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          printf '\nTests with the new data: %s\n' "$TESTS" >> "$RUNNER_TEMP/summary.md"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -C chore/moodle-versions
+          git commit -m 'Update data of Moodle versions'
+          git push --force origin chore/moodle-versions
+          if [ -z "$(gh pr list --head chore/moodle-versions --state open --json number --jq '.[].number')" ]; then
+            gh pr create --title 'Update data of Moodle versions' --body-file "$RUNNER_TEMP/summary.md"
+          else
+            gh pr edit chore/moodle-versions --body-file "$RUNNER_TEMP/summary.md"
+          fi

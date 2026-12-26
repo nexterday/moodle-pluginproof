@@ -1,0 +1,4 @@
+<p title={{who}}>{{who}}</p>{{! BAD xss-attribute }}
+<img alt="{{{who}}}">{{! BAD xss-attribute }}
+<p>{{text}}</p>
+{{> local_leaky/part }}
