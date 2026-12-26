@@ -234,6 +234,12 @@ final class Request
                 foreach ($this->textsIn($cond) as $text) {
                     $this->checkedValues["$chosen=$text"] = true;
                 }
+                // "if ($action !== '') { require_sesskey(); }" does it for all of them.
+                $isAny = $cond instanceof Expr\Variable || (($cond instanceof Expr\BinaryOp\NotIdentical
+                    || $cond instanceof Expr\BinaryOp\NotEqual) && $this->textsIn($cond) === ['']);
+                if ($isAny) {
+                    $this->checkedValues["$chosen=*"] = true;
+                }
             }
         }
         if ($if->else !== null) {
@@ -276,7 +282,7 @@ final class Request
     private function wasChecked(string $parameter, Expr $cond): bool
     {
         foreach ($this->textsIn($cond) as $text) {
-            if (isset($this->checkedValues["$parameter=$text"])) {
+            if (isset($this->checkedValues["$parameter=$text"]) || isset($this->checkedValues["$parameter=*"])) {
                 return true;
             }
         }
@@ -450,6 +456,10 @@ final class Request
         }
         if ($expr instanceof Expr\Assign) {
             return $this->parameter($expr->expr, $unit, $known);
+        }
+        // optional_param('do', '', PARAM_ALPHA) ?: optional_param('action', '', PARAM_ALPHA)
+        if ($expr instanceof Expr\Ternary && $expr->if === null) {
+            return $this->parameter($expr->cond, $unit, $known) ?? $this->parameter($expr->else, $unit, $known);
         }
         if ($expr instanceof Expr\PropertyFetch) {
             // A field of a row that a parameter has chosen.
