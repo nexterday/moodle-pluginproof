@@ -5,7 +5,7 @@ class get extends external_api {
     public static function execute_parameters() {
         return new external_function_parameters(['q' => new external_value(PARAM_RAW, 'Text')]);
     }
-    public static function execute($q) {
+    public static function execute($q) { // BAD service-context
         global $DB;
         ['q' => $q] = self::validate_parameters(self::execute_parameters(), ['q' => $q]);
         $notes = [];

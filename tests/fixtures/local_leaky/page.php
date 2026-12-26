@@ -1,4 +1,4 @@
-<?php
+<?php // BAD missing-capability
 require('../../config.php');
 require_login();
 $q = optional_param('q', '', PARAM_RAW);

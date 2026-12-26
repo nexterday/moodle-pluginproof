@@ -14,12 +14,11 @@ declare(strict_types=1);
 namespace PluginProof\Cli;
 
 use PluginProof\Analysis;
-use PluginProof\Finding\Collector;
-use PluginProof\Flow\Scanner;
 use PluginProof\Plugin\Plugin;
 use PluginProof\Plugin\PluginFinder;
 use PluginProof\Report\FindingsText;
 use PluginProof\Report\TableText;
+use PluginProof\Scan;
 
 /**
  * The command line program.
@@ -93,11 +92,9 @@ final class Application
         $options->allow();
         $found = false;
         foreach ($this->plugins($options->path()) as $plugin) {
-            $collector = new Collector();
-            $scanner = new Scanner(new Analysis($plugin), $collector);
-            $scanner->run();
-            $this->write(FindingsText::render($plugin, $collector->all(), $scanner->errors) . "\n");
-            $found = $found || $collector->all() !== [];
+            $scan = new Scan($plugin);
+            $this->write(FindingsText::render($plugin, $scan->findings, $scan->gaps) . "\n");
+            $found = $found || $scan->findings !== [];
         }
         return $found ? 1 : 0;
     }

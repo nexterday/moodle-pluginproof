@@ -1,0 +1,4 @@
+<?php
+$plugin->component = "local_gates";
+$plugin->version = 2026010100;
+$plugin->release = "1.0";

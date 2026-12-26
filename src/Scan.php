@@ -1,0 +1,47 @@
+<?php
+// PluginProof, a security scanner for Moodle plugins.
+//
+// Copyright 2026 Nexterday (https://github.com/nexterday)
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version. It comes without any warranty.
+// See the LICENSE file for details.
+
+declare(strict_types=1);
+
+namespace PluginProof;
+
+use PluginProof\Finding\Collector;
+use PluginProof\Finding\Finding;
+use PluginProof\Flow\Scanner;
+use PluginProof\Plugin\Plugin;
+use PluginProof\Rule\AccessRules;
+use PluginProof\Rule\CapabilityRules;
+
+/**
+ * Runs all rules over one plugin.
+ */
+final class Scan
+{
+    /** @var Finding[] */
+    public readonly array $findings;
+
+    /** @var string[] What was not checked, and why. */
+    public readonly array $gaps;
+
+    public readonly Analysis $analysis;
+
+    public function __construct(public readonly Plugin $plugin)
+    {
+        $this->analysis = new Analysis($plugin);
+        $collector = new Collector();
+        $scanner = new Scanner($this->analysis, $collector);
+        $scanner->run();
+        (new AccessRules($this->analysis, $collector))->run();
+        (new CapabilityRules($this->analysis, $collector))->run();
+        $this->findings = $collector->all();
+        $this->gaps = $scanner->errors;
+    }
+}

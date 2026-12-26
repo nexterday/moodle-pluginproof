@@ -15,43 +15,10 @@ namespace PluginProof\Tests;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use PluginProof\Analysis;
-use PluginProof\Finding\Collector;
-use PluginProof\Finding\Finding;
 use PluginProof\Flow\Interpreter;
-use PluginProof\Flow\Scanner;
-use PluginProof\Plugin\PluginFinder;
 
-final class EscapingTest extends TestCase
+final class PatternTest extends TestCase
 {
-    /**
-     * Each line of the example with a fault says so in a comment. Nothing else may be reported.
-     */
-    public function testReportsTheMarkedLinesAndNoOthers(): void
-    {
-        $root = __DIR__ . '/fixtures/local_leaky';
-        $expected = [];
-        foreach (['php', 'mustache', 'js'] as $extension) {
-            foreach (PluginFinder::find($root)[0]->files($extension) as $path) {
-                foreach (file("$root/$path") ?: [] as $number => $line) {
-                    if (preg_match('/BAD ([a-z-]+)/', $line, $match)) {
-                        $expected[] = "$path:" . ($number + 1) . " $match[1]";
-                    }
-                }
-            }
-        }
-        $collector = new Collector();
-        (new Scanner(new Analysis(PluginFinder::find($root)[0]), $collector))->run();
-        $actual = array_values(array_unique(array_map(
-            static fn(Finding $finding): string => "$finding->file:$finding->line $finding->rule",
-            $collector->all()
-        )));
-        sort($expected);
-        sort($actual);
-        self::assertNotEmpty($expected);
-        self::assertSame($expected, $actual);
-    }
-
     /**
      * @return array<string, array{string, bool}>
      */

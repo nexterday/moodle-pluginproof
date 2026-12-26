@@ -33,7 +33,8 @@ final class GuardFinder
     private const READS = ['get_record', 'get_records', 'get_records_select', 'get_records_sql', 'get_records_list',
         'get_records_menu', 'get_records_sql_menu', 'get_records_select_menu', 'get_record_sql', 'get_record_select',
         'get_recordset', 'get_recordset_sql', 'get_recordset_select', 'get_field', 'get_field_sql', 'get_field_select',
-        'get_fieldset', 'get_fieldset_sql', 'get_fieldset_select'];
+        'get_fieldset', 'get_fieldset_sql', 'get_fieldset_select', 'count_records', 'count_records_select',
+        'count_records_sql'];
 
     /** Core functions that change data or settings. */
     private const CORE_WRITES = ['set_config', 'unset_config', 'set_user_preference', 'unset_user_preference',
@@ -165,6 +166,10 @@ final class GuardFinder
             'admin_externalpage_setup' => [Guard::CAPABILITY, 'admin page ' . $this->text($unit, $call->argument(0)), true],
             'require_capability' => [Guard::CAPABILITY, $this->text($unit, $call->argument(0)), true],
             'has_capability' => [Guard::CAPABILITY, $this->text($unit, $call->argument(0)), false],
+            'question_require_capability_on' => [Guard::CAPABILITY,
+                'moodle/question:' . $this->text($unit, $call->argument(1)), true],
+            'question_has_capability_on' => [Guard::CAPABILITY,
+                'moodle/question:' . $this->text($unit, $call->argument(1)), false],
             'require_all_capabilities', 'require_any_capability' => [Guard::CAPABILITY,
                 $this->text($unit, $call->argument(0)), true],
             'has_any_capability', 'has_all_capabilities', 'has_coursecontact_role' => [Guard::CAPABILITY,

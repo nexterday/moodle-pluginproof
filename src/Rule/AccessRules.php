@@ -1,0 +1,496 @@
+<?php
+// PluginProof, a security scanner for Moodle plugins.
+//
+// Copyright 2026 Nexterday (https://github.com/nexterday)
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version. It comes without any warranty.
+// See the LICENSE file for details.
+
+declare(strict_types=1);
+
+namespace PluginProof\Rule;
+
+use PhpParser\Node;
+use PhpParser\Node\Expr;
+use PhpParser\NodeFinder;
+use PluginProof\Analysis;
+use PluginProof\Code\Call;
+use PluginProof\Code\Unit;
+use PluginProof\Entry\AccessRow;
+use PluginProof\Entry\Guard;
+use PluginProof\Entry\Kind;
+use PluginProof\Finding\Collector;
+use PluginProof\Finding\Finding;
+use PluginProof\Flow\Schema;
+use PluginProof\Flow\Step;
+
+/**
+ * Who may do what: login, capability, session key, ownership, groups, and checks at the time a task runs.
+ */
+final class AccessRules
+{
+    /** Fields that say to whom or to which activity a row belongs. */
+    private const LINK = '/^(course|cm|coursemodule|\w+id)$/';
+
+    /** Parameters that start an action. */
+    private const ACTION = '/act|del|confirm|do$|^op|cmd|command|save|submit|able|toggle|hide|show|move|^up$|^down$|'
+        . 'reset|remove|add|approve|revoke|run|sync|retry|apply|update|create|assign|publish|send/i';
+
+    /** Functions that return people of a whole course. */
+    private const PEOPLE = ['get_enrolled_users', 'get_enrolled_sql', 'get_enrolled_with_capabilities_join',
+        'get_role_users'];
+
+    /** Functions that follow the group mode. */
+    private const GROUP_CHECKS = ['groups_get_activity_group', 'groups_get_activity_allowed_groups', 'groups_group_visible',
+        'groups_user_groups_visible', 'groups_get_course_group', 'groups_print_activity_menu', 'groups_print_course_menu',
+        'groups_get_activity_groupmode', 'groups_get_course_groupmode'];
+
+    private readonly NodeFinder $finder;
+    private readonly Schema $schema;
+
+    /** @var array<string, array<string, true>> Names of fields used in a unit. */
+    private array $names = [];
+
+    public function __construct(private readonly Analysis $analysis, private readonly Collector $findings)
+    {
+        $this->finder = new NodeFinder();
+        $this->schema = new Schema($analysis->plugin);
+    }
+
+    public function run(): void
+    {
+        $request = new Request($this->analysis);
+        foreach ($this->analysis->table as $row) {
+            $facts = $request->follow($row->entry);
+            $this->login($row);
+            $this->capability($row, $facts);
+            $this->changes($row, $facts);
+            $this->rows($row, $facts);
+            $this->groups($row, $facts);
+            $this->service($row);
+            $this->task($row);
+            $this->hiddenGrades($row, $facts);
+            foreach ($facts->redirects as $redirect) {
+                $this->add(
+                    'open-redirect',
+                    Finding::MEDIUM,
+                    Finding::TRACED,
+                    $redirect['unit'],
+                    $redirect['line'],
+                    "The request parameter \"{$redirect['parameter']}\" can send people to any other site",
+                    $redirect['parameter'],
+                    'Use PARAM_LOCALURL.'
+                );
+            }
+        }
+    }
+
+    /**
+     * @param Step[] $steps
+     */
+    private function add(
+        string $rule,
+        string $severity,
+        string $level,
+        Unit $unit,
+        int $line,
+        string $message,
+        string $subject,
+        string $advice,
+        array $steps = []
+    ): void {
+        $file = $unit->file->path;
+        $this->findings->add(new Finding($rule, $severity, $level, $file, $line, $message, $subject, $steps, $advice));
+    }
+
+    private function login(AccessRow $row): void
+    {
+        if ($row->login() !== AccessRow::MISSING || $row->of(Guard::TOKEN) !== []) {
+            return;
+        }
+        $writes = $row->of(Guard::WRITE);
+        $touched = $writes !== [] ? $writes : [...$row->of(Guard::READ), ...$row->of(Guard::OUTPUT)];
+        if ($touched === [] || $row->capability() === AccessRow::PRESENT) {
+            return;
+        }
+        // Pages without a session are open on purpose. What they do instead of a login is for a person to judge.
+        $isPublic = $row->entry->kind !== Kind::Page || $this->hasNoSession($row->entry->units[0]);
+        $first = $touched[0];
+        $what = $first->detail === '?' ? 'the database' : $first->detail;
+        $does = $first->type === Guard::WRITE ? 'changes' : 'reads';
+        $this->add(
+            'missing-login',
+            $first->type === Guard::WRITE ? Finding::HIGH : Finding::MEDIUM,
+            $isPublic ? Finding::SUSPECTED : Finding::TRACED,
+            $row->entry->units[0],
+            $row->entry->line(),
+            "The {$row->entry->kind->value} {$row->entry->name} $does $what without a login",
+            $row->entry->name,
+            'Call require_login() first. If the page is public on purpose, say so in a suppression.',
+            [new Step("$what is used", $first->unit->file->path, $first->line)]
+        );
+    }
+
+    private function hasNoSession(Unit $unit): bool
+    {
+        return $this->finder->findFirst($unit->statements, static fn(Node $n): bool => $n instanceof Node\Scalar\String_
+            && $n->value === 'NO_MOODLE_COOKIES') !== null;
+    }
+
+    private function capability(AccessRow $row, Facts $facts): void
+    {
+        $kind = $row->entry->kind;
+        if (
+            !$kind->isRequest() || $row->capability() !== AccessRow::MISSING || $row->login() === AccessRow::MISSING
+            || in_array($kind, [Kind::DynamicForm, Kind::DynamicTable, Kind::Report], true)
+        ) {
+            return;
+        }
+        $writes = array_values(array_filter(
+            $row->of(Guard::WRITE),
+            static fn(Guard $g): bool => !str_contains($g->detail, 'preference') && $g->detail !== '?'
+        ));
+        $otherChecks = [...$row->of(Guard::VISIBLE), ...$row->of(Guard::TOKEN)];
+        if ($writes === [] || $otherChecks !== [] || $this->usesOwnUser($facts)) {
+            return;
+        }
+        $this->add(
+            'missing-capability',
+            Finding::MEDIUM,
+            Finding::SUSPECTED,
+            $row->entry->units[0],
+            $row->entry->line(),
+            "Everybody with a login can change {$writes[0]->detail} with {$row->entry->name}. No capability is checked",
+            $row->entry->name,
+            'Check a capability in the context of the object, or limit the change to rows of the person.',
+            [new Step("{$writes[0]->detail} is changed", $writes[0]->unit->file->path, $writes[0]->line)]
+        );
+    }
+
+    /**
+     * Rows of the person who asks need no capability.
+     */
+    private function usesOwnUser(Facts $facts): bool
+    {
+        foreach ($facts->units as $unit) {
+            $found = $this->finder->findFirst($unit->statements, static fn(Node $n): bool => $n instanceof Expr\PropertyFetch
+                && $n->var instanceof Expr\Variable && $n->var->name === 'USER');
+            if ($found !== null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private function changes(AccessRow $row, Facts $facts): void
+    {
+        foreach ($facts->changes as $change) {
+            $isAction = preg_match(self::ACTION, $change['parameter']) === 1;
+            $this->add(
+                'missing-sesskey',
+                $isAction ? Finding::MEDIUM : Finding::LOW,
+                $isAction ? Finding::TRACED : Finding::SUSPECTED,
+                $change['unit'],
+                $change['line'],
+                "A link with the parameter \"{$change['parameter']}\" changes {$change['what']} without a session key, so "
+                    . "another site can start it in the name of a person",
+                $row->entry->name . ' ' . $change['what'],
+                'Call require_sesskey() before the change.',
+                [new Step("Started by {$row->entry->name}", $row->entry->file(), $row->entry->line())]
+            );
+        }
+    }
+
+    /**
+     * A row is loaded by an id from the request, while the check uses another parameter.
+     */
+    private function rows(AccessRow $row, Facts $facts): void
+    {
+        foreach ($row->of(Guard::TOKEN) === [] ? $facts->rows : [] as $found) {
+            $fields = $this->schema->tables()[$found['table']] ?? [];
+            $links = array_values(array_filter(
+                array_keys($fields),
+                fn(string $f): bool => preg_match(self::LINK, $f) === 1 || $f === $this->analysis->plugin->name()
+            ));
+            $scopes = array_diff(array_keys($facts->scopes), [$found['parameter']]);
+            if ($links === [] || $this->uses($facts->units, $links)) {
+                continue;
+            }
+            $onlyLogin = $row->capability() === AccessRow::MISSING;
+            if ($scopes === [] && !$onlyLogin) {
+                continue;
+            }
+            $checked = $scopes === [] ? 'nothing else is checked'
+                : 'the access check uses the parameter "' . reset($scopes) . '"';
+            $this->add(
+                'foreign-row',
+                $found['write'] ? Finding::HIGH : Finding::MEDIUM,
+                Finding::TRACED,
+                $found['unit'],
+                $found['line'],
+                "The parameter \"{$found['parameter']}\" chooses any row of {$found['table']}, and $checked. The fields "
+                    . implode(', ', array_slice($links, 0, 4)) . ' are never compared',
+                $row->entry->name . ' ' . $found['table'],
+                'Add the course, activity or person to the conditions of the query.',
+                [new Step("Started by {$row->entry->name}", $row->entry->file(), $row->entry->line())]
+            );
+        }
+    }
+
+    /**
+     * @param array<string, Unit> $units
+     * @param string[] $fields
+     */
+    private function uses(array $units, array $fields): bool
+    {
+        foreach ($units as $unit) {
+            foreach ($fields as $field) {
+                if (isset($this->namesIn($unit)[$field])) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Fields that are read from objects, used as keys or named in queries.
+     *
+     * @return array<string, true>
+     */
+    private function namesIn(Unit $unit): array
+    {
+        if (!isset($this->names[$unit->id])) {
+            $names = [];
+            foreach ($this->finder->find($unit->statements, static fn(Node $n): bool => true) as $node) {
+                if ($node instanceof Expr\PropertyFetch && $node->name instanceof Node\Identifier) {
+                    $names[$node->name->toString()] = true;
+                } elseif ($node instanceof Node\Scalar\String_ || $node instanceof Node\InterpolatedStringPart) {
+                    preg_match_all('/\w+/', $node->value, $match);
+                    $names += array_fill_keys($match[0], true);
+                }
+            }
+            $this->names[$unit->id] = $names;
+        }
+        return $this->names[$unit->id];
+    }
+
+    /**
+     * Lists of people without a look at the groups.
+     */
+    private function groups(AccessRow $row, Facts $facts): void
+    {
+        if (!$row->entry->kind->isRequest() || $facts->scopes === [] || $this->looksAtGroups($facts)) {
+            return;
+        }
+        foreach ($facts->units as $unit) {
+            foreach ($this->analysis->calls->calls($unit) as $call) {
+                $list = $this->people($unit, $call);
+                if ($list === null) {
+                    continue;
+                }
+                $this->add(
+                    'missing-groups',
+                    Finding::MEDIUM,
+                    Finding::SUSPECTED,
+                    $unit,
+                    $call->line(),
+                    "$list of the whole course or activity, and nothing on the way looks at the group mode. With separate "
+                        . 'groups, a person without moodle/site:accessallgroups may only see the own groups',
+                    $list,
+                    'Limit it with groups_get_activity_group() or groups_get_activity_allowed_groups(). '
+                        . 'A person in no group sees nobody.',
+                    [new Step("Started by {$row->entry->name}", $row->entry->file(), $row->entry->line())]
+                );
+            }
+        }
+        foreach ($facts->people as $person) {
+            if ($row->capability() === AccessRow::MISSING) {
+                continue;
+            }
+            $this->add(
+                'missing-groups',
+                Finding::MEDIUM,
+                Finding::SUSPECTED,
+                $person['unit'],
+                $person['line'],
+                "The parameter \"{$person['parameter']}\" chooses a person, and nothing on the way looks at the group mode. "
+                    . 'With separate groups, a teacher may only open people of the own groups',
+                $row->entry->name . ' ' . $person['parameter'],
+                'Check the person with groups_user_groups_visible().',
+                [new Step("Started by {$row->entry->name}", $row->entry->file(), $row->entry->line())]
+            );
+        }
+    }
+
+    private function looksAtGroups(Facts $facts): bool
+    {
+        foreach ($facts->units as $unit) {
+            if (isset($this->namesIn($unit)['accessallgroups'])) {
+                return true;
+            }
+            foreach ($this->analysis->calls->calls($unit) as $call) {
+                if ($call->isFunction(...self::GROUP_CHECKS)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Describes a query that returns rows of more than one person.
+     */
+    private function people(Unit $unit, Call $call): ?string
+    {
+        if ($call->isFunction(...self::PEOPLE)) {
+            $group = $call->argument(2);
+            $isLimited = $group !== null && !($group instanceof Node\Scalar\Int_ && $group->value === 0);
+            return $isLimited && str_starts_with($call->name, 'get_enrolled') ? null : "$call->name() returns people";
+        }
+        if (!$call->isDatabase() || !preg_match('/^(get_records|get_recordset|count_records)/', $call->name)) {
+            return null;
+        }
+        $first = $this->analysis->code->constant($call->argument(0), $unit->class);
+        if (!is_string($first)) {
+            return null;
+        }
+        if (str_contains($first, '{')) {
+            preg_match_all('/\{(\w+)\}/', $first, $match);
+            $personal = array_filter($match[1], fn(string $t): bool => $this->isPersonal($t));
+            $isOne = preg_match('/user(id)?\s*(=|<>|!=|IN)\s*[:?(]|u\.id\s*=\s*[:?]|groups_members/i', $first) === 1;
+            return $personal === [] || $isOne ? null : 'The query reads rows of people from ' . reset($personal);
+        }
+        $conditions = $call->argument(1);
+        if (!$this->isPersonal($first) || !$conditions instanceof Expr\Array_ || $conditions->items === []) {
+            return null;
+        }
+        foreach ($conditions->items as $item) {
+            $key = $item->key instanceof Node\Scalar\String_ ? $item->key->value : '?';
+            if (preg_match('/user|person|student|learner|owner|author|^id$|attempt|uniqueid|\?/', $key)) {
+                return null;
+            }
+        }
+        return "The query reads rows of people from $first";
+    }
+
+    private function isPersonal(string $table): bool
+    {
+        return in_array($table, ['quiz_attempts', 'grade_grades', 'assign_submission', 'user_enrolments',
+            'course_completions', 'course_modules_completion', 'logstore_standard_log', 'forum_posts'], true)
+            || isset($this->schema->tables()[$table]['userid']) || isset($this->schema->tables()[$table]['studentid']);
+    }
+
+    private function service(AccessRow $row): void
+    {
+        if ($row->entry->kind !== Kind::WebService) {
+            return;
+        }
+        $unit = $row->entry->units[0];
+        $calls = [];
+        foreach ($this->analysis->guards->reached($row->entry) as $reached) {
+            foreach ($this->analysis->calls->calls($reached) as $call) {
+                $calls[$call->name] = true;
+            }
+        }
+        $touches = $row->of(Guard::WRITE) !== [] || $row->of(Guard::READ) !== [];
+        $public = ($row->entry->declaration['loginrequired'] ?? true) === false;
+        if (!$public && !isset($calls['validate_context']) && !isset($calls['require_login']) && $touches) {
+            $this->add(
+                'service-context',
+                Finding::MEDIUM,
+                Finding::TRACED,
+                $unit,
+                $unit->line(),
+                "The web service {$row->entry->name} does not call validate_context(), so nobody checks that the person "
+                    . 'may enter the course or activity',
+                $row->entry->name,
+                'Call self::validate_context() with the context of the object.'
+            );
+        }
+        if (!isset($calls['validate_parameters']) && $unit->params() !== []) {
+            $this->add(
+                'service-parameters',
+                Finding::LOW,
+                Finding::TRACED,
+                $unit,
+                $unit->line(),
+                "The web service {$row->entry->name} uses its parameters without validate_parameters()",
+                $row->entry->name,
+                'Call self::validate_parameters() first.'
+            );
+        }
+    }
+
+    /**
+     * Rights can be gone when a queued task runs.
+     */
+    private function task(AccessRow $row): void
+    {
+        if ($row->entry->kind !== Kind::Adhoc || $row->of(Guard::CAPABILITY) !== [] || $row->of(Guard::VISIBLE) !== []) {
+            return;
+        }
+        $names = [];
+        foreach ($this->analysis->guards->reached($row->entry) as $unit) {
+            $names += $this->namesIn($unit);
+            foreach ($this->analysis->calls->calls($unit) as $call) {
+                $names["$call->name()"] = true;
+            }
+        }
+        $forPerson = isset($names['get_userid()']) || (isset($names['get_custom_data()']) && isset($names['userid']));
+        $sends = isset($names['message_send()']) || isset($names['email_to_user()']);
+        if ($forPerson && $sends && !isset($names['is_enrolled()'])) {
+            $this->add(
+                'task-recheck',
+                Finding::LOW,
+                Finding::SUSPECTED,
+                $row->entry->units[0],
+                $row->entry->line(),
+                "The task {$row->entry->name} sends data to a person without checking again that the person "
+                    . 'still has the right',
+                $row->entry->name,
+                'Check capability and enrolment of the person when the task runs.'
+            );
+        }
+    }
+
+    private function hiddenGrades(AccessRow $row, Facts $facts): void
+    {
+        if (!$row->entry->kind->isRequest()) {
+            return;
+        }
+        $hit = null;
+        foreach ($facts->units as $unit) {
+            $names = $this->namesIn($unit);
+            if (isset($names['hidden']) || isset($names['viewhidden']) || isset($names['viewall'])) {
+                return;
+            }
+            foreach ($this->analysis->calls->calls($unit) as $call) {
+                if ($call->name === 'is_hidden') {
+                    return;
+                }
+                if ($call->isFunction('grade_get_grades') || ($call->class === 'grade_grade' && $call->name === 'fetch')) {
+                    $hit ??= [$unit, $call->line()];
+                }
+            }
+            if (isset($names['grade_grades']) && isset($names['finalgrade'])) {
+                $hit ??= [$unit, $unit->line()];
+            }
+        }
+        if ($hit !== null) {
+            $this->add(
+                'hidden-grade',
+                Finding::MEDIUM,
+                Finding::SUSPECTED,
+                $hit[0],
+                $hit[1],
+                "{$row->entry->name} uses grades of the gradebook and never looks whether they are hidden",
+                'grades',
+                'Ask grade_grade::is_hidden(), or moodle/grade:viewhidden for teachers.'
+            );
+        }
+    }
+}
