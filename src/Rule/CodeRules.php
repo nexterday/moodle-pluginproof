@@ -30,7 +30,8 @@ final class CodeRules
     private const SHELL = ['exec', 'shell_exec', 'system', 'passthru', 'popen', 'proc_open', 'pcntl_exec'];
 
     private const SECRETS = [
-        'a private key' => '/-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----/',
+        'a private key' => '/-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----'
+            . '\s*(?:\\\\[nr]|["\'.\s])*[A-Za-z0-9+\/]{40}/',
         'an access key of AWS' => '/\bAKIA[0-9A-Z]{16}\b/',
         'a token of GitHub' => '/\bgh[pousr]_[A-Za-z0-9]{36,}\b/',
         'a key of Google' => '/\bAIza[0-9A-Za-z_-]{35}\b/',

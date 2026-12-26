@@ -46,6 +46,47 @@ final class LeakTest
         $this->site->script('arguments');
         $this->site->script('probe');
         $this->judge($this->site->read('world'), $this->site->read('results'));
+        $this->site->script('roundtrip');
+        $this->compare($this->site->read('roundtrip'));
+    }
+
+    /**
+     * Results of the copy with a backup and of the export and deletion.
+     *
+     * @param array<int|string, mixed> $trip
+     */
+    public function compare(array $trip): void
+    {
+        $rules = [
+            'lost' => ['missing-backup', Finding::LOW, 'The rows of %s are missing in the copy of a course',
+                'Add backup and restore classes, or say in the README that this data is left out on purpose.'],
+            'mapping' => ['restore-mapping', Finding::MEDIUM, 'After a restore, %s still points to the old course',
+                'Set the new id with get_mappingid() or from the task.'],
+            'export' => ['privacy-export', Finding::LOW, 'The export of personal data does not contain %s',
+                'Export this field in export_user_data().'],
+            'delete' => ['privacy-delete', Finding::MEDIUM, 'After the deletion of personal data, %s is still there',
+                'Remove or clear this field in delete_data_for_user().'],
+        ];
+        foreach ($rules as $key => [$rule, $severity, $message, $advice]) {
+            foreach (is_array($trip[$key] ?? null) ? $trip[$key] : [] as $place) {
+                $place = (string) $place;
+                $text = sprintf($message, $place);
+                $this->findings[] = new Finding(
+                    $rule,
+                    $severity,
+                    Finding::PROVEN,
+                    'db/install.xml',
+                    1,
+                    $text,
+                    $place,
+                    [],
+                    $advice
+                );
+            }
+        }
+        foreach (is_array($trip['notes'] ?? null) ? $trip['notes'] : [] as $note) {
+            $this->gaps[] = (string) $note;
+        }
     }
 
     /**
@@ -74,6 +115,7 @@ final class LeakTest
             'type' => $plugin->type(),
             'name' => $plugin->name(),
             'tables' => array_keys((new Schema($plugin))->tables()),
+            'choices' => (new Choices($this->analysis->code))->all(),
             'pages' => $pages,
             'services' => $services,
             'areas' => array_values(array_unique($areas)),
@@ -135,6 +177,7 @@ final class LeakTest
     {
         $markers = is_array($world['markers'] ?? null) ? $world['markers'] : [];
         $opened = [];
+        $reasons = [];
         $leaks = [];
         foreach ($results as $result) {
             if (!is_array($result)) {
@@ -143,6 +186,10 @@ final class LeakTest
             $this->requests++;
             $entry = (string) $result['entry'];
             $opened[$entry] = ($opened[$entry] ?? false) || !$result['refused'];
+            // What the administrator gets says more than a missing capability.
+            if ($result['role'] === 'admin' && $result['refused']) {
+                $reasons[$entry] ??= (string) $result['reason'];
+            }
             foreach ($result['markers'] as $id) {
                 $marker = $markers[$id] ?? null;
                 if ($marker === null) {
@@ -168,7 +215,8 @@ final class LeakTest
             }
         }
         foreach (array_keys($opened, false, true) as $entry) {
-            $this->gaps[] = "$entry refused every request, so nothing is known about it";
+            $reason = isset($reasons[$entry]) ? " ($reasons[$entry])" : '';
+            $this->gaps[] = "$entry refused every request, so nothing is known about it$reason";
         }
         foreach (is_array($world['notes'] ?? null) ? $world['notes'] : [] as $note) {
             $this->gaps[] = (string) $note;

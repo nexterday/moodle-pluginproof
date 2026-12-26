@@ -41,7 +41,8 @@ class pluginproof_seed {
     /** @var array<string, array<string, int>> Rows of the plugin by owner and table. */
     private array $rows = [];
 
-    public function __construct(private string $component, private string $type, private string $name) {
+    public function __construct(private string $component, private string $type, private string $name,
+            /** @var array<string, array<int, string|int>> */ private array $choices) {
         $this->generator = new testing_data_generator();
     }
 
@@ -78,6 +79,8 @@ class pluginproof_seed {
             $this->users[$name] = $user;
         }
         $this->users['admin'] = get_admin();
+        // The empty site may come from an earlier run with another password.
+        update_internal_user_password($this->users['admin'], $password);
         $this->ids['course'] = [(int) $a->id];
         $this->ids['group'] = [(int) $one->id];
         $this->ids['user'] = [(int) $this->users['student']->id];
@@ -214,8 +217,11 @@ class pluginproof_seed {
                 continue;
             }
             $value = $this->known($name, $owner);
+            $choice = $this->choice($name, $column);
             if ($value !== null) {
                 $row[$name] = $value;
+            } else if ($choice !== null) {
+                $row[$name] = $choice;
             } else if (in_array($column->meta_type, ['C', 'X'], true)) {
                 $length = $column->meta_type === 'X' ? 10000 : (int) $column->max_length;
                 if ($length >= 30 && !preg_match('/type|status|state|format|lang|hash|json|config|data$/', $name)) {
@@ -229,6 +235,22 @@ class pluginproof_seed {
             }
         }
         return $row;
+    }
+
+    /**
+     * A value that the code of the plugin knows, for fields that hold a kind or state.
+     */
+    private function choice(string $name, database_column_info $column): string|int|null {
+        $isText = in_array($column->meta_type, ['C', 'X'], true);
+        if ($column->has_default || ($isText && ($column->meta_type === 'X' || (int) $column->max_length > 100))) {
+            return null;
+        }
+        foreach ($this->choices[$name] ?? [] as $value) {
+            if ($isText ? is_string($value) && strlen($value) <= (int) $column->max_length : is_int($value)) {
+                return $value;
+            }
+        }
+        return null;
     }
 
     private function known(string $name, string $owner): ?int {
@@ -288,7 +310,7 @@ class pluginproof_seed {
 }
 
 $plan = pluginproof_read('plan');
-$seed = new pluginproof_seed($plan['component'], $plan['type'], $plan['name']);
+$seed = new pluginproof_seed($plan['component'], $plan['type'], $plan['name'], $plan['choices']);
 $seed->people(getenv('PLUGINPROOF_PASSWORD'));
 $seed->activities();
 $seed->secrets();

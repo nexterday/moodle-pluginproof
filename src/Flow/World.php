@@ -186,7 +186,9 @@ final class World
             || preg_match(self::NAMED, $holder) === 1;
         if ($isNamed && in_array($name, ['name', 'intro', 'summary', 'questiontext', 'message', 'subject'], true)) {
             $what = strtolower($holder) === '' ? 'record' : strtolower($holder);
-            return Value::of(Value::RAW, new Origin(Origin::RECORD, "The $name of a $what", $file, $line));
+            // The forms of Moodle strip tags from the names of groups, activities, questions and so on.
+            $category = $name === 'name' ? Origin::CLEANED : Origin::RECORD;
+            return Value::of(Value::RAW, new Origin($category, "The $name of a $what", $file, $line));
         }
         return null;
     }

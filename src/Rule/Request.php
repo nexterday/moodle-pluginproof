@@ -192,7 +192,7 @@ final class Request
             $checked = $protected;
             // "if (!confirm_sesskey()) { stop }" protects what follows, "if (confirm_sesskey()) {}" only the block.
             $isRepeated = $this->wasChecked($chosen, $cond);
-            $protected = $before || ($checked && !$isRepeated
+            $protected = $before || $this->startsWithKey($statements) || ($checked && !$isRepeated
                 && ($this->stops($statements) || $this->enforces($cond)));
             $inner = $checked;
             $chosen = $this->decides($cond, $unit, $known) ?: $condition;
@@ -216,6 +216,17 @@ final class Request
     }
 
     /**
+     * "if ($action) { require_sesskey(); }" in front of all actions.
+     *
+     * @param Node[] $statements
+     */
+    private function startsWithKey(array $statements): bool
+    {
+        $only = count($statements) === 1 ? reset($statements) : null;
+        return $only instanceof Stmt\Expression && $this->enforces($only->expr);
+    }
+
+    /**
      * Whether the page has asked for the session key before for this value of the parameter.
      */
     private function wasChecked(string $parameter, Expr $cond): bool
@@ -233,9 +244,21 @@ final class Request
      */
     private function textsIn(Expr $cond): array
     {
+        if ($cond instanceof Node\Scalar\String_) {
+            return [$cond->value];
+        }
+        // Texts inside of calls are names of parameters and not values that somebody compares with.
+        $isList = $cond instanceof Expr\FuncCall && $cond->name instanceof Node\Name
+            && $cond->name->toLowerString() === 'in_array';
+        if ($cond instanceof Expr\CallLike && !$isList) {
+            return [];
+        }
         $texts = [];
-        foreach ($this->finder->findInstanceOf([$cond], Node\Scalar\String_::class) as $text) {
-            $texts[] = $text->value;
+        foreach ($cond->getSubNodeNames() as $name) {
+            foreach (is_array($cond->{$name}) ? $cond->{$name} : [$cond->{$name}] as $part) {
+                $part = $part instanceof Node\Arg || $part instanceof Node\ArrayItem ? $part->value : $part;
+                $texts = $part instanceof Expr ? [...$texts, ...$this->textsIn($part)] : $texts;
+            }
         }
         return $texts;
     }
@@ -484,6 +507,11 @@ final class Request
             || $call->isFunction('admin_get_root')
         ) {
             $protected = $protected || $call->name !== 'is_cancelled';
+            return;
+        }
+        // Some plugins have used tokens of their own since before require_sesskey() existed.
+        if (preg_match('/^(valid|validate|check|verify|require|confirm)_?\w*(token|nonce)$/i', $call->name)) {
+            $protected = true;
             return;
         }
         $isContext = $call->name === 'instance' && preg_match('/context\w*$/', (string) $call->class);

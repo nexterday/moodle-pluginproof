@@ -25,9 +25,17 @@ final class ProofResult
     /** @var Finding[] */
     public readonly array $findings;
 
-    public function __construct(private readonly Plugin $plugin, private readonly LeakTest $test)
-    {
-        $findings = $test->findings;
+    /**
+     * @param Finding[] $findings
+     * @param string[] $gaps
+     * @param string $done Sentence about what was done.
+     */
+    public function __construct(
+        private readonly Plugin $plugin,
+        array $findings,
+        private readonly array $gaps,
+        private readonly string $done
+    ) {
         usort($findings, static fn(Finding $a, Finding $b): int => [$b->rank(), $a->level, $a->subject]
             <=> [$a->rank(), $b->level, $b->subject]);
         $this->findings = $findings;
@@ -55,9 +63,9 @@ final class ProofResult
             }
             $text .= "  $finding->advice\n";
         }
-        $text .= "\n{$this->test->requests} requests\n";
-        if ($this->test->gaps !== []) {
-            $text .= "Not checked:\n  " . implode("\n  ", $this->test->gaps) . "\n";
+        $text .= "\n$this->done\n";
+        if ($this->gaps !== []) {
+            $text .= "Not checked:\n  " . implode("\n  ", $this->gaps) . "\n";
         }
         $count = count($this->findings);
         $text .= "\n" . ($count === 1 ? '1 finding' : "$count findings") . "\n";
@@ -71,8 +79,8 @@ final class ProofResult
             'message' => $f->message, 'steps' => array_map(static fn(Step $s): string => $s->text, $f->steps),
         ], $this->findings);
         return json_encode(
-            ['format' => 1, 'component' => $this->plugin->component, 'requests' => $this->test->requests,
-                'findings' => $list, 'notChecked' => $this->test->gaps],
+            ['format' => 1, 'component' => $this->plugin->component, 'done' => $this->done,
+                'findings' => $list, 'notChecked' => $this->gaps],
             JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE
         ) . "\n";
     }

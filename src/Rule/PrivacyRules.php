@@ -116,8 +116,12 @@ final class PrivacyRules
             return;
         }
         $methods = $this->methods($class);
+        // Plugins for several versions of Moodle use the names of the legacy trait.
+        if (isset($methods['_get_metadata'])) {
+            $methods['get_metadata'] ??= $methods['_get_metadata'];
+        }
         $this->undeclared($class, $methods['get_metadata'] ?? null);
-        $isNull = isset($methods['get_reason']) && !isset($methods['get_metadata']);
+        $isNull = (isset($methods['get_reason']) || isset($methods['_get_reason'])) && !isset($methods['get_metadata']);
         foreach ($personal as $table => $fields) {
             $line = $this->lineOf('db/install.xml', "NAME=\"$table\"");
             // A mark who changed a setting last is personal data too, but nobody loses much by it.

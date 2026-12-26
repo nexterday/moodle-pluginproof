@@ -214,9 +214,22 @@ class pluginproof_probe {
             'path' => $post === null ? $path : $post['arguments'],
             'status' => $status,
             'refused' => $isRefused,
+            'reason' => $isRefused ? $this->reason($body, $status) : '',
             'markers' => array_values(array_unique($found[0])),
             'live' => $isHtml && $found[0] !== [] ? $this->living($body) : [],
         ];
+    }
+
+    private function reason(string $body, int $status): string {
+        $patterns = ['~<p class="errormessage">(.*?)</p>~s', '~class="alert alert-danger[^>]*>(.*?)</div>~s', '~"message":"([^"]*)"~',
+            '~^Location: (.*)$~mi'];
+        foreach ($patterns as $pattern) {
+            if (preg_match($pattern, $body, $match)) {
+                $text = trim((string) preg_replace('/\s+/', ' ', strip_tags($match[1])));
+                return "HTTP $status, " . mb_substr(str_replace($this->root, '', $text), 0, 140);
+            }
+        }
+        return "HTTP $status";
     }
 
     /**

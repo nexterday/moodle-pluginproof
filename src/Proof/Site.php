@@ -91,7 +91,6 @@ final class Site
                 $this->put("$scripts/$name.php", "/tmp/pluginproof/$name.php");
             }
         }
-        $this->copy($this->tar($plugin->root), $this->directory($plugin));
         $own = ['/var/www/moodledata', '/var/www/phpunitdata', '/tmp/pluginproof'];
         $this->exec(['chown', '-R', 'www-data:www-data', ...$own], 'root');
         for ($try = 0; $this->docker->attempt(['exec', "$this->run-db", 'pg_isready', '-U', 'moodle'])[0] !== 0; $try++) {
@@ -102,9 +101,41 @@ final class Site
         }
     }
 
-    public function install(): void
+    public function install(Plugin $plugin): void
     {
-        ($this->say)('Installing Moodle and the plugin');
+        $cached = $this->cache('site') . '.sql';
+        $database = ['exec', '-i', "$this->run-db"];
+        if (is_file($cached)) {
+            ($this->say)('Loading an empty site');
+            $load = ['psql', '-q', '-U', 'moodle', '-d', 'moodle', '-v', 'ON_ERROR_STOP=1'];
+            $this->docker->run([...$database, ...$load], $cached);
+        } else {
+            ($this->say)('Installing Moodle, only the first time');
+            $this->installEmpty();
+            $this->docker->run([...$database, 'pg_dump', '-U', 'moodle', 'moodle'], null, "$cached.part");
+            rename("$cached.part", $cached);
+        }
+        ($this->say)('Installing the plugin');
+        $this->copy($this->tar($plugin->root), $this->directory($plugin));
+        $text = $this->exec(['php', '/var/www/html/admin/cli/upgrade.php', '--non-interactive', '--allow-unstable']);
+        if (preg_match('/^(Debug info|Default exception handler|!!!).*/m', $text, $match)) {
+            throw new \RuntimeException("The installation failed: $match[0]");
+        }
+    }
+
+    /**
+     * Beginning of the name of a file that is kept for this version of Moodle.
+     */
+    private function cache(string $what): string
+    {
+        $home = getenv('XDG_CACHE_HOME') ?: getenv('HOME') . '/.cache';
+        @mkdir("$home/pluginproof", 0755, true);
+        $commit = trim((string) shell_exec('git -C ' . escapeshellarg($this->moodle) . ' rev-parse HEAD'));
+        return "$home/pluginproof/$what-" . substr($commit, 0, 16);
+    }
+
+    private function installEmpty(): void
+    {
         $text = $this->exec(['php', '/var/www/html/admin/cli/install_database.php', '--agree-license', '--adminuser=admin',
             "--adminpass=$this->password", '--adminemail=admin@example.com', '--fullname=PluginProof', '--shortname=pp']);
         if (preg_match('/^(Debug info|Default exception handler).*/m', $text, $match)) {
@@ -174,6 +205,21 @@ final class Site
         $this->docker->run(['exec', "$this->run-web", 'cat', "/tmp/pluginproof/$name.json"], null, $file);
         $data = json_decode((string) file_get_contents($file), true);
         return is_array($data) ? $data : throw new \RuntimeException("The site returned no $name");
+    }
+
+    public function putText(string $content, string $target): void
+    {
+        $file = $this->temporary();
+        file_put_contents($file, $content);
+        $this->put($file, $target);
+    }
+
+    /**
+     * Directory that the web server shows.
+     */
+    public function root(): string
+    {
+        return '/var/www/html' . ($this->hasPublic() ? '/public' : '');
     }
 
     /**

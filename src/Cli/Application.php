@@ -22,6 +22,7 @@ use PluginProof\Finding\Settings;
 use PluginProof\Plugin\Plugin;
 use PluginProof\Plugin\PluginFinder;
 use PluginProof\Proof\Docker;
+use PluginProof\Proof\GuardTest;
 use PluginProof\Proof\LeakTest;
 use PluginProof\Proof\ProofResult;
 use PluginProof\Proof\Site;
@@ -48,6 +49,7 @@ final class Application
           pluginproof scan <path>                         Look for faults
           pluginproof table <path> [--format=text|json]   List all entry points with their access checks
           pluginproof prove <path> --moodle=<directory>   Run the plugin on a throwaway site (needs Docker)
+          pluginproof guards <path> --moodle=<directory>  Find checks that no test of the plugin looks after (needs Docker)
           pluginproof diff <old> <new>                    Compare access and personal data of two releases
           pluginproof baseline <path> [--out=<file>]      Write a file with all present findings
           pluginproof --version
@@ -91,6 +93,7 @@ final class Application
                 'baseline' => $this->baseline($options),
                 'diff' => $this->diff($options),
                 'prove' => $this->prove($options),
+                'guards' => $this->guards($options),
                 'core-data' => $this->coreData($options),
                 'version' => $this->write('PluginProof ' . self::VERSION . "\n"),
                 'help' => $this->write(self::HELP),
@@ -224,22 +227,50 @@ final class Application
     private function prove(Options $options): int
     {
         $options->allow('moodle', 'format', 'fail-on');
+        return $this->onSite($options, function (Analysis $analysis, Site $site, callable $say): ProofResult {
+            $say('Opening everything as different people');
+            $test = new LeakTest($analysis, $site);
+            $test->run();
+            return new ProofResult($analysis->plugin, $test->findings, $test->gaps, "$test->requests requests sent");
+        });
+    }
+
+    /**
+     * Finds checks that no test of the plugin looks after.
+     */
+    private function guards(Options $options): int
+    {
+        $options->allow('moodle', 'format', 'fail-on', 'limit');
+        $limit = max(1, (int) $options->get('limit', '25'));
+        return $this->onSite($options, function (Analysis $analysis, Site $site, callable $say) use ($limit): ProofResult {
+            $test = new GuardTest($analysis, $site, $say);
+            $test->run($limit);
+            return new ProofResult($analysis->plugin, $test->findings, $test->gaps, "$test->tried checks taken away");
+        });
+    }
+
+    /**
+     * @param callable(Analysis, Site, callable(string): void): ProofResult $test
+     */
+    private function onSite(Options $options, callable $test): int
+    {
         $format = $options->oneOf('format', ['text', 'json']);
         $limit = $options->oneOf('fail-on', [Finding::LOW, ...Finding::SEVERITIES]);
         $plugins = $this->plugins($options->path());
         if (count($plugins) !== 1) {
             throw new \InvalidArgumentException('Choose the directory of one plugin');
         }
-        $analysis = new Analysis($plugins[0]);
+        if (!$options->has('moodle')) {
+            throw new \InvalidArgumentException('Name a git checkout of Moodle with --moodle=<directory>');
+        }
         $start = microtime(true);
         $say = function (string $line) use ($start): void {
             @fwrite($this->errors, sprintf("%4d s  %s\n", microtime(true) - $start, $line));
         };
         $site = new Site(new Docker(), rtrim($options->get('moodle'), '/'), $say);
-        $test = new LeakTest($analysis, $site);
-        $stop = static fn() => exit(2);
         if (function_exists('pcntl_async_signals')) {
             // exit() runs the function below, which removes the containers.
+            $stop = static fn() => exit(2);
             pcntl_async_signals(true);
             pcntl_signal(SIGINT, $stop);
             pcntl_signal(SIGTERM, $stop);
@@ -247,13 +278,11 @@ final class Application
         register_shutdown_function($site->remove(...));
         try {
             $site->start($plugins[0]);
-            $site->install();
-            $say('Opening everything as different people');
-            $test->run();
+            $site->install($plugins[0]);
+            $result = $test(new Analysis($plugins[0]), $site, $say);
         } finally {
             $site->remove();
         }
-        $result = new ProofResult($plugins[0], $test);
         $this->write($format === 'json' ? $result->json() : $result->text());
         return $result->exceeds($limit) ? 1 : 0;
     }
