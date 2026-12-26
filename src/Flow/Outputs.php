@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace PluginProof\Flow;
 
+use PluginProof\Entry\KeyedPlaces;
 use PluginProof\Finding\Collector;
 use PluginProof\Finding\Finding;
 use PluginProof\Template\HtmlContext;
@@ -37,7 +38,7 @@ final class Outputs
     /** @var array<string, true> Attributes that some place fills with harmless text. */
     private array $harmless = [];
 
-    public function __construct(public readonly Collector $findings)
+    public function __construct(public readonly Collector $findings, private readonly KeyedPlaces $keyed)
     {
     }
 
@@ -303,6 +304,11 @@ final class Outputs
     ): void {
         if ($this->isKnownMistake($rule, $origin, $file) || $this->isPrintedAgain($rule, $origin, $file, $line)) {
             return;
+        }
+        // Without the session key nobody else can send this value.
+        $isDirect = $origin->category === Origin::REQUEST && str_starts_with($rule, 'xss-');
+        if ($isDirect && ($this->keyed->has($origin->file, $origin->line) || $this->keyed->has($file, $line))) {
+            $origin = $origin->doubtful();
         }
         $severity = match (true) {
             // A form asks for the session key, so only the person who fills it in can send something.

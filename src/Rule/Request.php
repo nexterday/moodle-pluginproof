@@ -21,6 +21,7 @@ use PluginProof\Analysis;
 use PluginProof\Code\Call;
 use PluginProof\Code\Unit;
 use PluginProof\Entry\EntryPoint;
+use PluginProof\Entry\KeyedPlaces;
 use PluginProof\Entry\Kind;
 
 /**
@@ -74,10 +75,12 @@ final class Request
     private array $calls = [];
 
     private readonly NodeFinder $finder;
+    private readonly KeyedPlaces $keyed;
 
     public function __construct(private readonly Analysis $analysis)
     {
         $this->finder = new NodeFinder();
+        $this->keyed = new KeyedPlaces($analysis->code);
     }
 
     public function follow(EntryPoint $entry): Facts
@@ -521,7 +524,7 @@ final class Request
             }
             foreach ($this->finder->findInstanceOf([$statement], Expr\CallLike::class) as $node) {
                 $call = $this->analysis->calls->describe($unit, $node);
-                $isForm = $call->name === 'get_data' && $this->analysis->calls->isForm($call);
+                $isForm = in_array($call->name, ['get_data', 'is_submitted'], true) && $this->analysis->calls->isForm($call);
                 if ($isForm || $call->isFunction('require_sesskey', 'confirm_sesskey')) {
                     return true;
                 }
@@ -541,7 +544,8 @@ final class Request
         $place = $unit->file->path . ':' . $call->line();
         if (
             $call->isFunction('require_sesskey', 'confirm_sesskey')
-            || (in_array($call->name, ['get_data', 'is_cancelled'], true) && $this->analysis->calls->isForm($call))
+            || (in_array($call->name, ['get_data', 'is_submitted', 'is_cancelled'], true)
+                && $this->analysis->calls->isForm($call))
             || $call->isFunction('admin_get_root')
         ) {
             $protected = $protected || $call->name !== 'is_cancelled';
@@ -737,7 +741,8 @@ final class Request
         if ($parameter !== null && preg_match('/:PARAM_(URL|RAW|RAW_TRIMMED|TEXT|NOTAGS|CLEAN)$/', $parameter)) {
             $this->facts->redirects[$place] = ['unit' => $unit, 'line' => $call->line(),
                 'parameter' => (string) strstr($parameter, ':', true),
-                'checked' => $this->isValidated((string) strstr($parameter, ':', true), $call, $unit, $known)];
+                'checked' => $this->keyed->has($unit->file->path, $call->line())
+                    || $this->isValidated((string) strstr($parameter, ':', true), $call, $unit, $known)];
         }
     }
 }

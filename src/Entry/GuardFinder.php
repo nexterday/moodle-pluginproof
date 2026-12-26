@@ -172,7 +172,7 @@ final class GuardFinder
         if ($call->name === 'validate_context') {
             return [Guard::LOGIN, 'validate_context', true];
         }
-        if ($call->name === 'get_data' && $this->calls->isForm($call)) {
+        if (in_array($call->name, ['get_data', 'is_submitted'], true) && $this->calls->isForm($call)) {
             return [Guard::SESSKEY, 'form', true];
         }
         if ($call->isMethod('is_uservisible', 'can_access_course', 'can_view')) {
@@ -222,6 +222,8 @@ final class GuardFinder
             'groups_get_all_groups', 'groups_get_activity_groupmode', 'groups_get_course_groupmode' => [Guard::GROUPS,
                 $call->name, false],
             'hash_equals', 'openssl_verify', 'sodium_crypto_sign_verify_detached' => [Guard::TOKEN, $call->name, false],
+            // Pages for other programs that send name and password with each request.
+            'validate_internal_user_password', 'authenticate_user_login' => [Guard::TOKEN, $call->name, false],
             'send_stored_file', 'send_file', 'send_temp_file' => [Guard::OUTPUT, $call->name, true],
             default => in_array($call->name, self::CORE_WRITES, true) ? [Guard::WRITE, $call->name . '()', true] : null,
         };

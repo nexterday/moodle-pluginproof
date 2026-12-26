@@ -246,7 +246,11 @@ final class Functions
             return Value::safe();
         }
         $result = new Value();
-        $result->states = $value->states;
+        // What the parts of a stored text went through before is not known.
+        $result->states = array_map(
+            static fn(Origin $o): Origin => $o->category === Origin::RECORD ? $o->doubtful() : $o,
+            $value->states
+        );
         return $result;
     }
 

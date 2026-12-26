@@ -197,12 +197,20 @@ final class Runner
             // The helper writes a JSON text, which nothing can leave.
             return;
         }
+        $isQuoted = $node->text === 'quote' && $html->state === HtmlContext::TAG;
+        if ($isQuoted) {
+            // The helper brings its own quotation marks: data-name={{#quote}}{{name}}{{/quote}}.
+            $html->text('"');
+        }
         foreach ($node->children as $child) {
             if ($child->type !== Node::TEXT) {
                 $this->nodes([$child], $stack, $html, $path, $depth);
             }
         }
         $html->value();
+        if ($isQuoted) {
+            $html->text('"');
+        }
     }
 
     /**

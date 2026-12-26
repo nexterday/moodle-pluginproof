@@ -34,6 +34,9 @@ final class PrivacyRules
     /** Tables of these names hold work that is done soon, not data of a course. */
     private const PASSING = '/queue|log|cache|lock|token|session|job|history|temp|tmp/';
 
+    /** @var array<string, true>|null Texts in the classes that write the backup. */
+    private ?array $saved = null;
+
     private readonly Schema $schema;
     private readonly NodeFinder $finder;
 
@@ -133,7 +136,8 @@ final class PrivacyRules
                     Finding::TRACED,
                     'db/install.xml',
                     $line,
-                    "The privacy provider says that the plugin stores no personal data, but $table has the field $fields[0]",
+                    "The privacy provider says that the plugin stores no personal data, but $table has the field "
+                        . $fields[0],
                     $table,
                     'Describe, export and delete this table.'
                 );
@@ -336,6 +340,13 @@ final class PrivacyRules
             if (!$isStep) {
                 continue;
             }
+            // Ids stay the same when a course comes back to the site that it was saved on.
+            $asksForSite = static fn(Node $n): bool => $n instanceof Expr\MethodCall
+                && $n->name instanceof Node\Identifier && $n->name->toLowerString() === 'is_samesite';
+            $isSameSite = $this->finder->findFirst($unit->statements, $asksForSite) !== null;
+            if ($isSameSite) {
+                continue;
+            }
             $written = $this->writtenProperties($unit);
             foreach ($this->analysis->calls->calls($unit) as $call) {
                 $table = $this->analysis->code->constant($call->argument(0), $unit->class);
@@ -345,7 +356,7 @@ final class PrivacyRules
                 }
                 foreach ($this->schema->tables()[$table] ?? [] as $field => $type) {
                     $isPerson = $type === 'int' && preg_match(self::PERSON, $field) === 1;
-                    if ($isPerson && !isset($written[$field]) && !isset($written['*'])) {
+                    if ($isPerson && $this->isSaved($field) && !isset($written[$field]) && !isset($written['*'])) {
                         $this->add(
                             'restore-mapping',
                             Finding::MEDIUM,
@@ -361,6 +372,24 @@ final class PrivacyRules
                 }
             }
         }
+    }
+
+    /**
+     * Whether the backup contains a field. True as well when it does not name its fields one by one.
+     */
+    private function isSaved(string $field): bool
+    {
+        if ($this->saved === null) {
+            $this->saved = [];
+            foreach ($this->analysis->code->files as $path => $file) {
+                if (preg_match('~^backup/moodle2/backup_~', $path)) {
+                    foreach ($this->finder->findInstanceOf($file->statements, Node\Scalar\String_::class) as $text) {
+                        $this->saved[$text->value] = true;
+                    }
+                }
+            }
+        }
+        return !isset($this->saved['id']) || isset($this->saved[$field]);
     }
 
     /**

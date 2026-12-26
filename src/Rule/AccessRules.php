@@ -35,6 +35,9 @@ final class AccessRules
     /** Fields that say to whom or to which activity a row belongs. */
     private const LINK = '/^(course|cm|coursemodule|\w+id)$/';
 
+    /** Tables that a page reads for its frame. */
+    private const NAMES = ['user', 'course', 'course_modules', 'modules'];
+
     /** Parameters that start an action. */
     private const ACTION = '/act|del|confirm|do$|^op|cmd|command|save|submit|able|toggle|hide|show|move|^up$|^down$|'
         . 'reset|remove|add|approve|revoke|run|sync|retry|apply|update|create|assign|publish|send/i';
@@ -139,7 +142,7 @@ final class AccessRules
         // Reading only the table of users is mostly the own record, which is empty without a login.
         // The same goes for the names of the course, for example around a picture with letters to copy.
         $details = array_map(static fn(Guard $g): string => $g->detail, $touched);
-        $isPublic = $isPublic || $writes === [] && array_diff($details, ['user', 'course', 'course_modules']) === [];
+        $isPublic = $isPublic || $writes === [] && array_diff($details, self::NAMES) === [];
         $first = $touched[0];
         $what = $first->detail === '?' ? 'the database' : $first->detail;
         $does = $first->type === Guard::WRITE ? 'changes' : 'reads';
@@ -253,10 +256,11 @@ final class AccessRules
                 static fn(array $c): Step => new Step("Also changes {$c['what']}", $c['unit']->file->path, $c['line']),
                 array_slice($changes, 1, 9)
             );
+            $hasSecret = $this->takesSecret($change['unit']);
             $this->add(
                 'missing-sesskey',
                 $isAction ? Finding::MEDIUM : Finding::LOW,
-                $isAction && !$isExplained && !$change['posted'] ? Finding::TRACED : Finding::SUSPECTED,
+                $isAction && !$isExplained && !$change['posted'] && !$hasSecret ? Finding::TRACED : Finding::SUSPECTED,
                 $change['unit'],
                 $change['line'],
                 "A link with the parameter \"{$change['parameter']}\" changes {$change['what']} without a session key, so "
@@ -266,6 +270,23 @@ final class AccessRules
                 [new Step("Started by {$row->entry->name}", $row->entry->file(), $row->entry->line()), ...$more]
             );
         }
+    }
+
+    /**
+     * Links in messages carry a signature or a secret of their own instead of the session key.
+     */
+    private function takesSecret(Unit $unit): bool
+    {
+        $isSecret = static fn(mixed $n): bool => $n instanceof Expr\Variable && is_string($n->name)
+            && preg_match('/^(?!.*(access|api|bearer)).*(token|hmac|signature)$/i', $n->name) === 1;
+        foreach ($unit->params() as $param) {
+            if ($isSecret($param->var)) {
+                return true;
+            }
+        }
+        return $this->finder->findFirst($unit->statements, static fn(Node $n): bool => $n instanceof Expr\Assign
+            && $isSecret($n->var) && $n->expr instanceof Expr\FuncCall && $n->expr->name instanceof Node\Name
+            && in_array($n->expr->name->toLowerString(), ['optional_param', 'required_param'], true)) !== null;
     }
 
     /**
@@ -485,7 +506,7 @@ final class AccessRules
             $this->add(
                 'service-context',
                 $isAllowed || $isOwn ? Finding::LOW : Finding::MEDIUM,
-                Finding::TRACED,
+                $this->asksCoreService($unit) ? Finding::SUSPECTED : Finding::TRACED,
                 $unit,
                 $unit->line(),
                 "The web service {$row->entry->name} does not call validate_context(), so " . match (true) {
@@ -510,6 +531,22 @@ final class AccessRules
                 'Call self::validate_parameters() first.'
             );
         }
+    }
+
+    /**
+     * Services of Moodle check the context themselves, so a service that hands over to one may do without.
+     */
+    private function asksCoreService(Unit $unit): bool
+    {
+        foreach ($this->analysis->calls->calls($unit) as $call) {
+            $isOther = $call->node instanceof Expr\StaticCall && $call->node->class instanceof Node\Name
+                && !$call->node->class->isSpecialClassName() && $call->target === null;
+            $class = $isOther ? (string) $call->class : '';
+            if (preg_match('/^\\\\?(core|mod|tool|gradereport)_\\w*(external|\\\\external\\\\\\w+)$/', $class) === 1) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

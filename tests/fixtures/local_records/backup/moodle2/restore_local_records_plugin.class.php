@@ -7,4 +7,10 @@ class restore_local_records_plugin extends restore_local_plugin {
         $data->userid = $this->get_mappingid('user', $data->userid);
         $DB->insert_record('local_records_mark', $data); // BAD restore-mapping
     }
+    public function process_kept($data) {
+        global $DB;
+        if ($this->task->is_samesite()) {
+            $DB->insert_record('local_records_kept', $data);
+        }
+    }
 }

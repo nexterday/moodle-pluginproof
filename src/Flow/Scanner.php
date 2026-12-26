@@ -16,6 +16,7 @@ namespace PluginProof\Flow;
 use PluginProof\Analysis;
 use PluginProof\Code\Unit;
 use PluginProof\Entry\EntryPoint;
+use PluginProof\Entry\KeyedPlaces;
 use PluginProof\Entry\Kind;
 use PluginProof\Finding\Collector;
 use PluginProof\Js\Scripts;
@@ -43,7 +44,7 @@ final class Scanner
 
     public function __construct(private readonly Analysis $analysis, Collector $findings)
     {
-        $this->outputs = new Outputs($findings);
+        $this->outputs = new Outputs($findings, new KeyedPlaces($analysis->code));
         $this->storage = new Storage();
         $world = new World(new Schema($analysis->plugin), $this->storage, $analysis->plugin);
         $this->interpreter = new Interpreter($analysis->code, $analysis->calls, $world, $this->outputs);

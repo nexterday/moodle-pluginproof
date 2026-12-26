@@ -1,2 +1,4 @@
 <a {{{good}}}></a>
+<a data-name={{#quote}}{{text}}{{/quote}}></a>
+<a data-name={{#quote}}{{{text}}}{{/quote}}></a> {{! BAD xss-attribute }}
 <a {{{bad}}}></a> {{! BAD xss-attribute }}

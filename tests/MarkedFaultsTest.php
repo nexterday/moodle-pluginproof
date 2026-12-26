@@ -74,5 +74,11 @@ final class MarkedFaultsTest extends TestCase
         self::assertSame(['suspected'], $levels['posted.php missing-sesskey']);
         self::assertSame(['suspected'], $levels['client.php open-redirect']);
         self::assertSame(['traced', 'suspected'], $levels['valid.php xss-html']);
+        self::assertSame(['traced', 'suspected'], $levels['keyed.php xss-html']);
+        self::assertSame(['suspected', 'traced'], $levels['keyed.php open-redirect']);
+        self::assertSame(['suspected'], $levels['link.php missing-sesskey']);
+        self::assertSame(['traced'], $levels['othertoken.php missing-sesskey']);
+        self::assertSame(['traced'], $levels['classes/external/loose.php service-context']);
+        self::assertSame(['suspected'], $levels['classes/external/handed.php service-context']);
     }
 }

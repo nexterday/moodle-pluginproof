@@ -645,6 +645,12 @@ final class Interpreter
         $arguments = array_map(static fn(Node $a): ?Expr => $a instanceof Node\Arg ? $a->value : null, $call->args);
         $first = $arguments[0] ?? null;
         $second = $arguments[1] ?? null;
+        // in_array(strtolower($order), ['asc', 'desc']) says the same about $order.
+        $isCase = $function === 'in_array' && $first instanceof Expr\FuncCall && $first->name instanceof Node\Name
+            && in_array($first->name->toLowerString(), ['strtolower', 'strtoupper', 'trim'], true);
+        if ($isCase && !$first->isFirstClassCallable()) {
+            $first = $first->getArgs()[0]->value ?? null;
+        }
         if ($first === null) {
             return;
         }

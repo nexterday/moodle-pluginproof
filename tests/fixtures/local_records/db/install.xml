@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <XMLDB><TABLES>
-<TABLE NAME="local_records_mark"><FIELDS><FIELD NAME="id" TYPE="int"/><FIELD NAME="courseid" TYPE="int"/><FIELD NAME="userid" TYPE="int"/><FIELD NAME="graderid" TYPE="int"/></FIELDS></TABLE>
+<TABLE NAME="local_records_mark"><FIELDS><FIELD NAME="id" TYPE="int"/><FIELD NAME="courseid" TYPE="int"/><FIELD NAME="userid" TYPE="int"/><FIELD NAME="graderid" TYPE="int"/><FIELD NAME="modifiedby" TYPE="int"/></FIELDS></TABLE>
 <TABLE NAME="local_records_kept"><FIELDS><FIELD NAME="id" TYPE="int"/><FIELD NAME="userid" TYPE="int"/></FIELDS></TABLE>
 <!-- BAD privacy-metadata --><TABLE NAME="local_records_secret"><FIELDS><FIELD NAME="id" TYPE="int"/><FIELD NAME="studentid" TYPE="int"/></FIELDS></TABLE>
 <!-- BAD missing-backup --><TABLE NAME="local_records_plan"><FIELDS><FIELD NAME="id" TYPE="int"/><FIELD NAME="courseid" TYPE="int"/></FIELDS></TABLE>
