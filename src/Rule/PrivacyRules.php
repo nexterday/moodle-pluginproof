@@ -343,8 +343,9 @@ final class PrivacyRules
                 if ($call->name !== 'insert_record' || !is_string($table) || !$record instanceof Expr\Variable) {
                     continue;
                 }
-                foreach (array_keys($this->schema->tables()[$table] ?? []) as $field) {
-                    if (preg_match(self::PERSON, $field) && !isset($written[$field]) && !isset($written['*'])) {
+                foreach ($this->schema->tables()[$table] ?? [] as $field => $type) {
+                    $isPerson = $type === 'int' && preg_match(self::PERSON, $field) === 1;
+                    if ($isPerson && !isset($written[$field]) && !isset($written['*'])) {
                         $this->add(
                             'restore-mapping',
                             Finding::MEDIUM,

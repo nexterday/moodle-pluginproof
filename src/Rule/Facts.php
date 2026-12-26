@@ -29,10 +29,10 @@ final class Facts
     /** @var array<string, true> Parameters of rows that are also read together with what they belong to. */
     public array $compared = [];
 
-    /** @var array<string, array{unit: Unit, line: int, what: string, parameter: string, near: bool, deep: bool}> Changes that a prepared link can start. */
+    /** @var array<string, array{unit: Unit, line: int, what: string, parameter: string, near: bool, deep: bool, posted: bool}> Changes that a prepared link can start. */
     public array $changes = [];
 
-    /** @var array<string, array{unit: Unit, line: int, parameter: string}> Redirects to an address from the request. */
+    /** @var array<string, array{unit: Unit, line: int, parameter: string, checked: bool}> Redirects to an address from the request. */
     public array $redirects = [];
 
     /** @var array<string, array{unit: Unit, line: int, parameter: string}> People chosen by a parameter. */

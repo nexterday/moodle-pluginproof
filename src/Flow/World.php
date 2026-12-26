@@ -71,7 +71,9 @@ final class World
             case '_POST':
             case '_REQUEST':
             case '_COOKIE':
-                $origin = new Origin(Origin::REQUEST, "\$$name", $file, $line);
+                // The form of the settings asks for the session key.
+                $isCertain = preg_match('~admin_?setting~i', $file) !== 1;
+                $origin = new Origin(Origin::REQUEST, "\$$name", $file, $line, $isCertain);
                 return Value::of(Value::RAW, $origin);
             case '_SERVER':
                 return Value::object('server');
@@ -134,7 +136,7 @@ final class World
                 continue;
             }
             $result->states[$state] = new Origin(
-                $origin->category === Origin::PERSON ? Origin::PERSON : Origin::RECORD,
+                in_array($origin->category, [Origin::PERSON, Origin::CLEANED], true) ? $origin->category : Origin::RECORD,
                 $text,
                 $file,
                 $line,

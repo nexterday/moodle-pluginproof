@@ -64,6 +64,9 @@ final class Request
     /** @var string[] Parameters that are missing where the present code runs. */
     private array $absent = [];
 
+    /** The page looks at the session key when a form is sent, and goes on with an own function for errors. */
+    private bool $posted = false;
+
     /** @var array<string, bool> Whether a function asks for the session key. */
     private array $asks = [];
 
@@ -82,6 +85,7 @@ final class Request
         $this->facts = new Facts();
         $this->seen = [];
         $this->checkedValues = [];
+        $this->posted = false;
         $protected = $entry->kind->sesskeyByCore() || !$entry->kind->isRequest();
         foreach ($entry->units as $unit) {
             $known = [];
@@ -198,6 +202,7 @@ final class Request
                 && ($this->stops($statements) || $this->enforces($cond)));
             $inner = $checked || $isRefused;
             $isRefused = $isRefused || $this->refuses($cond);
+            $this->posted = $this->posted || $this->looksAtForm($cond);
             $chosen = $this->decides($cond, $unit, $known) ?: $condition;
             $this->block($statements, $unit, $known, $inner, $chosen, $depth);
             if ($inner && !$before && $depth === 0 && $chosen !== '') {
@@ -229,6 +234,18 @@ final class Request
         $call = $cond instanceof Expr\BooleanNot ? $cond->expr : null;
         return $call instanceof Expr\FuncCall && $call->name instanceof Node\Name
             && $call->name->toLowerString() === 'confirm_sesskey';
+    }
+
+    /**
+     * "if (data_submitted() && !confirm_sesskey())"
+     */
+    private function looksAtForm(Expr $cond): bool
+    {
+        $names = [];
+        foreach ($this->finder->findInstanceOf([$cond], Expr\FuncCall::class) as $call) {
+            $names[] = $call->name instanceof Node\Name ? $call->name->toLowerString() : '';
+        }
+        return array_diff(['data_submitted', 'confirm_sesskey'], $names) === [];
     }
 
     /**
@@ -558,7 +575,8 @@ final class Request
         if ($isChange && !$protected && $condition !== '' && !$isRecord) {
             $what = is_string($table) && preg_match('/^\w+$/', $table) ? "the table $table" : "$call->name()";
             $this->facts->changes[$place] ??= ['unit' => $unit, 'line' => $call->line(), 'what' => $what,
-                'parameter' => (string) strstr($condition, ':', true), 'near' => $depth < 2, 'deep' => $depth > 3];
+                'parameter' => (string) strstr($condition, ':', true), 'near' => $depth < 2, 'deep' => $depth > 3,
+                'posted' => $this->posted];
         }
         if ($call->isDatabase() && $call->name === 'record_exists') {
             $this->compared($call, $call->argument(1), $unit, $known);
@@ -668,6 +686,27 @@ final class Request
     }
 
     /**
+     * The address went through a function such as validate_redirect() before.
+     *
+     * @param array<string, string> $known
+     */
+    private function isValidated(string $parameter, Call $redirect, Unit $unit, array $known): bool
+    {
+        foreach ($this->analysis->calls->calls($unit) as $call) {
+            $isCheck = preg_match('/valid|verif|allow|trust|check|local_?url/i', $call->name) === 1;
+            if ($call->line() >= $redirect->line() || !$isCheck) {
+                continue;
+            }
+            foreach ($call->node->isFirstClassCallable() ? [] : $call->node->getArgs() as $argument) {
+                if (strstr($this->parameter($argument->value, $unit, $known) ?? ':', ':', true) === $parameter) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
      * @param array<string, string> $known
      */
     private function redirect(Call $call, Unit $unit, array $known, string $place): void
@@ -697,7 +736,8 @@ final class Request
         $parameter = $this->parameter($target, $unit, $known);
         if ($parameter !== null && preg_match('/:PARAM_(URL|RAW|RAW_TRIMMED|TEXT|NOTAGS|CLEAN)$/', $parameter)) {
             $this->facts->redirects[$place] = ['unit' => $unit, 'line' => $call->line(),
-                'parameter' => (string) strstr($parameter, ':', true)];
+                'parameter' => (string) strstr($parameter, ':', true),
+                'checked' => $this->isValidated((string) strstr($parameter, ':', true), $call, $unit, $known)];
         }
     }
 }

@@ -31,6 +31,9 @@ final class Outputs
     /** @var array<string, string> Template that was reported by the place of the mistake. */
     private array $mistakes = [];
 
+    /** @var array<string, int> Line that printed a text first. */
+    private array $printed = [];
+
     /** @var array<string, true> Attributes that some place fills with harmless text. */
     private array $harmless = [];
 
@@ -186,7 +189,8 @@ final class Outputs
                 ) {
                     $this->report(
                         'unsafe-link',
-                        $origin,
+                        // Many plugins look at an address before they store it.
+                        $origin->category === Origin::RECORD ? $origin->doubtful() : $origin,
                         "$origin->text is used as address in $context->attribute "
                         . 'and may start with javascript:',
                         $name,
@@ -270,6 +274,24 @@ final class Outputs
         return false;
     }
 
+    /**
+     * A block that adds ten lines to the same text prints the first of them ten times.
+     */
+    private function isPrintedAgain(string $rule, Origin $origin, string $file, int $line): bool
+    {
+        if (!$this->findings->isActive()) {
+            return false;
+        }
+        foreach ($origin->steps as $step) {
+            if ($step->text === 'placed in HTML' && $step->file === $file) {
+                $key = "$rule|$file|$step->line|$origin->text|" . ($origin->certain ? 1 : 0);
+                $this->printed[$key] ??= $line;
+                return $this->printed[$key] !== $line;
+            }
+        }
+        return false;
+    }
+
     public function report(
         string $rule,
         Origin $origin,
@@ -279,7 +301,7 @@ final class Outputs
         int $line,
         string $advice
     ): void {
-        if ($this->isKnownMistake($rule, $origin, $file)) {
+        if ($this->isKnownMistake($rule, $origin, $file) || $this->isPrintedAgain($rule, $origin, $file, $line)) {
             return;
         }
         $severity = match (true) {

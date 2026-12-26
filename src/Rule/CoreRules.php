@@ -132,6 +132,7 @@ final class CoreRules
                     '/(function|class|method|interface)_exists|version|branch/i',
                     $n instanceof Node\Expr\Variable ? (is_string($n->name) ? $n->name : '') : $n->toString()
                 ) === 1;
+            $functions = array_reverse($finder->findInstanceOf($file->statements, Node\FunctionLike::class));
             $answers = [];
             foreach ($finder->findInstanceOf($file->statements, Node\Expr\Assign::class) as $assign) {
                 if (
@@ -149,7 +150,16 @@ final class CoreRules
             ) {
                 $cond = $node instanceof Node\Stmt\If_ || $node instanceof Node\Expr\Ternary ? $node->cond : null;
                 if ($cond !== null && $finder->findFirst($cond, $uses) !== null) {
-                    $this->oldCode[$file->path][] = [$node->getStartLine(), $node->getEndLine()];
+                    $last = $node instanceof Node\Stmt\If_ ? end($node->stmts) : null;
+                    $end = $node->getEndLine();
+                    // "if (class_exists(...)) { return ...; }": the rest of the function is for old versions.
+                    foreach ($last instanceof Node\Stmt\Return_ ? $functions : [] as $function) {
+                        if ($function->getStartLine() <= $node->getStartLine() && $function->getEndLine() >= $end) {
+                            $end = $function->getEndLine();
+                            break;
+                        }
+                    }
+                    $this->oldCode[$file->path][] = [$node->getStartLine(), $end];
                 }
             }
         }

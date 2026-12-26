@@ -81,7 +81,7 @@ final class AccessRules
                 $this->add(
                     'open-redirect',
                     Finding::MEDIUM,
-                    Finding::TRACED,
+                    $redirect['checked'] ? Finding::SUSPECTED : Finding::TRACED,
                     $redirect['unit'],
                     $redirect['line'],
                     "The request parameter \"{$redirect['parameter']}\" can send people to any other site",
@@ -137,8 +137,9 @@ final class AccessRules
         $isPublic = $row->entry->kind !== Kind::Page || $this->hasNoSession($row->entry->units[0])
             || $this->isDeclaredPublic($row->entry->units[0]);
         // Reading only the table of users is mostly the own record, which is empty without a login.
-        $isPublic = $isPublic || $writes === []
-            && array_unique(array_map(static fn(Guard $g): string => $g->detail, $touched)) === ['user'];
+        // The same goes for the names of the course, for example around a picture with letters to copy.
+        $details = array_map(static fn(Guard $g): string => $g->detail, $touched);
+        $isPublic = $isPublic || $writes === [] && array_diff($details, ['user', 'course', 'course_modules']) === [];
         $first = $touched[0];
         $what = $first->detail === '?' ? 'the database' : $first->detail;
         $does = $first->type === Guard::WRITE ? 'changes' : 'reads';
@@ -255,7 +256,7 @@ final class AccessRules
             $this->add(
                 'missing-sesskey',
                 $isAction ? Finding::MEDIUM : Finding::LOW,
-                $isAction && !$isExplained ? Finding::TRACED : Finding::SUSPECTED,
+                $isAction && !$isExplained && !$change['posted'] ? Finding::TRACED : Finding::SUSPECTED,
                 $change['unit'],
                 $change['line'],
                 "A link with the parameter \"{$change['parameter']}\" changes {$change['what']} without a session key, so "
