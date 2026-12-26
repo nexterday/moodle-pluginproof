@@ -64,6 +64,16 @@ final class KeyedPlaces
             if ($this->demandsKey($statement)) {
                 $this->ranges[$file][] = [$statement->getEndLine(), $last->getEndLine()];
             }
+            // "if ($data = $form->get_data()) { ... }": forms ask for the key themselves.
+            foreach ($statement instanceof Stmt\If_ ? [$statement, ...$statement->elseifs] : [] as $branch) {
+                $value = $branch->cond instanceof Expr\Assign ? $branch->cond->expr : $branch->cond;
+                $isForm = $value instanceof Expr\MethodCall && $value->name instanceof Node\Identifier
+                    && $value->name->toLowerString() === 'get_data' && $value->args === [];
+                if ($isForm && $branch->stmts !== []) {
+                    $end = $branch->stmts[count($branch->stmts) - 1];
+                    $this->ranges[$file][] = [$branch->getStartLine(), $end->getEndLine()];
+                }
+            }
             $this->inside($statement, $file);
         }
     }

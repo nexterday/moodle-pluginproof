@@ -321,7 +321,8 @@ final class AccessRules
             $this->add(
                 'foreign-row',
                 $found['write'] ? Finding::HIGH : Finding::MEDIUM,
-                $isPublic ? Finding::SUSPECTED : Finding::TRACED,
+                // Where the page also checks the row itself, only one of two ways can be wrong.
+                $isPublic || isset($facts->scopes[$found['parameter']]) ? Finding::SUSPECTED : Finding::TRACED,
                 $found['unit'],
                 $found['line'],
                 "The parameter \"{$found['parameter']}\" chooses any row of {$found['table']}, and $checked. The fields "

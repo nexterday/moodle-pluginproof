@@ -307,7 +307,8 @@ final class Outputs
         }
         // Without the session key nobody else can send this value.
         $isDirect = $origin->category === Origin::REQUEST && str_starts_with($rule, 'xss-');
-        if ($isDirect && ($this->keyed->has($origin->file, $origin->line) || $this->keyed->has($file, $line))) {
+        $isForm = str_starts_with($origin->text, Origin::FORM);
+        if ($isDirect && ($isForm || $this->keyed->has($origin->file, $origin->line) || $this->keyed->has($file, $line))) {
             $origin = $origin->doubtful();
         }
         $severity = match (true) {

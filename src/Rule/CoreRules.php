@@ -99,12 +99,23 @@ final class CoreRules
         $places = [];
         $finder = new NodeFinder();
         foreach ($this->analysis->code->files as $file) {
+            // The type of a parameter may name a class that does not exist. Only a call needs it.
+            $types = [];
+            foreach ($finder->findInstanceOf($file->statements, Node\FunctionLike::class) as $function) {
+                foreach ($function->getParams() as $param) {
+                    $named = $param->type === null ? [] : [$param->type];
+                    foreach ($finder->findInstanceOf($named, Node\Name::class) as $type) {
+                        $types[spl_object_id($type)] = true;
+                    }
+                }
+            }
             foreach ($finder->findInstanceOf($file->statements, Node\Name\FullyQualified::class) as $name) {
                 $class = $name->toLowerString();
                 $parent = $name->getAttribute('parent');
                 // To catch or compare with a class that does not exist is no error.
                 $isHarmless = $parent instanceof Node\Expr\FuncCall || $parent instanceof Node\Expr\Instanceof_
-                    || $parent instanceof Node\Stmt\Catch_ || $parent instanceof Node\UseItem;
+                    || isset($types[spl_object_id($name)]) || $parent instanceof Node\Stmt\Catch_
+                    || $parent instanceof Node\UseItem;
                 if (
                     $this->analysis->code->classInfo($class) === null && !$isHarmless
                     && !$this->isForOldVersion($file, $name->getStartLine())

@@ -543,6 +543,10 @@ final class Interpreter
                 $this->equal($condition->left, $condition->right, $frame);
                 $this->equal($condition->right, $condition->left, $frame);
                 $call = $condition->left;
+                if ($condition->right instanceof Node\Scalar\Int_ && $condition->right->value === 1) {
+                    // if (preg_match(...) === 1)
+                    $this->narrow($call, true, $frame);
+                }
                 $isStart = $condition->right instanceof Node\Scalar\Int_ && $condition->right->value === 0;
                 if ($isStart && $call instanceof Expr\FuncCall && $call->name instanceof Node\Name) {
                     $function = $call->name->toLowerString();
@@ -684,7 +688,7 @@ final class Interpreter
      */
     public static function isStrict(string $pattern): bool
     {
-        if (!preg_match('/^(.)\^(.*)(?:\$|\\\\z)\1[a-zA-Z]*$/sD', $pattern, $match)) {
+        if (!preg_match('/^(.)(?:\^|\\\\A)(.*)(?:\$|\\\\z)\1[a-zA-Z]*$/sD', $pattern, $match)) {
             return false;
         }
         $body = str_replace(['\\.', '\\/', '\\-'], '', $match[2]);
@@ -703,6 +707,8 @@ final class Interpreter
 
     private function equal(Expr $target, Expr $other, Frame $frame): void
     {
+        // @$mode == 'HTML'
+        $target = $target instanceof Expr\ErrorSuppress ? $target->expr : $target;
         $value = $this->expression($other, $frame);
         if ($value->constants !== [] && $value->states === []) {
             $this->setIfVariable($target, $value, $frame);
