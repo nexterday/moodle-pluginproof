@@ -31,6 +31,11 @@ final class Collector
         $this->active = $active;
     }
 
+    public function isActive(): bool
+    {
+        return $this->active;
+    }
+
     public function add(Finding $finding): void
     {
         if (!$this->active) {

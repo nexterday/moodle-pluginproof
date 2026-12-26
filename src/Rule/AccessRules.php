@@ -73,7 +73,7 @@ final class AccessRules
             $this->changes($row, $facts);
             $this->rows($row, $facts);
             $this->groups($row, $facts);
-            $this->service($row);
+            $this->service($row, $facts);
             $this->task($row);
             $this->hiddenGrades($row, $facts);
             // A signed address was written by the site itself.
@@ -225,6 +225,8 @@ final class AccessRules
         if (!in_array($row->login(), [AccessRow::PRESENT, AccessRow::PARTLY], true)) {
             return;
         }
+        // One missing check is one finding, also when the action changes ten tables.
+        $actions = [];
         foreach ($facts->changes as $change) {
             $isAction = preg_match(self::ACTION, $change['parameter']) === 1;
             if (!$change['near'] && ($change['deep'] || !$isAction)) {
@@ -232,6 +234,15 @@ final class AccessRules
             }
             // Where only some ways need a login, nobody's name may be used, as on the page after a login elsewhere.
             $isAction = $isAction && $change['near'] && $row->login() === AccessRow::PRESENT;
+            $actions[$change['parameter'] . ($isAction ? '' : '?')][] = $change;
+        }
+        foreach ($actions as $key => $changes) {
+            $isAction = !str_ends_with((string) $key, '?');
+            $change = $changes[0];
+            $more = array_map(
+                static fn(array $c): Step => new Step("Also changes {$c['what']}", $c['unit']->file->path, $c['line']),
+                array_slice($changes, 1, 9)
+            );
             $this->add(
                 'missing-sesskey',
                 $isAction ? Finding::MEDIUM : Finding::LOW,
@@ -240,9 +251,9 @@ final class AccessRules
                 $change['line'],
                 "A link with the parameter \"{$change['parameter']}\" changes {$change['what']} without a session key, so "
                     . "another site can start it in the name of a person",
-                $row->entry->name . ' ' . $change['what'],
+                $row->entry->name . ' ' . $change['parameter'],
                 'Call require_sesskey() before the change.',
-                [new Step("Started by {$row->entry->name}", $row->entry->file(), $row->entry->line())]
+                [new Step("Started by {$row->entry->name}", $row->entry->file(), $row->entry->line()), ...$more]
             );
         }
     }
@@ -433,7 +444,16 @@ final class AccessRules
             || isset($this->schema->tables()[$table]['userid']) || isset($this->schema->tables()[$table]['studentid']);
     }
 
-    private function service(AccessRow $row): void
+    /**
+     * Whether nothing but settings of the person is used.
+     */
+    private function isPreference(AccessRow $row): bool
+    {
+        $used = [...$row->of(Guard::WRITE), ...$row->of(Guard::READ)];
+        return array_filter($used, static fn(Guard $g): bool => !str_contains($g->detail, 'preference')) === [];
+    }
+
+    private function service(AccessRow $row, Facts $facts): void
     {
         if ($row->entry->kind !== Kind::WebService) {
             return;
@@ -446,18 +466,22 @@ final class AccessRules
             }
         }
         $touches = $row->of(Guard::WRITE) !== [] || $row->of(Guard::READ) !== [];
-        $isAllowed = $row->capability() === AccessRow::PRESENT;
+        $isAllowed = $row->capability() !== AccessRow::MISSING;
+        $isOwn = $this->usesOwnUser($facts) || $this->isPreference($row);
         $public = ($row->entry->declaration['loginrequired'] ?? true) === false;
         if (!$public && array_intersect_key($calls, self::CONTEXT_CHECKS) === [] && $touches) {
             $this->add(
                 'service-context',
-                $isAllowed ? Finding::LOW : Finding::MEDIUM,
+                $isAllowed || $isOwn ? Finding::LOW : Finding::MEDIUM,
                 Finding::TRACED,
                 $unit,
                 $unit->line(),
-                "The web service {$row->entry->name} does not call validate_context(), so " . ($isAllowed
-                    ? 'only a capability is checked, and not whether the course or activity is open to the person'
-                    : 'nobody checks that the person may enter the course or activity'),
+                "The web service {$row->entry->name} does not call validate_context(), so " . match (true) {
+                    $isAllowed => 'only a capability is checked, and not whether the course or activity is open to '
+                        . 'the person',
+                    $isOwn => 'a closed session or a missing consent to the policies of the site is not noticed',
+                    default => 'nobody checks that the person may enter the course or activity',
+                },
                 $row->entry->name,
                 'Call self::validate_context() with the context of the object.'
             );

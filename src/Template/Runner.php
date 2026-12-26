@@ -193,6 +193,10 @@ final class Runner
      */
     private function helper(Node $node, array $stack, HtmlContext $html, string $path, int $depth): void
     {
+        if ($node->text === 'quote' && $html->state === HtmlContext::SCRIPT) {
+            // The helper writes a JSON text, which nothing can leave.
+            return;
+        }
         foreach ($node->children as $child) {
             if ($child->type !== Node::TEXT) {
                 $this->nodes([$child], $stack, $html, $path, $depth);

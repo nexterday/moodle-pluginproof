@@ -155,7 +155,14 @@ final class World
             return in_array($name, ['REMOTE_ADDR', 'REQUEST_METHOD', 'SERVER_NAME', 'REQUEST_TIME', 'HTTPS', 'argv',
                 'argc'], true)
                 ? Value::safe()
-                : Value::of(Value::RAW, new Origin(Origin::REQUEST, "\$_SERVER['$name']", $file, $line));
+                // No link can set the other headers in the browser of somebody else.
+                : Value::of(Value::RAW, new Origin(
+                    Origin::REQUEST,
+                    "\$_SERVER['$name']",
+                    $file,
+                    $line,
+                    !str_starts_with($name, 'HTTP_') || $name === 'HTTP_REFERER'
+                ));
         }
         if ($class === 'settings') {
             return Value::safe();

@@ -23,6 +23,9 @@ use PhpParser\NodeFinder;
  */
 final class CallResolver
 {
+    /** Variables that hold objects of Moodle. */
+    private const GLOBALS = ['OUTPUT', 'PAGE', 'CFG', 'SESSION', 'USER', 'COURSE', 'SITE', 'mform'];
+
     /** Method names that say nothing about the class. */
     private const COMMON = [
         'get', 'set', 'add', 'execute', 'create', 'delete', 'update', 'save', 'load', 'render', 'display', 'build',
@@ -151,7 +154,10 @@ final class CallResolver
             $class = $this->typeOf($unit, $node->var);
             $target = $this->code->method($class, $name);
             $guessed = false;
-            if ($target === null && $class === null && $name !== '' && !in_array($name, self::COMMON, true)) {
+            // $OUTPUT->confirm() is never the confirm() of a class in the plugin.
+            $isGlobal = $node->var instanceof Expr\Variable && in_array($node->var->name, self::GLOBALS, true);
+            $isOpen = $target === null && $class === null && !$isGlobal;
+            if ($isOpen && $name !== '' && !in_array($name, self::COMMON, true)) {
                 $candidates = $this->code->methodsNamed($name);
                 if (count($candidates) === 1) {
                     $target = $candidates[0];

@@ -28,6 +28,9 @@ final class Outputs
     /** @var array<string, Value> */
     private array $previous = [];
 
+    /** @var array<string, string> Template that was reported by the place of the mistake. */
+    private array $mistakes = [];
+
     /** @var array<string, true> Attributes that some place fills with harmless text. */
     private array $harmless = [];
 
@@ -249,6 +252,24 @@ final class Outputs
         ));
     }
 
+    /**
+     * A tag that is put together wrongly at one place and printed by twenty templates is one mistake.
+     */
+    private function isKnownMistake(string $rule, Origin $origin, string $file): bool
+    {
+        if (!str_ends_with($file, '.mustache') || !$this->findings->isActive()) {
+            return false;
+        }
+        foreach ($origin->steps as $step) {
+            if (str_starts_with($step->text, 'placed in ') && str_ends_with($step->file, '.php')) {
+                $key = "$rule|$step->file|$step->line|$origin->text|" . ($origin->certain ? 1 : 0);
+                $this->mistakes[$key] ??= $file;
+                return $this->mistakes[$key] !== $file;
+            }
+        }
+        return false;
+    }
+
     public function report(
         string $rule,
         Origin $origin,
@@ -258,6 +279,9 @@ final class Outputs
         int $line,
         string $advice
     ): void {
+        if ($this->isKnownMistake($rule, $origin, $file)) {
+            return;
+        }
         $severity = match (true) {
             // A form asks for the session key, so only the person who fills it in can send something.
             str_starts_with($rule, 'xss-') && str_starts_with($origin->text, Origin::FORM) => Finding::MEDIUM,

@@ -675,8 +675,9 @@ final class Request
         $target = $call->argument(0);
         if ($target instanceof Expr\Variable && is_string($target->name) && !isset($known[$target->name])) {
             $name = $target->name;
-            $assigned = $this->finder->findFirst($unit->statements, static fn(Node $n): bool => $n instanceof Expr\Assign
-                && $n->var instanceof Expr\Variable && $n->var->name === $name);
+            $before = $this->finder->find($unit->statements, static fn(Node $n): bool => $n instanceof Expr\Assign
+                && $n->var instanceof Expr\Variable && $n->var->name === $name && $n->getStartLine() <= $call->line());
+            $assigned = end($before);
             $target = $assigned instanceof Expr\Assign ? $assigned->expr : $target;
         }
         if ($target instanceof Expr\New_ && !$target->isFirstClassCallable()) {
