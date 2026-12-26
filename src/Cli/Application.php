@@ -14,8 +14,11 @@ declare(strict_types=1);
 namespace PluginProof\Cli;
 
 use PluginProof\Analysis;
+use PluginProof\Finding\Collector;
+use PluginProof\Flow\Scanner;
 use PluginProof\Plugin\Plugin;
 use PluginProof\Plugin\PluginFinder;
+use PluginProof\Report\FindingsText;
 use PluginProof\Report\TableText;
 
 /**
@@ -29,6 +32,7 @@ final class Application
         PluginProof, a security scanner for Moodle plugins
 
         Usage:
+          pluginproof scan <path>                         Look for faults
           pluginproof table <path> [--format=text|json]   List all entry points with their access checks
           pluginproof --version
           pluginproof --help
@@ -47,6 +51,7 @@ final class Application
             $options = Options::parse($arguments);
             return match ($options->command) {
                 'table' => $this->table($options),
+                'scan' => $this->scan($options),
                 'version' => $this->write('PluginProof ' . self::VERSION . "\n"),
                 'help' => $this->write(self::HELP),
                 default => throw new \InvalidArgumentException("Unknown command: $options->command"),
@@ -81,6 +86,20 @@ final class Application
                 | JSON_INVALID_UTF8_SUBSTITUTE) . "\n");
         }
         return 0;
+    }
+
+    private function scan(Options $options): int
+    {
+        $options->allow();
+        $found = false;
+        foreach ($this->plugins($options->path()) as $plugin) {
+            $collector = new Collector();
+            $scanner = new Scanner(new Analysis($plugin), $collector);
+            $scanner->run();
+            $this->write(FindingsText::render($plugin, $collector->all(), $scanner->errors) . "\n");
+            $found = $found || $collector->all() !== [];
+        }
+        return $found ? 1 : 0;
     }
 
     /**

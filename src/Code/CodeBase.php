@@ -212,6 +212,9 @@ final class CodeBase
                 if ($type !== null) {
                     $info->propertyTypes[$item->name->toString()] = $type;
                 }
+                if (self::isNumber($property->type)) {
+                    $info->harmlessProperties[$item->name->toString()] = true;
+                }
                 if ($item->default !== null) {
                     $info->propertyDefaults[$item->name->toString()] = $item->default;
                 }
@@ -228,6 +231,9 @@ final class CodeBase
                 $name = $param->var instanceof Node\Expr\Variable ? $param->var->name : null;
                 if ($param->isPromoted() && $type !== null && is_string($name)) {
                     $info->propertyTypes[$name] = $type;
+                }
+                if ($param->isPromoted() && is_string($name) && self::isNumber($param->type)) {
+                    $info->harmlessProperties[$name] = true;
                 }
             }
         }
@@ -271,6 +277,14 @@ final class CodeBase
             $type = count($names) === 1 ? reset($names) : null;
         }
         return $type instanceof Node\Name ? $type->toLowerString() : null;
+    }
+
+    private static function isNumber(?Node $type): bool
+    {
+        if ($type instanceof Node\NullableType) {
+            $type = $type->type;
+        }
+        return $type instanceof Node\Identifier && in_array($type->toLowerString(), ['int', 'float', 'bool'], true);
     }
 
     private static function documentedType(Node\Stmt\Property $property): ?string

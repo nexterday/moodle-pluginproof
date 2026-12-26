@@ -32,6 +32,9 @@ final class ClassInfo
     /** @var array<string, Node\Expr> Default values of properties. */
     public array $propertyDefaults = [];
 
+    /** @var array<string, bool> Properties declared as numbers or booleans. */
+    public array $harmlessProperties = [];
+
     /** @var string[] Interfaces, in lower case. */
     public array $interfaces = [];
 

@@ -4,6 +4,14 @@ A security scanner for Moodle plugins.
 
 **Status:** in development. There is no usable version yet; this page describes the plan.
 
+## About this project
+
+I work full time as an engineer, and this is a hobby. I am not a world-renowned security expert. I add the checks that
+I use day to day on my own plugins, and I correct them when they turn out to be wrong.
+
+The tool is far from complete. It misses faults, and some of its findings will be false alarms. Take it as a second
+pair of eyes, not as a certificate. Corrections and examples are welcome.
+
 ## Purpose
 
 A login check and a capability check do not answer whose data a page returns, whether a record belongs to the

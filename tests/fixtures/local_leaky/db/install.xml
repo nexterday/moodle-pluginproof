@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<XMLDB><TABLES><TABLE NAME="local_leaky_note"><FIELDS>
+<FIELD NAME="id" TYPE="int"/><FIELD NAME="title" TYPE="char"/><FIELD NAME="body" TYPE="text"/>
+<FIELD NAME="clean" TYPE="text"/><FIELD NAME="state" TYPE="char"/><FIELD NAME="score" TYPE="int"/>
+</FIELDS></TABLE></TABLES></XMLDB>

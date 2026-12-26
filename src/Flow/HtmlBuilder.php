@@ -1,0 +1,71 @@
+<?php
+// PluginProof, a security scanner for Moodle plugins.
+//
+// Copyright 2026 Nexterday (https://github.com/nexterday)
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version. It comes without any warranty.
+// See the LICENSE file for details.
+
+declare(strict_types=1);
+
+namespace PluginProof\Flow;
+
+use PluginProof\Template\HtmlContext;
+
+/**
+ * Joins texts and values to one text and notices values that stand in attributes.
+ */
+final class HtmlBuilder
+{
+    /**
+     * @param array<int, string|Value> $parts Constant texts and values.
+     */
+    public static function join(array $parts, string $file, int $line): Value
+    {
+        $constant = '';
+        foreach ($parts as $part) {
+            $text = $part instanceof Value ? $part->constant() : $part;
+            if ($text === null || ($part instanceof Value && $part->isUnknown())) {
+                $constant = null;
+                break;
+            }
+            $constant .= $text;
+        }
+        if ($constant !== null) {
+            return Value::safe($constant);
+        }
+        $literal = implode('', array_filter($parts, 'is_string'));
+        $isHtml = HtmlContext::isHtml($literal);
+        $context = new HtmlContext();
+        $result = new Value();
+        $start = $parts[0] ?? '';
+        $start = $start instanceof Value ? (string) $start->constant() : $start;
+        $anchored = preg_match('~^(https?://.|/|#|\?|mailto:)~i', $start) === 1;
+        foreach ($parts as $part) {
+            if (is_string($part)) {
+                $context->text($part);
+                continue;
+            }
+            foreach ($part->flatStates() as $state => $origin) {
+                $origin = $anchored ? $origin->anchored() : $origin;
+                $attribute = $isHtml && in_array($context->state, [HtmlContext::ATTRIBUTE, HtmlContext::TAG], true);
+                if ($attribute && in_array($state, Value::QUOTES, true)) {
+                    $name = $context->attribute === '' ? 'a tag' : "the attribute $context->attribute";
+                    $result->states[Value::RAW] ??= $origin->through("placed in $name without s()", $file, $line);
+                } elseif ($isHtml && in_array($state, Value::UNSAFE, true)) {
+                    $result->states[Value::RAW] ??= $origin->through('placed in HTML', $file, $line);
+                } elseif ($isHtml && $state !== Value::UNKNOWN) {
+                    $clean = $state === Value::HTML || str_starts_with($state, Value::FULL);
+                    $result->states[$clean ? Value::HTML : Value::FORMATTED] ??= $origin;
+                } else {
+                    $result->states[$state] ??= $origin;
+                }
+            }
+            $context->value();
+        }
+        return $result;
+    }
+}

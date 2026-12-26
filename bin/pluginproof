@@ -12,6 +12,11 @@
 
 declare(strict_types=1);
 
+// Large plugins need more than the 128 MB that PHP allows by default.
+if (ini_get('memory_limit') !== '-1' && ini_parse_quantity((string) ini_get('memory_limit')) < 2 ** 31) {
+    ini_set('memory_limit', '2G');
+}
+
 foreach ([__DIR__ . '/../vendor/autoload.php', __DIR__ . '/../../../autoload.php'] as $autoload) {
     if (is_file($autoload)) {
         require $autoload;
