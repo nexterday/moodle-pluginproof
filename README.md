@@ -33,4 +33,4 @@ It does not replace `moodle-plugin-ci`, which covers coding style and tests, or 
 
 GNU GPL v3 or later. See [LICENSE](LICENSE).
 
-Copyright 2026 Nexterday
+Copyright 2026 Nexterday (https://github.com/nexterday)

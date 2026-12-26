@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<ruleset name="PluginProof">
+    <arg name="extensions" value="php"/>
+    <file>src</file>
+    <file>tests</file>
+    <file>bin/pluginproof</file>
+    <exclude-pattern>tests/fixtures/*</exclude-pattern>
+    <rule ref="PSR12">
+        <exclude name="PSR12.Files.FileHeader"/>
+    </rule>
+    <rule ref="Generic.Files.LineLength">
+        <properties><property name="lineLimit" value="125"/></properties>
+    </rule>
+</ruleset>
