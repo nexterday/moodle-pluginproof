@@ -17,6 +17,9 @@ Both commands need Docker and run the code of the plugin. They do that in contai
 The first run downloads the images, the libraries of Moodle and an empty site, and keeps the last two in
 `~/.cache/pluginproof`. Later runs need one to three minutes for most plugins.
 
+The site uses PostgreSQL. `--database=mariadb` takes MariaDB instead, which is worth a try for plugins with queries of
+their own.
+
 ## prove
 
 The site gets two courses, separate groups and these people: a visitor, somebody without a course, three students, two
@@ -26,6 +29,12 @@ report lists the addresses.
 
 Data of somebody else is `proven` when no plugin has a good reason to show it, for example to a person without an
 account. Students often see each other on purpose, as in a forum, so this is only `suspected`.
+
+The pages also open in a browser in the same closed network. Markup that comes alive there is `proven`, also when a script
+of the plugin adds it later. When the browser cannot start, or with `--no-browser`, only the responses are searched.
+
+Scheduled and queued tasks of the plugin run once. Their mails and notifications are searched for markers of other people.
+No mail leaves the container, each one becomes a file.
 
 Afterwards the course is copied with a backup, and the data of one person is exported and deleted, to see what is
 missing, points to the old course or stays behind.

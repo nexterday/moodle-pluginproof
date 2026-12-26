@@ -21,6 +21,8 @@ The tests on a real site need Docker and a git checkout of Moodle:
 PLUGINPROOF_MOODLE=/path/to/moodle vendor/bin/phpunit --group site
 ```
 
+`PLUGINPROOF_DATABASE=mariadb` takes another database. The [test plan](docs/TEST_PLAN.md) lists what to try by hand.
+
 - Every rule needs code in `tests/fixtures` with the fault and code without it. Lines with a fault end with a comment
   `BAD` and the name of the rule, and the scanner has to find exactly these.
 - Better silent than wrong: when a rule cannot be sure, the finding is `suspected`.

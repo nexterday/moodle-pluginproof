@@ -16,7 +16,7 @@ inputs:
     description: Set to "traced" to leave out findings that are only suspected
     default: ''
   baseline:
-    description: File with known findings that are not reported again
+    description: File with known findings that are not reported again. Pull requests use the file of the target branch
     default: ''
   sarif:
     description: Also write the findings to this file, for github/codeql-action/upload-sarif
@@ -39,13 +39,21 @@ runs:
         BASELINE: ${{ inputs.baseline }}
         SARIF: ${{ inputs.sarif }}
       run: |
-        # A pull request must not be able to accept its own findings, so the file of the target branch counts.
+        # A pull request must not be able to accept its own findings, so the files of the target branch count.
         config=none
         if [ -n "$GITHUB_BASE_REF" ]; then
-          if git -C "$PLUGIN" fetch --quiet --depth 1 origin "$GITHUB_BASE_REF" \
-            && git -C "$PLUGIN" show "FETCH_HEAD:./.pluginproof.yml" > "$RUNNER_TEMP/pluginproof.yml" 2> /dev/null; then
-            config="$RUNNER_TEMP/pluginproof.yml"
+          known=""
+          if git -C "$PLUGIN" fetch --quiet --depth 1 origin "$GITHUB_BASE_REF"; then
+            target=$(git -C "$PLUGIN" rev-parse FETCH_HEAD)
+            if git -C "$PLUGIN" show "$target:./.pluginproof.yml" > "$RUNNER_TEMP/pluginproof.yml" 2> /dev/null; then
+              config="$RUNNER_TEMP/pluginproof.yml"
+            fi
+            if [ -n "$BASELINE" ] && git -C "$(dirname "$BASELINE")" show "$target:./$(basename "$BASELINE")" \
+              > "$RUNNER_TEMP/baseline.json" 2> /dev/null; then
+              known="$RUNNER_TEMP/baseline.json"
+            fi
           fi
+          BASELINE="$known"
         elif [ -f "$PLUGIN/.pluginproof.yml" ]; then
           config="$PLUGIN/.pluginproof.yml"
         fi

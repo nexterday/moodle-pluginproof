@@ -22,3 +22,11 @@
 - What a request sends to a page that demands the session key is only suspected, because no stranger can send it
 - A missing session key check is one finding, with all changes that it leaves open
 - Bounded memory for very large plugins, and files outside of the plugin are not read
+- `prove` opens pages in a browser, runs the tasks of the plugin, and searches its mails and notifications
+- `prove` and `guards` work with Moodle 4.5 to 5.3, and with MariaDB (`--database=mariadb`)
+- Copied renderer methods that lack a check of the current Moodle
+- Answers of students in question types and behaviours, pages that change something as soon as they are opened, and actions
+  after a question such as `if (!$confirm)`
+- A capability is also missed when the change only notes its author, and always when settings of the site are changed
+- The rule for separate groups looks at lists of a course or an activity only
+- The action takes the baseline of a pull request from the target branch, like the accepted findings

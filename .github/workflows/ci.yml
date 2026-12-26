@@ -38,6 +38,16 @@ jobs:
   site:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - moodle: MOODLE_405_STABLE
+            database: mariadb
+          - moodle: MOODLE_501_STABLE
+            database: pgsql
+          - moodle: MOODLE_503_STABLE
+            database: pgsql
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -47,8 +57,13 @@ jobs:
           php-version: '8.3'
           coverage: none
       - run: composer install --no-interaction --no-progress
-      - run: git clone --quiet --depth 1 --branch MOODLE_503_STABLE https://github.com/moodle/moodle.git "$RUNNER_TEMP/moodle"
+      - name: Get Moodle
+        env:
+          BRANCH: ${{ matrix.moodle }}
+        run: git clone --quiet --depth 1 --branch "$BRANCH" https://github.com/moodle/moodle.git "$RUNNER_TEMP/moodle"
       - name: Run a plugin with known faults on a throwaway site
+        env:
+          PLUGINPROOF_DATABASE: ${{ matrix.database }}
         run: PLUGINPROOF_MOODLE="$RUNNER_TEMP/moodle" vendor/bin/phpunit --group site
 
   phar:
