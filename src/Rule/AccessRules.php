@@ -133,7 +133,8 @@ final class AccessRules
             return;
         }
         // Pages without a session are open on purpose. What they do instead of a login is for a person to judge.
-        $isPublic = $row->entry->kind !== Kind::Page || $this->hasNoSession($row->entry->units[0]);
+        $isPublic = $row->entry->kind !== Kind::Page || $this->hasNoSession($row->entry->units[0])
+            || $this->isDeclaredPublic($row->entry->units[0]);
         $first = $touched[0];
         $what = $first->detail === '?' ? 'the database' : $first->detail;
         $does = $first->type === Guard::WRITE ? 'changes' : 'reads';
@@ -148,6 +149,17 @@ final class AccessRules
             'Call require_login() first. If the page is public on purpose, say so in a suppression.',
             [new Step("$what is used", $first->unit->file->path, $first->line)]
         );
+    }
+
+    /**
+     * Pages of login methods, and pages where a comment says that the login is left out or checked elsewhere.
+     */
+    private function isDeclaredPublic(Unit $unit): bool
+    {
+        $says = '~RequireLogin|ignore[^\n]{0,40}login|(no|without)\s(a\s)?login|'
+            . 'login[^\n;]{0,30}(not (needed|required|necessary)|elsewhere|on purpose)~i';
+        return $this->analysis->plugin->type() === 'auth'
+            || preg_match($says, $this->analysis->plugin->read($unit->file->path)) === 1;
     }
 
     private function hasNoSession(Unit $unit): bool

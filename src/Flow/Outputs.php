@@ -244,6 +244,8 @@ final class Outputs
         string $advice
     ): void {
         $severity = match (true) {
+            // A form asks for the session key, so only the person who fills it in can send something.
+            str_starts_with($rule, 'xss-') && str_starts_with($origin->text, Origin::FORM) => Finding::MEDIUM,
             $origin->category === Origin::REQUEST => Finding::HIGH,
             // Moodle strips tags from names, but not everything that writes to the table of users does.
             in_array($origin->category, [Origin::PERSON, Origin::CLEANED], true) && $rule === 'xss-html'

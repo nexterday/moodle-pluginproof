@@ -57,4 +57,16 @@ final class MarkedFaultsTest extends TestCase
         self::assertNotEmpty($expected);
         self::assertSame($expected, $actual);
     }
+
+    public function testAPageThatIsPublicOnPurposeIsOnlySuspected(): void
+    {
+        $levels = [];
+        foreach ((new Scan(PluginFinder::find(__DIR__ . '/fixtures/local_gates')[0]))->findings as $finding) {
+            if ($finding->rule === 'missing-login') {
+                $levels[$finding->file] = $finding->level;
+            }
+        }
+        self::assertSame('suspected', $levels['public.php']);
+        self::assertSame('traced', $levels['open.php']);
+    }
 }

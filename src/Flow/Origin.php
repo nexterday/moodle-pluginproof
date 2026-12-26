@@ -27,6 +27,9 @@ final class Origin
 
     public const CORE = 'core';
 
+    /** Beginning of the text for fields of Moodle forms. */
+    public const FORM = 'The form field';
+
     private const MAX_STEPS = 12;
 
     /**

@@ -16,6 +16,7 @@ namespace PluginProof\Rule;
 use PhpParser\Node;
 use PhpParser\NodeFinder;
 use PluginProof\Analysis;
+use PluginProof\Code\SourceFile;
 use PluginProof\Core\Knowledge;
 use PluginProof\Finding\Collector;
 use PluginProof\Finding\Finding;
@@ -34,6 +35,9 @@ final class CoreRules
 
     /** @var string[] */
     public array $gaps = [];
+
+    /** @var array<string, array{int, int}[]> Lines by file. */
+    private array $oldCode = [];
 
     public function __construct(private readonly Analysis $analysis, private readonly Collector $findings)
     {
@@ -81,7 +85,8 @@ final class CoreRules
         $places = [];
         foreach ($this->analysis->code->units as $unit) {
             foreach ($this->analysis->calls->calls($unit) as $call) {
-                if ($call->node instanceof Node\Expr\FuncCall && $call->target === null && $call->name !== '') {
+                $isCore = $call->node instanceof Node\Expr\FuncCall && $call->target === null && $call->name !== '';
+                if ($isCore && !$this->isForOldVersion($unit->file, $call->line())) {
                     $places[$call->name][] = [$unit->file->path, $call->line()];
                 }
             }
@@ -100,12 +105,49 @@ final class CoreRules
                 // To catch or compare with a class that does not exist is no error.
                 $isHarmless = $parent instanceof Node\Expr\FuncCall || $parent instanceof Node\Expr\Instanceof_
                     || $parent instanceof Node\Stmt\Catch_ || $parent instanceof Node\UseItem;
-                if ($this->analysis->code->classInfo($class) === null && !$isHarmless) {
+                if (
+                    $this->analysis->code->classInfo($class) === null && !$isHarmless
+                    && !$this->isForOldVersion($file, $name->getStartLine())
+                ) {
                     $places[$class][] = [$file->path, $name->getStartLine()];
                 }
             }
         }
         $this->report('class', $places, static fn(Knowledge $version): array => $version->classes);
+    }
+
+    /**
+     * Code that asks for the version of Moodle or for a function first, and files that are named after old versions.
+     */
+    private function isForOldVersion(SourceFile $file, int $line): bool
+    {
+        if (preg_match('~(legacy|compat|_old|pre_?\d)[^/]*(/|\.php$)~i', $file->path)) {
+            return true;
+        }
+        if (!isset($this->oldCode[$file->path])) {
+            $this->oldCode[$file->path] = [];
+            $finder = new NodeFinder();
+            $asks = static fn(Node $n): bool => ($n instanceof Node\Name || $n instanceof Node\Identifier
+                || $n instanceof Node\Expr\Variable) && preg_match(
+                    '/(function|class|method|interface)_exists|version|branch/i',
+                    $n instanceof Node\Expr\Variable ? (is_string($n->name) ? $n->name : '') : $n->toString()
+                ) === 1;
+            foreach (
+                $finder->find($file->statements, static fn(Node $n): bool => $n instanceof Node\Stmt\If_
+                || $n instanceof Node\Expr\Ternary) as $node
+            ) {
+                $cond = $node instanceof Node\Stmt\If_ || $node instanceof Node\Expr\Ternary ? $node->cond : null;
+                if ($cond !== null && $finder->findFirst($cond, $asks) !== null) {
+                    $this->oldCode[$file->path][] = [$node->getStartLine(), $node->getEndLine()];
+                }
+            }
+        }
+        foreach ($this->oldCode[$file->path] as [$start, $end]) {
+            if ($line >= $start && $line <= $end) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
