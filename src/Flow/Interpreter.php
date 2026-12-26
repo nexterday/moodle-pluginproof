@@ -542,6 +542,14 @@ final class Interpreter
             if ($truth) {
                 $this->equal($condition->left, $condition->right, $frame);
                 $this->equal($condition->right, $condition->left, $frame);
+                $call = $condition->left;
+                $isStart = $condition->right instanceof Node\Scalar\Int_ && $condition->right->value === 0;
+                if ($isStart && $call instanceof Expr\FuncCall && $call->name instanceof Node\Name) {
+                    $function = $call->name->toLowerString();
+                    if (in_array($function, ['strpos', 'stripos'], true) && $condition instanceof Expr\BinaryOp\Identical) {
+                        $this->checkedBy($call, $function, $frame);
+                    }
+                }
             } elseif ($condition->left instanceof Expr\FuncCall) {
                 // if (preg_match(...) === 0) or === false.
                 $this->narrow($condition->left, true, $frame);
@@ -558,6 +566,10 @@ final class Interpreter
                 }
             }
         } elseif ($condition instanceof Expr\FuncCall && $condition->name instanceof Node\Name && $truth) {
+            if (in_array($condition->name->toLowerString(), ['strpos', 'stripos'], true)) {
+                // Only strpos($url, 'http') === 0 says something about the beginning.
+                return;
+            }
             $this->checkedBy($condition, $condition->name->toLowerString(), $frame);
         }
     }
@@ -606,6 +618,13 @@ final class Interpreter
             $pattern = $this->expression($first, $frame)->constant();
             if (is_string($pattern) && self::isStrict($pattern)) {
                 $this->harmless($second, $frame);
+            }
+        } elseif (in_array($function, ['str_starts_with', 'strpos', 'stripos'], true) && $second !== null) {
+            $start = $this->expression($second, $frame)->constant();
+            if (is_string($start) && preg_match('~^(https?|/)~i', $start)) {
+                $value = clone $this->expression($first, $frame);
+                $value->states = array_map(static fn(Origin $o): Origin => $o->anchored(), $value->states);
+                $this->setIfVariable($first, $value, $frame);
             }
         }
     }

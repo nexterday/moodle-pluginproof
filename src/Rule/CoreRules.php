@@ -273,7 +273,8 @@ final class CoreRules
                     if (($core[$name] ?? '') === 'escaped') {
                         $this->findings->add(new Finding(
                             'outdated-template',
-                            Finding::MEDIUM,
+                            // The values come from Moodle itself, and most of them are harmless.
+                            Finding::LOW,
                             Finding::TRACED,
                             $path,
                             $number + 1,

@@ -28,6 +28,9 @@ final class Outputs
     /** @var array<string, Value> */
     private array $previous = [];
 
+    /** @var array<string, true> Attributes that some place fills with harmless text. */
+    private array $harmless = [];
+
     public function __construct(public readonly Collector $findings)
     {
     }
@@ -43,12 +46,22 @@ final class Outputs
      */
     public function attribute(string $name): ?Value
     {
-        return $this->previous[$name] ?? $this->attributes[$name] ?? null;
+        $value = $this->previous[$name] ?? $this->attributes[$name] ?? null;
+        if ($value === null || !isset($this->harmless[$name])) {
+            return $value;
+        }
+        // Another place fills the same attribute with escaped text, and the script may only run there.
+        $doubtful = clone $value;
+        $doubtful->states = array_map(static fn(Origin $o): Origin => $o->doubtful(), $value->states);
+        return $doubtful;
     }
 
     public function rememberAttribute(string $name, Value $value): void
     {
         $this->attributes[$name] = Value::join($this->attributes[$name] ?? null, $value);
+        if (array_intersect(array_keys($value->flatStates()), [Value::RAW, Value::ENTITY, Value::UNKNOWN]) === []) {
+            $this->harmless[$name] = true;
+        }
     }
 
     /**
@@ -163,6 +176,8 @@ final class Outputs
                     $this->breakout($origin, $context, $name, $file, $line);
                 } elseif (
                     in_array($context->attribute, ['href', 'src', 'action', 'formaction', 'data'], true)
+                    // Browsers do not run javascript: as the address of a picture, a film or a sound.
+                    && !in_array($context->tag, ['img', 'video', 'audio', 'source', 'track'], true)
                     && $context->before === '' && in_array($core, [Value::RAW, Value::PLAIN], true)
                     && !in_array($origin->category, [Origin::PERSON, Origin::CLEANED], true) && !$origin->anchored
                 ) {

@@ -136,6 +136,9 @@ final class AccessRules
         // Pages without a session are open on purpose. What they do instead of a login is for a person to judge.
         $isPublic = $row->entry->kind !== Kind::Page || $this->hasNoSession($row->entry->units[0])
             || $this->isDeclaredPublic($row->entry->units[0]);
+        // Reading only the table of users is mostly the own record, which is empty without a login.
+        $isPublic = $isPublic || $writes === []
+            && array_unique(array_map(static fn(Guard $g): string => $g->detail, $touched)) === ['user'];
         $first = $touched[0];
         $what = $first->detail === '?' ? 'the database' : $first->detail;
         $does = $first->type === Guard::WRITE ? 'changes' : 'reads';
@@ -227,7 +230,8 @@ final class AccessRules
             if (!$change['near'] && ($change['deep'] || !$isAction)) {
                 continue;
             }
-            $isAction = $isAction && $change['near'];
+            // Where only some ways need a login, nobody's name may be used, as on the page after a login elsewhere.
+            $isAction = $isAction && $change['near'] && $row->login() === AccessRow::PRESENT;
             $this->add(
                 'missing-sesskey',
                 $isAction ? Finding::MEDIUM : Finding::LOW,

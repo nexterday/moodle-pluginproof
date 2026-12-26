@@ -578,7 +578,8 @@ final class Request
             if ($conditions instanceof Expr\Array_ && count($conditions->items) === 1) {
                 $item = $conditions->items[0];
                 $parameter = $this->requested($item->value, $unit, $known);
-                if ($item->key instanceof Node\Scalar\String_ && $item->key->value === 'id' && $parameter !== null) {
+                $isRow = $item->key instanceof Node\Scalar\String_ && $item->key->value === 'id' && $parameter !== null;
+                if ($isRow && !$this->isCheckedLater($call, $unit)) {
                     $this->facts->rows[$place] ??= ['table' => $table, 'parameter' => (string) strstr($parameter, ':', true),
                         'unit' => $unit, 'line' => $call->line(), 'without' => $this->absent,
                         'write' => $call->name === 'delete_records'
@@ -586,6 +587,28 @@ final class Request
                 }
             }
         }
+    }
+
+    /**
+     * The row is handed to a function that demands a capability: require_view($page).
+     */
+    private function isCheckedLater(Call $call, Unit $unit): bool
+    {
+        $assigned = $this->finder->findFirst($unit->statements, static fn(Node $n): bool => $n instanceof Expr\Assign
+            && $n->expr === $call->node && $n->var instanceof Expr\Variable);
+        $name = $assigned instanceof Expr\Assign && $assigned->var instanceof Expr\Variable ? $assigned->var->name : null;
+        foreach ($name === null ? [] : $this->analysis->calls->calls($unit) as $later) {
+            $argument = $later->argument(0);
+            if ($later->target === null || !$argument instanceof Expr\Variable || $argument->name !== $name) {
+                continue;
+            }
+            foreach ($this->analysis->calls->calls($later->target) as $inner) {
+                if ($inner->name === 'require_capability') {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /**

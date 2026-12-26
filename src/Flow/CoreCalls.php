@@ -497,6 +497,9 @@ final class CoreCalls
     {
         foreach ($sql->flatStates() as $state => $origin) {
             if ($state !== Value::UNKNOWN) {
+                // Tools for reports store whole queries on purpose. Who may write them is for a person to judge.
+                $isStoredQuery = preg_match('/^The field \w*(sql|query)\w* of the table/i', $origin->text) === 1;
+                $origin = $isStoredQuery ? $origin->doubtful() : $origin;
                 $this->interpreter->outputs()->report(
                     'sql-injection',
                     $origin,
@@ -585,6 +588,8 @@ final class CoreCalls
         }
         $texts = match ($type) {
             'html' => [1],
+            // The value of a hidden field is escaped by the form.
+            'hidden' => [],
             'static', 'select', 'autocomplete', 'selectgroups', 'checkbox', 'advcheckbox', 'radio' => [2, 3],
             'header' => [2],
             default => [2],
