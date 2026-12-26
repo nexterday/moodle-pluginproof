@@ -255,7 +255,7 @@ final class Value
         if (!$constant || count($result->constants) > self::MAX_CONSTANTS) {
             $result->constants = [];
         }
-        if ($depth < 6) {
+        if ($depth < 4) {
             foreach ($fields as $key => $list) {
                 $result->fields[$key] = self::joinParts($list, $depth);
             }

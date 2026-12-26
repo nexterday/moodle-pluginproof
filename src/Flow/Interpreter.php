@@ -28,6 +28,8 @@ use PluginProof\Template\Runner;
  */
 final class Interpreter
 {
+    private ?int $memory = null;
+
     private const NORMAL = 0;
     private const LEFT_LOOP = 1;
     private const ENDED = 2;
@@ -113,6 +115,12 @@ final class Interpreter
     {
         $key = $module . '::' . $function;
         $this->scripts[$key] = Value::join($this->scripts[$key] ?? null, $arguments);
+    }
+
+    private function isMemoryLow(): bool
+    {
+        $this->memory ??= (int) ini_parse_quantity((string) ini_get('memory_limit'));
+        return $this->memory > 0 && memory_get_usage() > $this->memory * 0.7;
     }
 
     public function exhausted(): bool
@@ -232,6 +240,12 @@ final class Interpreter
     private function statement(Stmt $statement, Frame $frame): int
     {
         if ($this->statements++ > self::MAX_STATEMENTS) {
+            return self::ENDED;
+        }
+        if ($this->statements % 256 === 0 && $this->isMemoryLow()) {
+            // The report says that the scan is incomplete, which is better than no report.
+            $this->callCount = self::MAX_CALLS;
+            $this->statements = self::MAX_STATEMENTS + 1;
             return self::ENDED;
         }
         switch (true) {

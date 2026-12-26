@@ -15,6 +15,7 @@ namespace PluginProof\Code;
 
 use PhpParser\Node;
 use PhpParser\Node\Expr;
+use PluginProof\Core\Knowledge;
 use PhpParser\NodeFinder;
 
 /**
@@ -71,7 +72,7 @@ final class CallResolver
             $name = strtolower($node->name->getLast());
             $full = $node->name->getAttribute('namespacedName');
             $target = $full instanceof Node\Name ? $this->code->functions[$full->toLowerString()] ?? null : null;
-            return new Call($node, $name, null, $target ?? $this->code->functions[$node->name->toLowerString()] ?? null);
+            return new Call($node, $name, null, $target ?? $this->ownFunction($node->name->toLowerString()));
         }
         if ($node instanceof Expr\New_) {
             $class = $node->class instanceof Node\Name ? $this->className($unit, $node->class) : null;
@@ -206,5 +207,20 @@ final class CallResolver
             }
         }
         return $this->types[$unit->id];
+    }
+
+    /**
+     * Some plugins bring replacements of Moodle functions for tests or for use without Moodle. On a site, the real
+     * function runs.
+     */
+    private function ownFunction(string $name): ?Unit
+    {
+        $unit = $this->code->functions[$name] ?? null;
+        if ($unit === null || str_starts_with($name, $this->code->plugin->name())) {
+            return $unit;
+        }
+        $versions = Knowledge::all();
+        $last = end($versions);
+        return $last !== false && isset($last->functions[$name]) ? null : $unit;
     }
 }

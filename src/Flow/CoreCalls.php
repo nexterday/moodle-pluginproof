@@ -568,8 +568,8 @@ final class CoreCalls
         'course', 'date_selector', 'date_time_selector', 'defaultcustom', 'duration', 'editor', 'file', 'filemanager',
         'filepicker', 'filetypes', 'float', 'grading', 'group', 'header', 'hidden', 'html', 'htmleditor', 'listing',
         'modgrade', 'modvisible', 'password', 'passwordunmask', 'questioncategory', 'radio', 'recaptcha',
-        'searchableselector', 'select', 'selectgroups', 'selectwithlink', 'selectyesno', 'static', 'submit', 'submitlink', 'tags', 'text',
-        'textarea', 'url', 'warning'];
+        'searchableselector', 'select', 'selectgroups', 'selectwithlink', 'selectyesno', 'static', 'submit',
+        'submitlink', 'tags', 'text', 'textarea', 'url', 'warning'];
 
     /**
      * Forms print labels, options and static texts as HTML.

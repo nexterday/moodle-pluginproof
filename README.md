@@ -25,8 +25,9 @@ What works today:
 What is still weak:
 
 - False alarms. I read every traced finding of medium or higher severity in plugins that I had not used for writing the
-  rules. In the first group 5 of 18 were wrong. After corrections, 3 of 45 were wrong in another group of 19 plugins.
-  That is one small sample, judged by me and not by the authors of the plugins.
+  rules. In one group of 17 plugins 5 of 18 were wrong. After corrections, 6 of 57 were wrong in another group
+  of 19 plugins. The causes of these are corrected as well, so the next group may look better or not. These are small
+  samples, judged by me and not by the authors of the plugins.
 - Suspected findings are wrong more often. I have not measured how often.
 - How many faults it misses is not known.
 - `prove` has to guess data that fits the plugin. Pages with complicated data often stay closed without a
