@@ -184,6 +184,8 @@ final class Request
         foreach ($if->elseifs as $other) {
             $parts[] = [$other->cond, $other->stmts];
         }
+        // "if (!confirm_sesskey()) { message } else { change }" protects the other parts, and not what follows.
+        $isRefused = false;
         foreach ($parts as [$cond, $statements]) {
             $before = $protected;
             $chosen = $this->decides($cond, $unit, $known) ?: $condition;
@@ -194,7 +196,8 @@ final class Request
             $isRepeated = $this->wasChecked($chosen, $cond);
             $protected = $before || $this->startsWithKey($statements) || ($checked && !$isRepeated
                 && ($this->stops($statements) || $this->enforces($cond)));
-            $inner = $checked;
+            $inner = $checked || $isRefused;
+            $isRefused = $isRefused || $this->refuses($cond);
             $chosen = $this->decides($cond, $unit, $known) ?: $condition;
             $this->block($statements, $unit, $known, $inner, $chosen, $depth);
             if ($inner && !$before && $depth === 0 && $chosen !== '') {
@@ -205,7 +208,7 @@ final class Request
             }
         }
         if ($if->else !== null) {
-            $inner = $protected;
+            $inner = $protected || $isRefused;
             $before = $this->absent;
             // "if ($id) { ... } else { ... }": the second part runs without the parameter "id".
             $parameter = $this->requested($if->cond, $unit, $known);
@@ -213,6 +216,19 @@ final class Request
             $this->block($if->else->stmts, $unit, $known, $inner, $condition, $depth);
             $this->absent = $before;
         }
+    }
+
+    /**
+     * Whether a condition is true when the session key is wrong.
+     */
+    private function refuses(Expr $cond): bool
+    {
+        if ($cond instanceof Expr\BinaryOp\BooleanOr) {
+            return $this->refuses($cond->left) || $this->refuses($cond->right);
+        }
+        $call = $cond instanceof Expr\BooleanNot ? $cond->expr : null;
+        return $call instanceof Expr\FuncCall && $call->name instanceof Node\Name
+            && $call->name->toLowerString() === 'confirm_sesskey';
     }
 
     /**
@@ -488,8 +504,7 @@ final class Request
             }
             foreach ($this->finder->findInstanceOf([$statement], Expr\CallLike::class) as $node) {
                 $call = $this->analysis->calls->describe($unit, $node);
-                $isForm = $call->name === 'get_data' && $call->class !== null
-                    && $this->analysis->code->isA($call->class, 'moodleform');
+                $isForm = $call->name === 'get_data' && $this->analysis->calls->isForm($call);
                 if ($isForm || $call->isFunction('require_sesskey', 'confirm_sesskey')) {
                     return true;
                 }
@@ -509,8 +524,7 @@ final class Request
         $place = $unit->file->path . ':' . $call->line();
         if (
             $call->isFunction('require_sesskey', 'confirm_sesskey')
-            || (in_array($call->name, ['get_data', 'is_cancelled'], true) && $call->class !== null
-                && $this->analysis->code->isA($call->class, 'moodleform'))
+            || (in_array($call->name, ['get_data', 'is_cancelled'], true) && $this->analysis->calls->isForm($call))
             || $call->isFunction('admin_get_root')
         ) {
             $protected = $protected || $call->name !== 'is_cancelled';

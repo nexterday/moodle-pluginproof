@@ -144,7 +144,7 @@ final class GuardFinder
         if ($call->name === 'validate_context') {
             return [Guard::LOGIN, 'validate_context', true];
         }
-        if ($call->name === 'get_data' && $call->class !== null && $this->code->isA($call->class, 'moodleform')) {
+        if ($call->name === 'get_data' && $this->calls->isForm($call)) {
             return [Guard::SESSKEY, 'form', true];
         }
         if ($call->isMethod('is_uservisible', 'can_access_course', 'can_view')) {

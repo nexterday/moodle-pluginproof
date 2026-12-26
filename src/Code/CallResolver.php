@@ -112,6 +112,20 @@ final class CallResolver
         return $this->calls[$unit->id];
     }
 
+    /**
+     * Whether a method belongs to a form. The class is unknown when its name is put together at run time.
+     */
+    public function isForm(Call $call): bool
+    {
+        if ($call->class !== null) {
+            return $this->code->isA($call->class, 'moodleform');
+        }
+        $holder = $call->node instanceof Expr\MethodCall ? $call->node->var : null;
+        $name = $holder instanceof Expr\PropertyFetch || $holder instanceof Expr\Variable ? $holder->name : null;
+        return $call->target === null && preg_match('/form$/i', $name instanceof Node\Identifier ? $name->name
+            : (is_string($name) ? $name : '')) === 1;
+    }
+
     public function describe(Unit $unit, Expr\CallLike $node): Call
     {
         if ($node instanceof Expr\FuncCall) {
