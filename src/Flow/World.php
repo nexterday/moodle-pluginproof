@@ -112,7 +112,9 @@ final class World
         }
         $text = "The field $field of the table $table";
         if (!$this->schema->owns($table)) {
-            return Value::of(Value::RAW, new Origin(Origin::RECORD, $text, $file, $line, $table === 'course'));
+            $isShort = $table === 'course' && in_array($field, ['fullname', 'shortname'], true);
+            $category = $isShort ? Origin::CLEANED : Origin::RECORD;
+            return Value::of(Value::RAW, new Origin($category, $text, $file, $line, $table === 'course'));
         }
         $written = $this->storage->read($table, $field);
         if ($written === null) {

@@ -238,8 +238,10 @@ final class AccessRules
                 array_keys($fields),
                 fn(string $f): bool => preg_match(self::LINK, $f) === 1 || $f === $this->analysis->plugin->name()
             ));
-            $scopes = array_diff(array_keys($facts->scopes), [$found['parameter']]);
-            if ($links === [] || $this->uses($facts->units, $links)) {
+            $scopes = array_diff(array_keys($facts->scopes), [$found['parameter'], ...$found['without']]);
+            // The access check follows from the row itself: load it, take its course, check that course.
+            $isChecked = isset($facts->scopes[$found['parameter']]) && $scopes === [];
+            if ($links === [] || $isChecked || $this->uses($facts->units, $links)) {
                 continue;
             }
             $onlyLogin = $row->capability() === AccessRow::MISSING;

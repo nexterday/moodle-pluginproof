@@ -122,6 +122,18 @@ final class Scanner
         return $returns === null ? $result : self::limited($result, $this->interpreter->run($returns, []));
     }
 
+    /**
+     * Moodle checks the parameters of a service by their declared types before it calls the function.
+     */
+    private function parameterTypes(Unit $unit): ?Value
+    {
+        $class = $unit->class;
+        $name = substr($unit->id, (int) strrpos($unit->id, ':') + 1);
+        $declared = $class === null ? null : $this->analysis->code->method($class->name, $name . '_parameters');
+        $types = $declared === null ? null : $this->interpreter->run($declared, []);
+        return $types?->class === 'external_structure' ? $types : null;
+    }
+
     private static function limited(Value $value, Value $type): Value
     {
         if ($type->class === 'external_value') {
@@ -160,7 +172,8 @@ final class Scanner
             default => [],
         };
         $result = [];
-        foreach ($unit->params() as $param) {
+        $types = $entry->kind === Kind::WebService ? array_values($this->parameterTypes($unit)->fields ?? []) : [];
+        foreach ($unit->params() as $position => $param) {
             $name = $param->var instanceof \PhpParser\Node\Expr\Variable && is_string($param->var->name)
                 ? $param->var->name : '';
             $byService = $entry->kind === Kind::WebService;
@@ -168,6 +181,9 @@ final class Scanner
             if ($byService || $byPosition || in_array($name, $names, true)) {
                 $origin = new Origin(Origin::REQUEST, "The parameter \"$name\"", $unit->file->path, $param->getStartLine());
                 $result[$name] = Value::of(Value::RAW, $origin);
+            }
+            if (isset($types[$position])) {
+                $result[$name] = $this->interpreter->validated($types[$position], $unit, $param->getStartLine(), $name);
             }
         }
         return $result;

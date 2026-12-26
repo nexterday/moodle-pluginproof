@@ -198,7 +198,8 @@ final class PrivacyRules
                         );
                     }
                 }
-                $isPost = $call->name === 'post' && preg_match('/(^|\\\\)(curl|http_client|client)$/i', (string) $call->class);
+                $isClient = preg_match('/(^|\\\\)(curl|http_client|client)$/i', (string) $call->class) === 1;
+                $isPost = $isClient && $call->name === 'post';
                 if ($isPost && !$namesServices && !$sent) {
                     $sent = true;
                     $this->add(

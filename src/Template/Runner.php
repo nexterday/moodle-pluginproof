@@ -63,9 +63,13 @@ final class Runner
      */
     public function run(string $name, Value $context): Value
     {
+        // Moodle has pairs of templates for messages, one of them for plain text.
         $path = $this->path($name);
         if ($path === null) {
             return Value::unknown();
+        }
+        if (preg_match('/_(text|txt|plain|plaintext)$/', $name) && !preg_match('/<\w/', $this->plugin->read($path))) {
+            return Value::safe();
         }
         $key = $name . '|' . $context->signature();
         if (!isset($this->done[$key])) {

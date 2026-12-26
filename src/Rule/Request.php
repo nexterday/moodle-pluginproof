@@ -61,6 +61,9 @@ final class Request
     /** @var array<string, true> Values of parameters for which the page has asked for the session key. */
     private array $checkedValues = [];
 
+    /** @var string[] Parameters that are missing where the present code runs. */
+    private array $absent = [];
+
     /** @var array<string, bool> Whether a function asks for the session key. */
     private array $asks = [];
 
@@ -203,7 +206,12 @@ final class Request
         }
         if ($if->else !== null) {
             $inner = $protected;
+            $before = $this->absent;
+            // "if ($id) { ... } else { ... }": the second part runs without the parameter "id".
+            $parameter = $this->requested($if->cond, $unit, $known);
+            $this->absent = $parameter === null ? $before : [...$before, (string) strstr($parameter, ':', true)];
             $this->block($if->else->stmts, $unit, $known, $inner, $condition, $depth);
+            $this->absent = $before;
         }
     }
 
@@ -519,7 +527,8 @@ final class Request
                 $parameter = $this->requested($item->value, $unit, $known);
                 if ($item->key instanceof Node\Scalar\String_ && $item->key->value === 'id' && $parameter !== null) {
                     $this->facts->rows[$place] ??= ['table' => $table, 'parameter' => (string) strstr($parameter, ':', true),
-                        'unit' => $unit, 'line' => $call->line(), 'write' => $call->name === 'delete_records'
+                        'unit' => $unit, 'line' => $call->line(), 'without' => $this->absent,
+                        'write' => $call->name === 'delete_records'
                             || $call->name === 'set_field'];
                 }
             }

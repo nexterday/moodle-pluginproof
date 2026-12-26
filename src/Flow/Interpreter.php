@@ -81,6 +81,14 @@ final class Interpreter
         $this->core = new CoreCalls($this, $world);
     }
 
+    /**
+     * What is left of a parameter after the check by its declared type.
+     */
+    public function validated(Value $type, Unit $unit, int $line, string $name): Value
+    {
+        return $this->core->validated($type, Value::unknown(), $unit->file->path, $line, $name);
+    }
+
     public function nextPass(): void
     {
         $this->results = [];
@@ -697,6 +705,9 @@ final class Interpreter
         $known = $this->world->knownObject($value, $holder, $name, $frame->file(), $line);
         if ($known !== null) {
             return $known;
+        }
+        if (preg_match('/^(id|\w+id)$/', $name) && !in_array($name, ['uuid', 'guid', 'externalid', 'clientid'], true)) {
+            return $value->isUnknown() ? Value::unknown() : Value::safe();
         }
         if ($value->states !== []) {
             $result = new Value();

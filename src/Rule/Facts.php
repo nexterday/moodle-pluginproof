@@ -23,7 +23,7 @@ final class Facts
     /** @var array<string, string> Request parameters that choose the course, activity or context that is checked. */
     public array $scopes = [];
 
-    /** @var array<string, array{table: string, parameter: string, unit: Unit, line: int, write: bool}> Rows read by their id alone. */
+    /** @var array<string, array{table: string, parameter: string, unit: Unit, line: int, write: bool, without: string[]}> Rows read by their id alone. */
     public array $rows = [];
 
     /** @var array<string, array{unit: Unit, line: int, what: string, parameter: string, near: bool, deep: bool}> Changes that a prepared link can start. */

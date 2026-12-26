@@ -181,7 +181,7 @@ final class CoreCalls
         $name = $call->name;
         $file = $frame->file();
         if ($name === 'validate_parameters') {
-            return $this->validated($arguments[0] ?? Value::safe(), $arguments[1] ?? Value::safe(), $frame, $call->line());
+            return $this->validated($arguments[0] ?? Value::safe(), $arguments[1] ?? Value::safe(), $file, $call->line());
         }
         if ($short === 'core_user' && in_array($name, ['get_user', 'get_support_user', 'get_noreply_user'], true)) {
             return Value::object('person');
@@ -397,21 +397,21 @@ final class CoreCalls
     /**
      * What a web service gets after validate_parameters().
      */
-    public function validated(Value $description, Value $given, Frame $frame, int $line, string $name = ''): Value
+    public function validated(Value $description, Value $given, string $file, int $line, string $name = ''): Value
     {
         if ($description->class === 'external_value') {
             $type = ($description->fields['type'] ?? Value::safe())->constant();
-            $origin = new Origin(Origin::REQUEST, "The parameter \"$name\"", $frame->file(), $line);
+            $origin = new Origin(Origin::REQUEST, "The parameter \"$name\"", $file, $line);
             return Params::clean($type, $origin);
         }
         if ($description->class === 'external_list') {
             $inner = $description->items ?? Value::unknown();
-            return Functions::listOf($this->validated($inner, Value::unknown(), $frame, $line, $name));
+            return Functions::listOf($this->validated($inner, Value::unknown(), $file, $line, $name));
         }
         if ($description->class === 'external_structure') {
             $result = new Value();
             foreach ($description->fields as $key => $field) {
-                $result->fields[$key] = $this->validated($field, Value::unknown(), $frame, $line, (string) $key);
+                $result->fields[$key] = $this->validated($field, Value::unknown(), $file, $line, (string) $key);
             }
             return $result;
         }

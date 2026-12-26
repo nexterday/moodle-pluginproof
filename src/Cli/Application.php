@@ -21,6 +21,10 @@ use PluginProof\Finding\Result;
 use PluginProof\Finding\Settings;
 use PluginProof\Plugin\Plugin;
 use PluginProof\Plugin\PluginFinder;
+use PluginProof\Proof\Docker;
+use PluginProof\Proof\LeakTest;
+use PluginProof\Proof\ProofResult;
+use PluginProof\Proof\Site;
 use PluginProof\Report\FindingsJson;
 use PluginProof\Report\FindingsText;
 use PluginProof\Report\GitHub;
@@ -43,6 +47,7 @@ final class Application
         Usage:
           pluginproof scan <path>                         Look for faults
           pluginproof table <path> [--format=text|json]   List all entry points with their access checks
+          pluginproof prove <path> --moodle=<directory>   Run the plugin on a throwaway site (needs Docker)
           pluginproof diff <old> <new>                    Compare access and personal data of two releases
           pluginproof baseline <path> [--out=<file>]      Write a file with all present findings
           pluginproof --version
@@ -85,12 +90,13 @@ final class Application
                 'scan' => $this->scan($options),
                 'baseline' => $this->baseline($options),
                 'diff' => $this->diff($options),
+                'prove' => $this->prove($options),
                 'core-data' => $this->coreData($options),
                 'version' => $this->write('PluginProof ' . self::VERSION . "\n"),
                 'help' => $this->write(self::HELP),
                 default => throw new \InvalidArgumentException("Unknown command: $options->command"),
             };
-        } catch (\InvalidArgumentException $error) {
+        } catch (\InvalidArgumentException | \RuntimeException $error) {
             fwrite($this->errors, $error->getMessage() . "\n");
             return 2;
         }
@@ -210,6 +216,46 @@ final class Application
             $this->write("# $plugin->component: new in this release\n\n");
         }
         return 0;
+    }
+
+    /**
+     * Runs the plugin on a throwaway site.
+     */
+    private function prove(Options $options): int
+    {
+        $options->allow('moodle', 'format', 'fail-on');
+        $format = $options->oneOf('format', ['text', 'json']);
+        $limit = $options->oneOf('fail-on', [Finding::LOW, ...Finding::SEVERITIES]);
+        $plugins = $this->plugins($options->path());
+        if (count($plugins) !== 1) {
+            throw new \InvalidArgumentException('Choose the directory of one plugin');
+        }
+        $analysis = new Analysis($plugins[0]);
+        $start = microtime(true);
+        $say = function (string $line) use ($start): void {
+            @fwrite($this->errors, sprintf("%4d s  %s\n", microtime(true) - $start, $line));
+        };
+        $site = new Site(new Docker(), rtrim($options->get('moodle'), '/'), $say);
+        $test = new LeakTest($analysis, $site);
+        $stop = static fn() => exit(2);
+        if (function_exists('pcntl_async_signals')) {
+            // exit() runs the function below, which removes the containers.
+            pcntl_async_signals(true);
+            pcntl_signal(SIGINT, $stop);
+            pcntl_signal(SIGTERM, $stop);
+        }
+        register_shutdown_function($site->remove(...));
+        try {
+            $site->start($plugins[0]);
+            $site->install();
+            $say('Opening everything as different people');
+            $test->run();
+        } finally {
+            $site->remove();
+        }
+        $result = new ProofResult($plugins[0], $test);
+        $this->write($format === 'json' ? $result->json() : $result->text());
+        return $result->exceeds($limit) ? 1 : 0;
     }
 
     private function existing(string $path): string
