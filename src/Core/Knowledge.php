@@ -41,6 +41,9 @@ final class Knowledge
     /** @var array<string, array<string, string>> */
     public readonly array $templates;
 
+    /** @var array<string, array{parent: string, methods: array<string, string[]>}> */
+    public readonly array $renderers;
+
     public readonly int $branch;
 
     private function __construct(public readonly string $version)
@@ -52,6 +55,7 @@ final class Knowledge
         $this->deprecated = self::json("$directory/deprecated.json");
         $this->renamed = self::json("$directory/renamed.json");
         $this->templates = self::json("$directory/templates.json");
+        $this->renderers = self::json("$directory/renderers.json");
         $this->branch = (int) (self::json("$directory/about.json")['branch'] ?? 0);
     }
 

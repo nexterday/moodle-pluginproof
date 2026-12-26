@@ -63,7 +63,7 @@ final class PrivacyRules
         foreach ($this->schema->tables() as $table => $fields) {
             $people = array_values(array_filter(
                 array_keys($fields),
-                static fn(string $field): bool => preg_match(self::PERSON, $field) === 1
+                static fn(string $field): bool => preg_match(self::PERSON, $field) === 1 && $fields[$field] !== 'flag'
             ));
             if ($people !== []) {
                 $result[$table] = $people;
@@ -356,7 +356,7 @@ final class PrivacyRules
                 }
                 foreach ($this->schema->tables()[$table] ?? [] as $field => $type) {
                     $isPerson = $type === 'int' && preg_match(self::PERSON, $field) === 1;
-                    if ($isPerson && $this->isSaved($field) && !isset($written[$field]) && !isset($written['*'])) {
+                    if ($isPerson && $this->isSaved($field, $unit) && !isset($written[$field]) && !isset($written['*'])) {
                         $this->add(
                             'restore-mapping',
                             Finding::MEDIUM,
@@ -377,8 +377,12 @@ final class PrivacyRules
     /**
      * Whether the backup contains a field. True as well when it does not name its fields one by one.
      */
-    private function isSaved(string $field): bool
+    private function isSaved(string $field, Unit $step): bool
     {
+        $element = $this->savedElement(substr((string) strrchr($step->id, ':'), strlen(':process_')));
+        if ($element !== []) {
+            return isset($element[$field]);
+        }
         if ($this->saved === null) {
             $this->saved = [];
             foreach ($this->analysis->code->files as $path => $file) {
@@ -390,6 +394,36 @@ final class PrivacyRules
             }
         }
         return !isset($this->saved['id']) || isset($this->saved[$field]);
+    }
+
+    /**
+     * Fields of the element that a restore step reads, or nothing when it is not clear which one that is.
+     *
+     * @return array<string, true>
+     */
+    private function savedElement(string $step): array
+    {
+        $name = '';
+        $fields = [];
+        foreach ($this->analysis->code->files as $path => $file) {
+            foreach (
+                str_starts_with($path, 'backup/moodle2/')
+                    ? $this->finder->findInstanceOf($file->statements, Expr\New_::class) : [] as $new
+            ) {
+                $class = $new->class instanceof Node\Name ? $new->class->toLowerString() : '';
+                $arguments = array_map(static fn(Node\Arg $a): Expr => $a->value, $new->getArgs());
+                $first = ($arguments[0] ?? null) instanceof Node\Scalar\String_ ? $arguments[0]->value : '';
+                if ($class === 'restore_path_element' && strtolower($first) === $step) {
+                    $target = ($arguments[1] ?? null) instanceof Node\Scalar\String_ ? $arguments[1]->value : '';
+                    $name = substr((string) strrchr($target, '/'), 1);
+                } elseif ($class === 'backup_nested_element' && ($arguments[2] ?? null) instanceof Expr\Array_) {
+                    foreach ($this->finder->findInstanceOf($arguments, Node\Scalar\String_::class) as $text) {
+                        $fields[$first][$text->value] = true;
+                    }
+                }
+            }
+        }
+        return $fields[$name] ?? [];
     }
 
     /**

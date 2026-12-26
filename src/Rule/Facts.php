@@ -20,6 +20,9 @@ use PluginProof\Code\Unit;
  */
 final class Facts
 {
+    /** Stands for the parameter when opening the page is enough. */
+    public const OPENED = '*';
+
     /** @var array<string, string> Request parameters that choose the course, activity or context that is checked. */
     public array $scopes = [];
 
@@ -38,7 +41,10 @@ final class Facts
     /** @var array<string, array{unit: Unit, line: int, parameter: string}> People chosen by a parameter. */
     public array $people = [];
 
-    /** @var array<string, array{unit: Unit, line: int, parameter: string, what: string}> Paths with text of a request. */
+    /**
+     * @var array<string, array{unit: Unit, line: int, parameter: string, what: string,
+     *      prefixed: bool}> Paths with text of a request.
+     */
     public array $paths = [];
 
     /** @var array<string, Unit> */

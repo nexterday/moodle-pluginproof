@@ -1,4 +1,6 @@
 <?xml version="1.0"?>
 <!-- BAD missing-backup --><XMLDB><TABLES><TABLE NAME="local_gates_entry"><FIELDS>
 <FIELD NAME="id" TYPE="int"/><FIELD NAME="courseid" TYPE="int"/><FIELD NAME="board" TYPE="int"/><FIELD NAME="userid" TYPE="int"/><FIELD NAME="body" TYPE="text"/>
+</FIELDS></TABLE><TABLE NAME="local_gates_chunk"><FIELDS>
+<FIELD NAME="id" TYPE="char" LENGTH="15"/><FIELD NAME="place" TYPE="int"/>
 </FIELDS></TABLE></TABLES></XMLDB>

@@ -99,23 +99,10 @@ final class KeyedPlaces
         if ($statement instanceof Stmt\Expression) {
             return self::isCall($statement->expr, 'require_sesskey');
         }
-        if (!$statement instanceof Stmt\If_ || $statement->stmts === [] || !$this->refuses($statement->cond)) {
+        if (!$statement instanceof Stmt\If_ || $statement->stmts === [] || !KeyCheck::refuses($statement->cond)) {
             return false;
         }
-        $end = $statement->stmts[count($statement->stmts) - 1];
-        return $end instanceof Stmt\Return_ || $end instanceof Stmt\Expression && ($end->expr instanceof Expr\Exit_
-            || $end->expr instanceof Expr\Throw_ || self::isCall($end->expr, 'print_error', 'redirect'));
-    }
-
-    /**
-     * Whether a condition is true when the key is wrong.
-     */
-    private function refuses(Expr $condition): bool
-    {
-        if ($condition instanceof Expr\BinaryOp\BooleanOr) {
-            return $this->refuses($condition->left) || $this->refuses($condition->right);
-        }
-        return $condition instanceof Expr\BooleanNot && self::isCall($condition->expr, 'confirm_sesskey');
+        return Refusals::stops($statement->stmts);
     }
 
     private static function isCall(Expr $expr, string ...$names): bool

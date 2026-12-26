@@ -26,7 +26,8 @@ final class MarkedFaultsTest extends TestCase
      */
     public static function examples(): array
     {
-        return ['escaping' => ['local_leaky'], 'access' => ['local_gates'], 'records' => ['local_records']];
+        return ['escaping' => ['local_leaky'], 'access' => ['local_gates'], 'records' => ['local_records'],
+            'questions' => ['qtype_leaky']];
     }
 
     /**
@@ -82,5 +83,14 @@ final class MarkedFaultsTest extends TestCase
         self::assertSame(['traced'], $levels['othertoken.php missing-sesskey']);
         self::assertSame(['traced'], $levels['classes/external/loose.php service-context']);
         self::assertSame(['suspected'], $levels['classes/external/handed.php service-context']);
+        self::assertSame(['suspected'], $levels['verify.php missing-login']);
+        self::assertSame(['suspected'], $levels['tabs.php missing-login']);
+        self::assertSame(['suspected'], $levels['server.php xss-html']);
+        self::assertSame(['suspected', 'suspected'], $levels['known.php xss-html']);
+        self::assertSame(['traced'], $levels['csv.php xss-html']);
+        self::assertSame(['traced', 'suspected'], $levels['file.php unsafe-path']);
+        self::assertSame(['traced'], $levels['byhandbad.php missing-sesskey']);
+        self::assertSame(['suspected'], $levels['chunk.php missing-sesskey']);
+        self::assertSame(['traced', 'suspected', 'traced'], $levels['cleaned.php xss-html']);
     }
 }

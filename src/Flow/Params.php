@@ -19,7 +19,7 @@ namespace PluginProof\Flow;
 final class Params
 {
     private const PLAIN = ['PARAM_TEXT', 'PARAM_NOTAGS'];
-    private const RAW = ['PARAM_RAW', 'PARAM_RAW_TRIMMED', 'PARAM_CLEAN', 'PARAM_AUTH_RAW', 'PARAM_PASSWORD'];
+    private const RAW = ['PARAM_RAW', 'PARAM_RAW_TRIMMED', 'PARAM_AUTH_RAW', 'PARAM_PASSWORD'];
 
     public static function clean(string|int|null $type, Origin $origin): Value
     {
@@ -27,7 +27,8 @@ final class Params
             $type === null => Value::unknown(),
             in_array($type, self::PLAIN, true) => Value::of(Value::PLAIN, $origin),
             in_array($type, self::RAW, true) => Value::of(Value::RAW, $origin),
-            $type === 'PARAM_CLEANHTML' => Value::of(Value::HTML, $origin),
+            // Both go through clean_text(), which removes scripts but leaves quotation marks.
+            $type === 'PARAM_CLEANHTML', $type === 'PARAM_CLEAN' => Value::of(Value::HTML, $origin),
             is_string($type) && str_starts_with($type, 'PARAM_') => Value::safe(),
             default => Value::unknown(),
         };

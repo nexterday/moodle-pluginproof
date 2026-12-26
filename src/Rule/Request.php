@@ -21,6 +21,7 @@ use PluginProof\Analysis;
 use PluginProof\Code\Call;
 use PluginProof\Code\Unit;
 use PluginProof\Entry\EntryPoint;
+use PluginProof\Entry\KeyCheck;
 use PluginProof\Entry\KeyedPlaces;
 use PluginProof\Entry\Kind;
 
@@ -99,9 +100,27 @@ final class Request
                     }
                 }
             }
-            $this->unit($unit, $known, $protected, '', 0);
+            $start = $entry->kind === Kind::Page && $this->onlyActs($unit) ? Facts::OPENED . ':' : '';
+            $this->unit($unit, $known, $protected, $start, 0);
         }
         return $this->facts;
+    }
+
+    /**
+     * A page that shows nothing: it reads what to do, does it and sends the person elsewhere.
+     */
+    private function onlyActs(Unit $unit): bool
+    {
+        $reads = false;
+        $leaves = false;
+        foreach ($this->analysis->calls->calls($unit) as $call) {
+            if (in_array($call->name, ['header', 'render_from_template'], true) && $call->node instanceof Expr\MethodCall) {
+                return false;
+            }
+            $reads = $reads || $call->isFunction('required_param', 'required_param_array');
+            $leaves = $leaves || $call->isFunction('redirect');
+        }
+        return $reads && $leaves;
     }
 
     /**
@@ -198,13 +217,14 @@ final class Request
             $chosen = $this->decides($cond, $unit, $known) ?: $condition;
             $protected = $protected || $this->wasChecked($chosen, $cond);
             $this->expression($cond, $unit, $known, $protected, $condition, $depth);
+            $protected = $protected || $this->finder->findFirst([$cond], KeyCheck::compares(...)) !== null;
             $checked = $protected;
             // "if (!confirm_sesskey()) { stop }" protects what follows, "if (confirm_sesskey()) {}" only the block.
             $isRepeated = $this->wasChecked($chosen, $cond);
             $protected = $before || $this->startsWithKey($statements) || ($checked && !$isRepeated
                 && ($this->stops($statements) || $this->enforces($cond)));
             $inner = $checked || $isRefused;
-            $isRefused = $isRefused || $this->refuses($cond);
+            $isRefused = $isRefused || KeyCheck::refuses($cond);
             $this->posted = $this->posted || $this->looksAtForm($cond);
             $chosen = $this->decides($cond, $unit, $known) ?: $condition;
             $this->block($statements, $unit, $known, $inner, $chosen, $depth);
@@ -224,19 +244,6 @@ final class Request
             $this->block($if->else->stmts, $unit, $known, $inner, $condition, $depth);
             $this->absent = $before;
         }
-    }
-
-    /**
-     * Whether a condition is true when the session key is wrong.
-     */
-    private function refuses(Expr $cond): bool
-    {
-        if ($cond instanceof Expr\BinaryOp\BooleanOr) {
-            return $this->refuses($cond->left) || $this->refuses($cond->right);
-        }
-        $call = $cond instanceof Expr\BooleanNot ? $cond->expr : null;
-        return $call instanceof Expr\FuncCall && $call->name instanceof Node\Name
-            && $call->name->toLowerString() === 'confirm_sesskey';
     }
 
     /**
@@ -671,11 +678,37 @@ final class Request
         $argument = $call->argument(0);
         foreach ($argument === null ? [] : $this->finder->findInstanceOf([$argument], Expr::class) as $part) {
             $parameter = $this->requested($part, $unit, $known);
-            if ($parameter !== null && preg_match('/:PARAM_(RAW|RAW_TRIMMED|TEXT|NOTAGS|CLEAN)$/', $parameter)) {
+            if (
+                $argument !== null && $parameter !== null
+                && preg_match('/:PARAM_(RAW|RAW_TRIMMED|TEXT|NOTAGS|CLEAN)$/', $parameter)
+            ) {
                 $this->facts->paths[$place] = ['unit' => $unit, 'line' => $call->line(), 'what' => $call->name,
-                    'parameter' => (string) strstr($parameter, ':', true)];
+                    'parameter' => (string) strstr($parameter, ':', true),
+                    'prefixed' => $this->isPrefixed($argument, $part)];
             }
         }
+    }
+
+    /**
+     * "files/default-$name": the directory "default-.." would have to exist before anybody can leave this one.
+     */
+    private function isPrefixed(Expr $path, Expr $value): bool
+    {
+        $before = $this->finder->findFirst([$path], static function (Node $node) use ($value): bool {
+            if ($node instanceof Expr\BinaryOp\Concat) {
+                $left = $node->left instanceof Expr\BinaryOp\Concat ? $node->left->right : $node->left;
+                return $node->right === $value && $left instanceof Node\Scalar\String_
+                    && !preg_match('~(^|[/\\\\])$~', $left->value);
+            }
+            foreach ($node instanceof Node\Scalar\InterpolatedString ? $node->parts : [] as $number => $part) {
+                $left = $part === $value ? ($node->parts[$number - 1] ?? null) : null;
+                if ($left instanceof Node\InterpolatedStringPart && !preg_match('~[/\\\\]$~', $left->value)) {
+                    return true;
+                }
+            }
+            return false;
+        });
+        return $before !== null;
     }
 
     /**

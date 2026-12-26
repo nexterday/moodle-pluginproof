@@ -49,7 +49,10 @@ final class Schema
         foreach ($xml->xpath('//TABLE') ?: [] as $table) {
             $name = (string) $table['NAME'];
             foreach ($table->xpath('FIELDS/FIELD') ?: [] as $field) {
-                $this->tables[$name][(string) $field['NAME']] = strtolower((string) $field['TYPE']);
+                $type = strtolower((string) $field['TYPE']);
+                // A number with one digit is an option such as "append the userid", and never an id.
+                $isShort = $type === 'int' && (string) $field['LENGTH'] !== '' && (int) $field['LENGTH'] < 5;
+                $this->tables[$name][(string) $field['NAME']] = $isShort ? 'flag' : $type;
             }
         }
     }

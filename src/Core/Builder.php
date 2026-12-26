@@ -13,12 +13,16 @@ declare(strict_types=1);
 
 namespace PluginProof\Core;
 
+use PhpParser\NodeTraverser;
+use PhpParser\NodeVisitor\NameResolver;
+use PhpParser\ParserFactory;
+
 /**
  * Reads the source of one Moodle version and stores what the rules need to know about it.
  */
 final class Builder
 {
-    private const SKIPPED = '~(^|/)(tests|vendor|node_modules|lang|yui|amd|fixtures|\.github|\.upgradenotes)/~';
+    private const SKIPPED = '~(^|/)(tests|vendor|markbaker|node_modules|lang|yui|amd|fixtures|\.github|\.upgradenotes)/~';
 
     /** A function, a class or a method. */
     private const SYMBOL = '\\\\?[\w\\\\]+(?:(?:::|->)\w+)?(?:\(\))?';
@@ -41,6 +45,9 @@ final class Builder
 
     /** @var array<string, true> */
     private array $capabilities = [];
+
+    /** @var array<string, array{parent: string, methods: array<string, string[]>}> */
+    private array $renderers = [];
 
     /** @var array<string, string> Old and new names of classes. */
     private array $renamed = [];
@@ -70,6 +77,9 @@ final class Builder
                 $about = $content;
             } elseif (str_ends_with($path, '.php')) {
                 $this->php($path, $content);
+                if (str_ends_with($path, 'renderer.php')) {
+                    $this->renderers += $this->renderers($content);
+                }
             } else {
                 $this->template($path, $content);
             }
@@ -88,11 +98,13 @@ final class Builder
         ksort($this->deprecated);
         ksort($this->templates);
         ksort($this->renamed);
+        ksort($this->renderers);
         $about = ['release' => $release[1], 'branch' => (int) $branch[1], 'version' => $version[1]];
         $this->json("$directory/about.json", $about);
         $this->json("$directory/deprecated.json", $this->deprecated);
         $this->json("$directory/renamed.json", $this->renamed);
         $this->json("$directory/templates.json", $this->templates);
+        $this->lines("$directory/renderers.json", $this->renderers);
         $this->names("$directory/functions.txt", $this->functions);
         $this->names("$directory/classes.txt", $this->classes);
         $this->names("$directory/capabilities.txt", $this->capabilities);
@@ -106,6 +118,31 @@ final class Builder
     {
         $flags = JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR;
         file_put_contents($path, json_encode($content, $flags) . "\n");
+    }
+
+    /**
+     * One line for each entry, so that a new version changes few lines.
+     *
+     * @param array<string, mixed> $content
+     */
+    private function lines(string $path, array $content): void
+    {
+        $lines = [];
+        foreach ($content as $name => $value) {
+            $flags = JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR;
+            $lines[] = json_encode($name, $flags) . ': ' . json_encode($value, $flags);
+        }
+        file_put_contents($path, "{\n" . implode(",\n", $lines) . "\n}\n");
+    }
+
+    /**
+     * @return array<string, array{parent: string, methods: array<string, string[]>}>
+     */
+    private function renderers(string $code): array
+    {
+        $statements = (new ParserFactory())->createForNewestSupportedVersion()->parse($code) ?? [];
+        $names = new NodeTraverser(new NameResolver());
+        return Renderers::in($names->traverse($statements));
     }
 
     /**

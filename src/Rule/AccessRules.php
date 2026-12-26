@@ -32,6 +32,10 @@ use PluginProof\Flow\Step;
  */
 final class AccessRules
 {
+    /** Variables that config.php sets. */
+    private const GLOBALS = ['CFG', 'DB', 'USER', 'PAGE', 'OUTPUT', 'COURSE', 'SITE', 'SESSION', 'ADMIN', 'PERF', 'FULLME',
+        'ME', 'SCRIPT', 'FULLSCRIPT', 'FILTERLIB_PRIVATE', 'THEME', 'ACCESSLIB_PRIVATE'];
+
     /** Fields that say to whom or to which activity a row belongs. */
     private const LINK = '/^(course|cm|coursemodule|\w+id)$/';
 
@@ -96,7 +100,7 @@ final class AccessRules
                 $this->add(
                     'unsafe-path',
                     Finding::HIGH,
-                    Finding::TRACED,
+                    $path['prefixed'] ? Finding::SUSPECTED : Finding::TRACED,
                     $path['unit'],
                     $path['line'],
                     "The request parameter \"{$path['parameter']}\" is part of the path for {$path['what']}() "
@@ -143,6 +147,8 @@ final class AccessRules
         // The same goes for the names of the course, for example around a picture with letters to copy.
         $details = array_map(static fn(Guard $g): string => $g->detail, $touched);
         $isPublic = $isPublic || $writes === [] && array_diff($details, self::NAMES) === [];
+        $isPublic = $isPublic || $this->readsByCode($row, $writes !== [])
+            || $this->needsOtherFile($row->entry->units[0]);
         $first = $touched[0];
         $what = $first->detail === '?' ? 'the database' : $first->detail;
         $does = $first->type === Guard::WRITE ? 'changes' : 'reads';
@@ -171,6 +177,62 @@ final class AccessRules
             && preg_match('~(callback|webhook|notif|ipn|result|return)\w*\.php$~', $unit->file->path);
         return $isCallback || $this->analysis->plugin->type() === 'auth'
             || preg_match($says, $this->analysis->plugin->read($unit->file->path)) === 1;
+    }
+
+    /**
+     * Whether rows are found by a code that only its owner knows, as when a certificate is verified.
+     * For changes the code must be a long one.
+     */
+    private function readsByCode(AccessRow $row, bool $isChange): bool
+    {
+        $names = $isChange ? '/(token|hash|secret)$/' : '/(code|token|hash|secret|uuid|guid)$/';
+        foreach ($this->analysis->guards->reached($row->entry) as $unit) {
+            foreach ($this->analysis->calls->calls($unit) as $call) {
+                $conditions = $call->isDatabase() ? $call->argument(1) : null;
+                foreach ($conditions instanceof Expr\Array_ ? $conditions->items : [] as $item) {
+                    if (
+                        $item->key instanceof Node\Scalar\String_
+                        && preg_match($names, $item->key->value)
+                    ) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Part of a page that uses variables of the file that includes it. Opened alone it stops with an error.
+     */
+    private function needsOtherFile(Unit $unit): bool
+    {
+        if ($unit->node !== null || $this->analysis->calls->includes($unit) !== []) {
+            return false;
+        }
+        $isInside = static fn(Node $n): bool => $n instanceof Node\FunctionLike || $n instanceof Node\Stmt\ClassLike;
+        $names = [];
+        foreach ($this->finder->find($unit->statements, $isInside) as $inner) {
+            foreach ($this->finder->findInstanceOf([$inner], Expr\Variable::class) as $variable) {
+                $names[spl_object_id($variable)] = true;
+            }
+        }
+        $known = array_fill_keys(self::GLOBALS, true);
+        $used = [];
+        foreach ($this->finder->find($unit->statements, static fn(Node $n): bool => true) as $node) {
+            // Everything but $x->y gives the variable a value, or may do so.
+            $holder = $node instanceof Expr\MethodCall || $node instanceof Expr\PropertyFetch ? $node->var : null;
+            if ($holder instanceof Expr\Variable && is_string($holder->name) && !isset($names[spl_object_id($holder)])) {
+                $used[$holder->name] = true;
+                $names[spl_object_id($holder)] = true;
+            }
+        }
+        foreach ($this->finder->findInstanceOf($unit->statements, Expr\Variable::class) as $variable) {
+            if (!isset($names[spl_object_id($variable)])) {
+                $known[is_string($variable->name) ? $variable->name : ''] = true;
+            }
+        }
+        return array_diff_key($used, $known) !== [];
     }
 
     private function hasNoSession(Unit $unit): bool
@@ -236,7 +298,7 @@ final class AccessRules
         // One missing check is one finding, also when the action changes ten tables.
         $actions = [];
         foreach ($facts->changes as $change) {
-            $isAction = preg_match(self::ACTION, $change['parameter']) === 1;
+            $isAction = $change['parameter'] === Facts::OPENED || preg_match(self::ACTION, $change['parameter']) === 1;
             if (!$change['near'] && ($change['deep'] || !$isAction)) {
                 continue;
             }
@@ -256,14 +318,16 @@ final class AccessRules
                 static fn(array $c): Step => new Step("Also changes {$c['what']}", $c['unit']->file->path, $c['line']),
                 array_slice($changes, 1, 9)
             );
-            $hasSecret = $this->takesSecret($change['unit']);
+            $isOpened = $change['parameter'] === Facts::OPENED;
+            $hasSecret = $isOpened || $this->takesSecret($change['unit']);
             $this->add(
                 'missing-sesskey',
                 $isAction ? Finding::MEDIUM : Finding::LOW,
                 $isAction && !$isExplained && !$change['posted'] && !$hasSecret ? Finding::TRACED : Finding::SUSPECTED,
                 $change['unit'],
                 $change['line'],
-                "A link with the parameter \"{$change['parameter']}\" changes {$change['what']} without a session key, so "
+                ($isOpened ? "A link to {$row->entry->name}" : "A link with the parameter \"{$change['parameter']}\"")
+                    . " changes {$change['what']} without a session key, so "
                     . "another site can start it in the name of a person",
                 $row->entry->name . ' ' . $change['parameter'],
                 'Call require_sesskey() before the change.',
@@ -281,6 +345,13 @@ final class AccessRules
             && preg_match('/^(?!.*(access|api|bearer)).*(token|hmac|signature)$/i', $n->name) === 1;
         foreach ($unit->params() as $param) {
             if ($isSecret($param->var)) {
+                return true;
+            }
+        }
+        // Rows that are not numbered but have a random text as id.
+        foreach ($this->analysis->calls->calls($unit) as $call) {
+            $table = $call->name === 'get_record' ? $this->analysis->code->constant($call->argument(0), $unit->class) : null;
+            if (is_string($table) && ($this->schema->tables()[$table]['id'] ?? '') === 'char') {
                 return true;
             }
         }
@@ -507,7 +578,9 @@ final class AccessRules
             $this->add(
                 'service-context',
                 $isAllowed || $isOwn ? Finding::LOW : Finding::MEDIUM,
-                $this->asksCoreService($unit) ? Finding::SUSPECTED : Finding::TRACED,
+                $this->asksCoreService($unit) || $this->asksForKey(array_keys($calls))
+                    || $this->readsByCode($row, $row->of(Guard::WRITE) !== [])
+                    ? Finding::SUSPECTED : Finding::TRACED,
                 $unit,
                 $unit->line(),
                 "The web service {$row->entry->name} does not call validate_context(), so " . match (true) {
@@ -548,6 +621,17 @@ final class AccessRules
             }
         }
         return false;
+    }
+
+    /**
+     * Services for another program, which sends a key of its own: validate_config_key($key).
+     *
+     * @param array<int|string> $calls Names of called functions.
+     */
+    private function asksForKey(array $calls): bool
+    {
+        $check = '/^(valid|validate|check|verify|is_?valid)_?\w*(token|nonce|secret|key)$/i';
+        return preg_grep($check, array_map(strval(...), $calls)) !== [];
     }
 
     /**

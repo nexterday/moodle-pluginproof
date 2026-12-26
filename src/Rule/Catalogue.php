@@ -57,6 +57,7 @@ final class Catalogue
         'deprecated-core' => 'A deprecated function or class of Moodle is used',
         'removed-core' => 'A function or class is missing in a supported version of Moodle',
         'outdated-template' => 'A copied template lacks escaping that Moodle has',
+        'outdated-renderer' => 'A copied method of a renderer lacks a check that Moodle has',
         'leak' => 'On the test site, a person got data of somebody else',
         'live-markup' => 'On the test site, stored markup became a part of the page',
         'untested-guard' => 'No test fails when a check is taken away',

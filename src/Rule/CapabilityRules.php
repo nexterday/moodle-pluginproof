@@ -62,7 +62,7 @@ final class CapabilityRules
                     continue;
                 }
                 $name = $this->analysis->code->constant($call->argument(0), $unit->class);
-                if (is_string($name) && str_starts_with($name, $prefix) && !isset($declared[$name])) {
+                if (is_string($name) && str_starts_with($name, $prefix) && !array_key_exists($name, $declared)) {
                     $this->findings->add(new Finding(
                         'unknown-capability',
                         Finding::MEDIUM,

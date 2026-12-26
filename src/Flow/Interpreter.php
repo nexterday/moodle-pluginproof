@@ -719,6 +719,11 @@ final class Interpreter
     {
         if ($list->states === [] && !($list->table !== null)) {
             $this->harmless($target, $frame);
+        } elseif (array_keys($list->states) === [Value::UNKNOWN]) {
+            // Nothing says where the list comes from, but its keys are rarely texts of a request.
+            $value = clone $this->expression($target, $frame);
+            $value->states = array_map(static fn(Origin $o): Origin => $o->doubtful(), $value->states);
+            $this->setIfVariable($target, $value, $frame);
         }
     }
 
@@ -1254,6 +1259,12 @@ final class Interpreter
         $object = null;
         if ($expr instanceof Expr\MethodCall || $expr instanceof Expr\NullsafeMethodCall) {
             $object = $this->expression($expr->var, $frame);
+            // $list[$name]->get(): the call would fail when the list had no such key.
+            for ($part = $expr->var; $part instanceof Expr\ArrayDimFetch; $part = $part->var) {
+                if ($part->dim !== null) {
+                    $this->knownKey($part->dim, $this->expression($part->var, $frame), $frame);
+                }
+            }
         }
         $arguments = $this->arguments($expr, $frame);
         $target = $call->target;
@@ -1279,9 +1290,27 @@ final class Interpreter
             }
             $self ??= $target->class !== null && $target->node instanceof Stmt\ClassMethod && !$target->node->isStatic()
                 ? $this->unknownObject($target->class->key()) : null;
-            return $this->run($target, $arguments, $self, $frame->depth + 1, $frame->html);
+            $result = $this->run($target, $arguments, $self, $frame->depth + 1, $frame->html);
+            $frame->html = $frame->html && !$this->startsFile($target);
+            return $result;
         }
         return $this->core->unknownCall($call, $object, $arguments, $frame);
+    }
+
+    /**
+     * Whether a function sends the headers of a file, as csv_header() does.
+     */
+    private function startsFile(Unit $unit): bool
+    {
+        foreach ($unit->statements as $statement) {
+            $call = $statement instanceof Stmt\Expression ? $statement->expr : null;
+            $isHeader = $call instanceof Expr\FuncCall && $call->name instanceof Node\Name
+                && $call->name->toLowerString() === 'header' && !$call->isFirstClassCallable();
+            if ($isHeader && CoreCalls::isPage($call->getArgs()[0]->value ?? null) === false) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public function unknownObject(string $class): Value

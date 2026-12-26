@@ -18,6 +18,7 @@ use PhpParser\NodeFinder;
 use PluginProof\Analysis;
 use PluginProof\Code\SourceFile;
 use PluginProof\Core\Knowledge;
+use PluginProof\Core\Renderers;
 use PluginProof\Finding\Collector;
 use PluginProof\Finding\Finding;
 use PluginProof\Flow\Step;
@@ -29,6 +30,10 @@ final class CoreRules
 {
     private const OVERRIDE = '~^templates/((?:core|mod|block|tool|report|format|qtype|gradereport)(?:_\w+)?)/(.+)'
         . '\.mustache$~';
+
+    /** Calls that a method of Moodle needs at least, and how much a copy has in common with it. */
+    private const LEAST_CALLS = 5;
+    private const LIKENESS = 0.6;
 
     /** @var Knowledge[] Versions that the plugin supports. */
     private array $versions = [];
@@ -78,6 +83,7 @@ final class CoreRules
         $this->classes();
         $this->capabilities();
         $this->templates();
+        $this->renderers();
     }
 
     private function functions(): void
@@ -99,7 +105,7 @@ final class CoreRules
         $places = [];
         $finder = new NodeFinder();
         foreach ($this->analysis->code->files as $file) {
-            // The type of a parameter may name a class that does not exist. Only a call needs it.
+            // The type of a parameter may name a class that does not exist as well. Only a call needs it.
             $types = [];
             foreach ($finder->findInstanceOf($file->statements, Node\FunctionLike::class) as $function) {
                 foreach ($function->getParams() as $param) {
@@ -109,15 +115,24 @@ final class CoreRules
                     }
                 }
             }
+            foreach ($finder->find($file->statements, static fn(Node $n): bool => true) as $node) {
+                // To catch, to compare with or to name a class that does not exist is no error.
+                $named = match (true) {
+                    $node instanceof Node\Expr\FuncCall => [$node->name],
+                    $node instanceof Node\Expr\Instanceof_ => [$node->class],
+                    $node instanceof Node\Stmt\Catch_ => $node->types,
+                    $node instanceof Node\Expr\ClassConstFetch => $node->name instanceof Node\Identifier
+                        && $node->name->toLowerString() === 'class' ? [$node->class] : [],
+                    default => [],
+                };
+                foreach ($named as $type) {
+                    $types[spl_object_id($type)] = true;
+                }
+            }
             foreach ($finder->findInstanceOf($file->statements, Node\Name\FullyQualified::class) as $name) {
                 $class = $name->toLowerString();
-                $parent = $name->getAttribute('parent');
-                // To catch or compare with a class that does not exist is no error.
-                $isHarmless = $parent instanceof Node\Expr\FuncCall || $parent instanceof Node\Expr\Instanceof_
-                    || isset($types[spl_object_id($name)]) || $parent instanceof Node\Stmt\Catch_
-                    || $parent instanceof Node\UseItem;
                 if (
-                    $this->analysis->code->classInfo($class) === null && !$isHarmless
+                    $this->analysis->code->classInfo($class) === null && !isset($types[spl_object_id($name)])
                     && !$this->isForOldVersion($file, $name->getStartLine())
                 ) {
                     $places[$class][] = [$file->path, $name->getStartLine()];
@@ -138,7 +153,10 @@ final class CoreRules
         if (!isset($this->oldCode[$file->path])) {
             $this->oldCode[$file->path] = [];
             $finder = new NodeFinder();
-            $asks = static fn(Node $n): bool => ($n instanceof Node\Name || $n instanceof Node\Identifier
+            // Also defined('quiz_attempt::FINISHED').
+            $asks = static fn(Node $n): bool => ($n instanceof Node\Scalar\String_
+                    && preg_match('/^\\\\?[\w\\\\]+::\w+$/', $n->value))
+                || ($n instanceof Node\Name || $n instanceof Node\Identifier
                 || $n instanceof Node\Expr\Variable) && preg_match(
                     '/(function|class|method|interface)_exists|version|branch/i',
                     $n instanceof Node\Expr\Variable ? (is_string($n->name) ? $n->name : '') : $n->toString()
@@ -201,6 +219,11 @@ final class CoreRules
                 }
             }
             $isMissingNow = !isset($known($last)[$name]);
+            // What a plugin does with the chat runs only on sites that still have the chat.
+            $module = $kind === 'function' && $first !== null ? strstr($name, '_', true) . '_add_instance' : '';
+            if ($missing !== null && isset($first->functions[$module]) && !isset($missing->functions[$module])) {
+                continue;
+            }
             if ($missing !== null && $isMissingNow && !$this->isGuarded($name)) {
                 $this->add($kind, $name, $uses, $missing->version, $first?->deprecated["$kind $name"] ?? null);
                 continue;
@@ -320,5 +343,65 @@ final class CoreRules
                 }
             }
         }
+    }
+
+    /**
+     * Copies of methods of a renderer without a check that the method of Moodle has.
+     */
+    private function renderers(): void
+    {
+        $last = $this->versions[count($this->versions) - 1];
+        foreach ($this->analysis->code->units as $unit) {
+            $parent = $unit->class?->parent;
+            if ($parent === null || !$unit->node instanceof Node\Stmt\ClassMethod) {
+                continue;
+            }
+            $name = $unit->node->name->toString();
+            $core = $this->coreMethod($last, strtolower(ltrim($parent, '\\')), strtolower($name));
+            $own = Renderers::calls($unit->statements);
+            // What calls the original only adds something to it.
+            if ($core === null || in_array(strtolower($name), $own, true)) {
+                continue;
+            }
+            // Short methods look alike by chance.
+            if (count($core[1]) < self::LEAST_CALLS || Renderers::likeness($core[1], $own) < self::LIKENESS) {
+                continue;
+            }
+            foreach (Renderers::CHECKS as $what => $calls) {
+                if (array_intersect($core[1], $calls) === [] || array_intersect($own, $calls) !== []) {
+                    continue;
+                }
+                $this->findings->add(new Finding(
+                    'outdated-renderer',
+                    Finding::LOW,
+                    Finding::SUSPECTED,
+                    $unit->file->path,
+                    $unit->line(),
+                    "The method $name() is much like the one of $core[0] in Moodle $last->version, but "
+                        . "$what is missing here",
+                    "$name $what",
+                    [],
+                    'Compare it with the method of Moodle, or call the parent method.'
+                ));
+            }
+        }
+    }
+
+    /**
+     * @return array{string, string[]}|null Class that has the method, and what it calls.
+     */
+    private function coreMethod(Knowledge $version, string $class, string $method): ?array
+    {
+        for ($depth = 0; $depth < 8 && $class !== ''; $depth++) {
+            // Old names such as core_renderer.
+            $class = isset($version->renderers[$class]) ? $class
+                : strtolower($version->renamed[$class] ?? "core\\output\\$class");
+            $renderer = $version->renderers[$class] ?? null;
+            if (isset($renderer['methods'][$method])) {
+                return [$class, $renderer['methods'][$method]];
+            }
+            $class = $renderer['parent'] ?? '';
+        }
+        return null;
     }
 }

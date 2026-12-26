@@ -42,6 +42,21 @@ final class World
     }
 
     /**
+     * What a question or a behaviour accepts as answer: true for any text, null when its name is not found, and false
+     * for numbers and for values that only the question itself writes.
+     */
+    public function takesAnyAnswer(string $name): ?bool
+    {
+        $code = $this->plugin->read('question.php') . $this->plugin->read('behaviour.php');
+        if (str_starts_with($name, '_') || !preg_match('/PARAM_RAW|RAW_FILES|PARAM_CLEANHTML/', $code)) {
+            return false;
+        }
+        $pattern = '/[\'"]' . preg_quote($name, '/') . '[\'"]\s*(?:\]\s*=|=>)\s*[\w:\\\\]*?(PARAM_\w+|RAW_FILES)/';
+        $type = $name !== '' && preg_match($pattern, $code, $match) ? $match[1] : null;
+        return $type === null ? null : in_array($type, ['PARAM_RAW', 'PARAM_RAW_TRIMMED', 'RAW_FILES'], true);
+    }
+
+    /**
      * Names of the values that an English text of the plugin prints, or null for texts of others.
      *
      * @return string[]|null
@@ -109,7 +124,7 @@ final class World
         if ($isText === null) {
             return Value::unknown();
         }
-        if ($table === 'user') {
+        if ($table === 'user' || (!$this->schema->owns($table) && Schema::isPerson($field))) {
             return Value::of(Value::RAW, new Origin(Origin::PERSON, 'The name of a user', $file, $line));
         }
         $text = "The field $field of the table $table";
@@ -157,13 +172,15 @@ final class World
             return in_array($name, ['REMOTE_ADDR', 'REQUEST_METHOD', 'SERVER_NAME', 'REQUEST_TIME', 'HTTPS', 'argv',
                 'argc'], true)
                 ? Value::safe()
-                // No link can set the other headers in the browser of somebody else.
+                // No link can set the other headers in the browser of somebody else, and browsers write "<" and
+                // quotation marks in addresses as %3C and %22.
                 : Value::of(Value::RAW, new Origin(
                     Origin::REQUEST,
                     "\$_SERVER['$name']",
                     $file,
                     $line,
-                    !str_starts_with($name, 'HTTP_') || $name === 'HTTP_REFERER'
+                    !in_array($name, ['QUERY_STRING', 'REQUEST_URI'], true)
+                        && !str_starts_with($name, 'HTTP_')
                 ));
         }
         if ($class === 'settings') {

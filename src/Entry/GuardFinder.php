@@ -107,9 +107,14 @@ final class GuardFinder
             }
         }
         // $token == sha1($userid . $secret), as in the calendar export of Moodle.
-        $signature = $this->finder->findFirst($unit->statements, self::isSignature(...));
+        $signature = $this->finder->findFirst($unit->statements, self::isSignature(...))
+            ?? Refusals::wrongToken($unit->statements);
         if ($signature !== null) {
             $result[] = new Guard(Guard::TOKEN, 'signature', false, $unit, $signature->getStartLine(), $path);
+        }
+        $key = $this->finder->findFirst($unit->statements, KeyCheck::compares(...));
+        if ($key !== null) {
+            $result[] = new Guard(Guard::SESSKEY, 'sesskey()', false, $unit, $key->getStartLine(), $path);
         }
         foreach ($this->calls->includes($unit) as $file) {
             $this->follow($file, [...$path, $file->label()], $result, $seen);
@@ -141,10 +146,12 @@ final class GuardFinder
     {
         if (!isset($this->direct[$unit->id])) {
             $this->direct[$unit->id] = [];
+            $enforcing = Refusals::in($unit->statements);
             foreach ($this->calls->calls($unit) as $index => $call) {
                 $found = $this->classify($unit, $call);
                 if ($found !== null) {
                     [$type, $detail, $enforced] = $found;
+                    $enforced = $enforced || isset($enforcing[spl_object_id($call->node)]);
                     $this->direct[$unit->id][$index] = new Guard($type, $detail, $enforced, $unit, $call->line());
                 }
             }
@@ -202,7 +209,9 @@ final class GuardFinder
             'question_pluginfile' => [Guard::LOGIN, $call->name, true],
             'isloggedin' => [Guard::LOGIN, $call->name, false],
             'require_admin' => [Guard::CAPABILITY, 'moodle/site:config', true],
-            'is_siteadmin' => [Guard::CAPABILITY, 'moodle/site:config', false],
+            // is_siteadmin($id) says nothing about the person who opens the page.
+            'is_siteadmin' => $call->argument(0) === null || self::isUser($call->argument(0))
+                ? [Guard::CAPABILITY, 'moodle/site:config', false] : null,
             'admin_externalpage_setup' => [Guard::CAPABILITY, 'admin page ' . $this->text($unit, $call->argument(0)), true],
             'require_capability' => [Guard::CAPABILITY, $this->text($unit, $call->argument(0)), true],
             'has_capability' => [Guard::CAPABILITY, $this->text($unit, $call->argument(0)), false],
@@ -227,6 +236,12 @@ final class GuardFinder
             'send_stored_file', 'send_file', 'send_temp_file' => [Guard::OUTPUT, $call->name, true],
             default => in_array($call->name, self::CORE_WRITES, true) ? [Guard::WRITE, $call->name . '()', true] : null,
         };
+    }
+
+    private static function isUser(Expr $expr): bool
+    {
+        $holder = $expr instanceof Expr\PropertyFetch ? $expr->var : $expr;
+        return $holder instanceof Expr\Variable && $holder->name === 'USER';
     }
 
     private function table(Unit $unit, Call $call): string

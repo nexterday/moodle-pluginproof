@@ -125,10 +125,8 @@ final class CoreCalls
             case 'call_user_func':
                 return $this->callback($arguments[0] ?? Value::safe(), array_slice(array_values($arguments), 1), $frame);
             case 'header':
-                $header = strtolower((string) ($arguments[0] ?? Value::safe())->constant());
-                if (str_starts_with($header, 'content-type:')) {
-                    $frame->html = str_contains($header, 'html') || str_contains($header, 'svg');
-                }
+                $isPage = self::isPage($call->argument(0));
+                $frame->html = $isPage ?? $frame->html;
                 return Value::safe();
             case 'p':
                 return Value::safe();
@@ -308,6 +306,21 @@ final class CoreCalls
         }
         if ($class === 'moodle_url' || $name === 'out') {
             return $name === 'out' ? Value::safe() : $object;
+        }
+        if (preg_match('/^get_(last_)?(qt|behaviour)_(var|data)$/', $name, $match)) {
+            $isAny = $this->world->takesAnyAnswer((string) $first->constant());
+            if ($isAny === false) {
+                return Value::safe();
+            }
+            $origin = new Origin(
+                Origin::REQUEST,
+                'The answer of a student',
+                $frame->file(),
+                $call->line(),
+                $isAny === true
+            );
+            $answer = Value::of(Value::RAW, $origin);
+            return $match[3] === 'data' ? Functions::listOf($answer) : $answer;
         }
         if ($name === 'get_context_name') {
             $plain = ($list[2] ?? null)?->constant() === 'false';
@@ -740,6 +753,14 @@ final class CoreCalls
         if ($condition instanceof Expr\MethodCall && $condition->name instanceof Node\Identifier) {
             return $condition->name->toLowerString() === 'is_downloading' && $condition->getArgs() === [] ? false : null;
         }
+        // Set only while tests run.
+        if ($condition instanceof Expr\ConstFetch) {
+            return in_array($condition->name->toString(), ['PHPUNIT_TEST', 'BEHAT_SITE_RUNNING'], true) ? false : null;
+        }
+        if ($condition instanceof Expr\BinaryOp\BooleanAnd) {
+            $isNever = $this->knownAnswer($condition->left) === false || $this->knownAnswer($condition->right) === false;
+            return $isNever ? false : null;
+        }
         return null;
     }
 
@@ -748,5 +769,23 @@ final class CoreCalls
         return $expr instanceof Expr\FuncCall && $expr->name instanceof Node\Name
             && in_array($expr->name->toLowerString(), ['redirect', 'print_error', 'send_stored_file', 'send_file',
                 'send_temp_file', 'send_file_not_found', 'send_header_404'], true);
+    }
+
+    /**
+     * What header() says about the answer: a page, something else, or null when it says nothing.
+     */
+    public static function isPage(?Expr $header): ?bool
+    {
+        while ($header instanceof Expr\BinaryOp\Concat) {
+            $header = $header->left;
+        }
+        $first = $header instanceof Node\Scalar\InterpolatedString ? ($header->parts[0] ?? null) : $header;
+        $text = $first instanceof Node\Scalar\String_ || $first instanceof Node\InterpolatedStringPart
+            ? strtolower($first->value) : '';
+        if (preg_match('/^content-type:\s*\S/', $text)) {
+            return str_contains($text, 'html') || str_contains($text, 'svg');
+        }
+        // The browser saves the answer and does not show it.
+        return preg_match('/^content-disposition:\s*attachment/', $text) ? false : null;
     }
 }
