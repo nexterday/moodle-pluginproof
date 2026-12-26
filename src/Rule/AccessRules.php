@@ -42,6 +42,10 @@ final class AccessRules
     /** Tables that a page reads for its frame. */
     private const NAMES = ['user', 'course', 'course_modules', 'modules'];
 
+    /** Fields that note who made a change. */
+    private const AUTHOR = '/^((user_?)(modified|created|updated)|modifierid|creatorid|'
+        . '(modified|created|updated|changed|edited|added)_?(by|user)(id)?)$/';
+
     /** Parameters that start an action. */
     private const ACTION = '/act|del|confirm|do$|^op|cmd|command|save|submit|able|toggle|hide|show|move|^up$|^down$|'
         . 'reset|remove|add|approve|revoke|run|sync|retry|apply|update|create|assign|publish|send/i';
@@ -255,9 +259,13 @@ final class AccessRules
             static fn(Guard $g): bool => !str_contains($g->detail, 'preference') && $g->detail !== '?'
         ));
         $otherChecks = [...$row->of(Guard::VISIBLE), ...$row->of(Guard::TOKEN)];
-        if ($writes === [] || $otherChecks !== [] || $this->usesOwnUser($facts)) {
+        // Settings of the site belong to nobody.
+        $isSetting = static fn(Guard $g): bool => str_starts_with($g->detail, 'set_config');
+        $settings = array_values(array_filter($writes, $isSetting));
+        if ($writes === [] || $otherChecks !== [] || ($settings === [] && $this->usesOwnUser($facts))) {
             return;
         }
+        $writes = $settings ?: $writes;
         $this->add(
             'missing-capability',
             Finding::MEDIUM,
@@ -272,12 +280,14 @@ final class AccessRules
     }
 
     /**
-     * Rows of the person who asks need no capability.
+     * Rows of the person who asks need no capability. Noting who made a change does not make it a row of that person.
      */
     private function usesOwnUser(Facts $facts): bool
     {
         foreach ($facts->units as $unit) {
+            $notes = $this->notesOfAuthor($unit);
             $found = $this->finder->findFirst($unit->statements, static fn(Node $n): bool => $n instanceof Expr\PropertyFetch
+                && !isset($notes[spl_object_id($n)])
                 && ($n->var instanceof Expr\Variable && $n->var->name === 'USER'
                 // The object got the user in its constructor: $this->user->id.
                 || $n->var instanceof Expr\PropertyFetch && $n->var->name instanceof Node\Identifier
@@ -288,6 +298,30 @@ final class AccessRules
             }
         }
         return false;
+    }
+
+    /**
+     * @return array<int, true> Places that only note who made a change, such as 'usermodified' => $USER->id.
+     */
+    private function notesOfAuthor(Unit $unit): array
+    {
+        $notes = [];
+        foreach ($this->finder->find($unit->statements, static fn(Node $n): bool => true) as $node) {
+            $name = null;
+            $value = $node;
+            if ($node instanceof Node\ArrayItem && $node->key instanceof Node\Scalar\String_) {
+                [$name, $value] = [$node->key->value, $node->value];
+            } elseif ($node instanceof Expr\Assign && $node->var instanceof Expr\PropertyFetch) {
+                $name = $node->var->name instanceof Node\Identifier ? $node->var->name->toString() : null;
+                $value = $node->expr;
+            }
+            if ($name !== null && preg_match(self::AUTHOR, $name) === 1) {
+                foreach ($this->finder->findInstanceOf([$value], Expr\PropertyFetch::class) as $part) {
+                    $notes[spl_object_id($part)] = true;
+                }
+            }
+        }
+        return $notes;
     }
 
     private function changes(AccessRow $row, Facts $facts): void
