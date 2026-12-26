@@ -1,0 +1,50 @@
+name: PluginProof
+description: Looks for security faults in Moodle plugins with fixed rules
+author: Nexterday
+branding:
+  icon: search
+  color: blue
+
+inputs:
+  path:
+    description: Directory of the plugin, or a directory with several plugins
+    default: .
+  fail-on:
+    description: Lowest severity that fails the job (note, low, medium, high)
+    default: medium
+  level:
+    description: Set to "traced" to leave out findings that are only suspected
+    default: ''
+  baseline:
+    description: File with known findings that are not reported again
+    default: ''
+  sarif:
+    description: Also write the findings to this file, for github/codeql-action/upload-sarif
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Install PluginProof
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: composer install --no-dev --no-interaction --no-progress --no-scripts --no-plugins --quiet
+    - name: Scan
+      shell: bash
+      env:
+        TOOL: ${{ github.action_path }}/bin/pluginproof
+        PLUGIN: ${{ inputs.path }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        LEVEL: ${{ inputs.level }}
+        BASELINE: ${{ inputs.baseline }}
+        SARIF: ${{ inputs.sarif }}
+      run: |
+        options=("--root=$GITHUB_WORKSPACE" "--fail-on=$FAIL_ON")
+        if [ -n "$LEVEL" ]; then options+=("--level=$LEVEL"); fi
+        if [ -n "$BASELINE" ]; then options+=("--baseline=$BASELINE"); fi
+        if [ -n "$SARIF" ]; then
+          code=0
+          php "$TOOL" scan "$PLUGIN" "${options[@]}" --format=sarif > "$SARIF" || code=$?
+          if [ "$code" -gt 1 ]; then exit "$code"; fi
+        fi
+        php "$TOOL" scan "$PLUGIN" "${options[@]}" --format=github "--summary=$GITHUB_STEP_SUMMARY"

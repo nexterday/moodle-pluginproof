@@ -82,12 +82,15 @@ final class Options
     }
 
     /**
-     * @param string[] $allowed
+     * @param non-empty-list<string> $allowed The first one is used when the option is not given.
      */
-    public function oneOf(string $name, array $allowed): void
+    public function oneOf(string $name, array $allowed): string
     {
-        if ($this->has($name) && !in_array($this->get($name), $allowed, true)) {
-            throw new \InvalidArgumentException("--$name must be one of: " . implode(', ', $allowed));
+        $value = $this->get($name, $allowed[0]);
+        if (!in_array($value, $allowed, true) || ($this->has($name) && $value === '')) {
+            $names = implode(', ', array_unique(array_filter($allowed)));
+            throw new \InvalidArgumentException("--$name must be one of: $names");
         }
+        return $value;
     }
 }

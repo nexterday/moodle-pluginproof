@@ -13,22 +13,18 @@ declare(strict_types=1);
 
 namespace PluginProof\Report;
 
-use PluginProof\Finding\Finding;
-use PluginProof\Plugin\Plugin;
+use PluginProof\Finding\Result;
 
 /**
  * Prints findings for the terminal.
  */
 final class FindingsText
 {
-    /**
-     * @param Finding[] $findings
-     * @param string[] $gaps What was not checked.
-     */
-    public static function render(Plugin $plugin, array $findings, array $gaps = []): string
+    public static function render(Result $result): string
     {
+        $plugin = $result->plugin;
         $text = "$plugin->component $plugin->release\n";
-        foreach ($findings as $finding) {
+        foreach ($result->open as $finding) {
             $text .= "\n" . strtoupper($finding->severity) . "  $finding->file:$finding->line  [$finding->rule, "
                 . "$finding->level]\n  $finding->message.\n";
             foreach ($finding->steps as $step) {
@@ -37,9 +33,26 @@ final class FindingsText
             }
             $text .= $finding->advice === '' ? '' : "  $finding->advice\n";
         }
-        if ($gaps !== []) {
-            $text .= "\nNot checked:\n  " . implode("\n  ", $gaps) . "\n";
+        $checked = [];
+        foreach ($result->coverage as $what => $number) {
+            $checked[] = "$number $what";
         }
-        return $text . "\n" . (count($findings) === 1 ? '1 finding' : count($findings) . ' findings') . "\n";
+        $text .= "\nChecked: " . implode(', ', $checked) . "\n";
+        if ($result->gaps !== []) {
+            $text .= "Not checked:\n  " . implode("\n  ", $result->gaps) . "\n";
+        }
+        if ($result->suppressed !== []) {
+            $text .= "Suppressed:\n";
+            foreach ($result->suppressed as [$finding, $reason]) {
+                $text .= "  $finding->rule in $finding->file:$finding->line: $reason\n";
+            }
+        }
+        $count = count($result->open);
+        $text .= "\n" . ($count === 1 ? '1 finding' : "$count findings");
+        $text .= $result->inBaseline > 0 ? ", $result->inBaseline more in the baseline" : '';
+        $text .= $result->solved > 0 ? ", $result->solved of the baseline are gone" : '';
+        $text .= $result->suppressed !== [] ? ', ' . count($result->suppressed) . ' suppressed' : '';
+        // Names of files and texts come from the plugin. They must not control the terminal.
+        return preg_replace('/[\x00-\x08\x0B-\x1F\x7F]/', '', $text) . "\n";
     }
 }
