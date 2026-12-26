@@ -53,7 +53,7 @@ final class CodeRules
             foreach ($this->finder->findInstanceOf($unit->statements, Expr\Eval_::class) as $node) {
                 $this->add(
                     'dangerous-call',
-                    Finding::HIGH,
+                    Finding::MEDIUM,
                     Finding::SUSPECTED,
                     $unit,
                     $node->getStartLine(),
@@ -125,8 +125,23 @@ final class CodeRules
         }
     }
 
+    private function isOwnText(Node $node): bool
+    {
+        if ($node instanceof Expr\Variable) {
+            return $node->name === 'SESSION';
+        }
+        return $node instanceof Expr\FuncCall && $node->name instanceof Node\Name
+            && $node->name->toLowerString() === 'serialize';
+    }
+
     private function allowsNoClasses(Call $call): bool
     {
+        $text = $call->argument(0);
+        // A copy of an object, or a value that the site itself put into the session.
+        $isOwn = $text === null ? null : $this->finder->findFirst($text, $this->isOwnText(...));
+        if ($isOwn !== null) {
+            return true;
+        }
         $options = $call->argument(1);
         foreach ($options instanceof Expr\Array_ ? $options->items : [] as $item) {
             if ($item->key instanceof Node\Scalar\String_ && $item->key->value === 'allowed_classes') {
@@ -139,6 +154,10 @@ final class CodeRules
     private function isSafeCommand(Unit $unit, Call $call): bool
     {
         $command = $call->argument(0);
+        // Scripts for the command line are started by somebody who can run commands anyway.
+        if (str_starts_with($unit->file->path, 'cli/')) {
+            return true;
+        }
         if ($command === null || is_string($this->analysis->code->constant($command, $unit->class))) {
             return true;
         }
@@ -159,8 +178,11 @@ final class CodeRules
             }
         }
         foreach ($this->analysis->calls->calls($unit) as $other) {
-            if ($other->isFunction('escapeshellarg')) {
-                return true;
+            $made = $other->target === null ? [] : $this->analysis->calls->calls($other->target);
+            foreach ([$other, ...$made] as $part) {
+                if ($part->isFunction('escapeshellarg')) {
+                    return true;
+                }
             }
         }
         return $isList($command);

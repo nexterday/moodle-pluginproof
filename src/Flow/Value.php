@@ -197,9 +197,12 @@ final class Value
     {
         $states = $this->states;
         if ($depth < 5) {
-            foreach ([...array_values($this->fields), $this->items] as $part) {
-                $states += $part?->flatStates($depth + 1) ?? [];
+            foreach ($this->fields as $name => $part) {
+                $found = $part->flatStates($depth + 1);
+                // An object as text: the tool lost track of the field that is really printed.
+                $states += is_int($name) ? $found : array_map(static fn(Origin $o): Origin => $o->doubtful(), $found);
             }
+            $states += $this->items?->flatStates($depth + 1) ?? [];
         }
         return $states;
     }

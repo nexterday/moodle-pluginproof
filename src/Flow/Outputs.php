@@ -164,7 +164,7 @@ final class Outputs
                 } elseif (
                     in_array($context->attribute, ['href', 'src', 'action', 'formaction', 'data'], true)
                     && $context->before === '' && in_array($core, [Value::RAW, Value::PLAIN], true)
-                    && $origin->category !== Origin::PERSON && !$origin->anchored
+                    && !in_array($origin->category, [Origin::PERSON, Origin::CLEANED], true) && !$origin->anchored
                 ) {
                     $this->report(
                         'unsafe-link',
@@ -246,7 +246,7 @@ final class Outputs
         $severity = match (true) {
             $origin->category === Origin::REQUEST => Finding::HIGH,
             // Moodle strips tags from names, but not everything that writes to the table of users does.
-            $origin->category === Origin::PERSON && $rule === 'xss-html' => Finding::LOW,
+            in_array($origin->category, [Origin::PERSON, Origin::CLEANED], true) && $rule === 'xss-html' => Finding::LOW,
             default => Finding::MEDIUM,
         };
         $this->findings->add(new Finding(

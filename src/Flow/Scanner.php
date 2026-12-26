@@ -45,7 +45,7 @@ final class Scanner
     {
         $this->outputs = new Outputs($findings);
         $this->storage = new Storage();
-        $world = new World(new Schema($analysis->plugin), $this->storage);
+        $world = new World(new Schema($analysis->plugin), $this->storage, $analysis->plugin);
         $this->interpreter = new Interpreter($analysis->code, $analysis->calls, $world, $this->outputs);
         $this->templates = new Runner($analysis->plugin, $this->outputs);
         $this->interpreter->useTemplates($this->templates);

@@ -50,6 +50,8 @@ final class Catalogue
         'raw-curl' => 'A request ignores the network settings of the site',
         'visible-secret' => 'A setting shows a secret as plain text',
         'secret-in-code' => 'The code contains a secret',
+        'library-fault' => 'A library has known faults',
+        'unsafe-path' => 'Text of a request is part of a file path',
         'missing-text' => 'A text of the interface is missing',
         'deprecated-core' => 'A deprecated function or class of Moodle is used',
         'removed-core' => 'A function or class is missing in a supported version of Moodle',

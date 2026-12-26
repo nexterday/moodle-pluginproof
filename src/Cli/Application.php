@@ -26,6 +26,7 @@ use PluginProof\Report\FindingsText;
 use PluginProof\Report\GitHub;
 use PluginProof\Report\ReleaseDiff;
 use PluginProof\Report\Sarif;
+use PluginProof\Rule\LibraryRules;
 use PluginProof\Report\TableText;
 use PluginProof\Scan;
 
@@ -56,6 +57,7 @@ final class Application
           --level=traced                    Leave out findings that are only suspected
           --fail-on=low|medium|high|note    Lowest severity for exit code 1, low if not given
           --summary=<file>                  Add a summary in Markdown to this file
+          --online                          Ask osv.dev for known faults of libraries (sends name and version)
           --root=<directory>                Directory that paths in sarif and github start from
 
         Exit codes: 0 nothing above the limit, 1 findings, 2 the check itself failed.
@@ -132,7 +134,7 @@ final class Application
 
     private function scan(Options $options): int
     {
-        $options->allow('format', 'baseline', 'config', 'fail-on', 'level', 'summary', 'root');
+        $options->allow('format', 'baseline', 'config', 'fail-on', 'level', 'summary', 'root', 'online');
         $format = $options->oneOf('format', ['text', 'json', 'sarif', 'github']);
         $limit = $options->oneOf('fail-on', [Finding::LOW, ...Finding::SEVERITIES]);
         $level = $options->oneOf('level', ['', Finding::TRACED]);
@@ -161,6 +163,7 @@ final class Application
     private function results(Options $options, string $level = ''): array
     {
         $baseline = $options->has('baseline') ? Baseline::load($options->get('baseline')) : Baseline::none();
+        $ask = $options->has('online') ? LibraryRules::osv(...) : null;
         $results = [];
         foreach ($this->plugins($options->path()) as $plugin) {
             $own = $plugin->root . '/' . Settings::FILE;
@@ -170,7 +173,7 @@ final class Application
                 is_file($own) => Settings::load($own),
                 default => Settings::none(),
             };
-            $results[] = new Result(new Scan($plugin), $baseline, $settings, $level);
+            $results[] = new Result(new Scan($plugin, $ask), $baseline, $settings, $level);
         }
         return $results;
     }

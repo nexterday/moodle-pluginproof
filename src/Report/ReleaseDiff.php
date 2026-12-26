@@ -72,7 +72,7 @@ final class ReleaseDiff
     {
         $result = [];
         foreach ($scan->analysis->table as $row) {
-            $capabilities = implode(', ', $row->capabilities());
+            $capabilities = implode(', ', array_unique($row->capabilities()));
             $result["{$row->entry->kind->value} {$row->entry->name}"] = 'login ' . $row->login() . ', capability '
                 . ($capabilities === '' ? $row->capability() : $capabilities)
                 . ($row->sesskey() === AccessRow::MISSING ? ', no session key' : '');

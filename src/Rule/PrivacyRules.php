@@ -116,6 +116,7 @@ final class PrivacyRules
             return;
         }
         $methods = $this->methods($class);
+        $this->undeclared($class, $methods['get_metadata'] ?? null);
         $isNull = isset($methods['get_reason']) && !isset($methods['get_metadata']);
         foreach ($personal as $table => $fields) {
             $line = $this->lineOf('db/install.xml', "NAME=\"$table\"");
@@ -165,6 +166,50 @@ final class PrivacyRules
                         "The privacy provider describes the table $table, but never $does it",
                         $table,
                         "Handle the table in the methods that start with $start."
+                    );
+                }
+            }
+        }
+    }
+
+    /**
+     * Preferences and outside services that the provider does not mention.
+     */
+    private function undeclared(ClassInfo $class, ?Unit $metadata): void
+    {
+        $declared = $this->texts($metadata);
+        $code = $this->analysis->plugin->read($class->file->path);
+        $namesServices = preg_match('/add_external_location_link|link_external_location/', $code) === 1;
+        $sent = false;
+        foreach ($this->analysis->code->units as $unit) {
+            foreach ($this->analysis->calls->calls($unit) as $call) {
+                if ($call->isFunction('set_user_preference')) {
+                    $name = $this->analysis->code->constant($call->argument(0), $unit->class);
+                    if (is_string($name) && !isset($declared[$name])) {
+                        $this->add(
+                            'privacy-metadata',
+                            Finding::LOW,
+                            Finding::TRACED,
+                            $unit->file->path,
+                            $call->line(),
+                            "The setting $name of a person is stored, but the privacy provider does not describe it",
+                            $name,
+                            'Add it with add_user_preference() in get_metadata() and export it.'
+                        );
+                    }
+                }
+                $isPost = $call->name === 'post' && preg_match('/(^|\\\\)(curl|http_client|client)$/i', (string) $call->class);
+                if ($isPost && !$namesServices && !$sent) {
+                    $sent = true;
+                    $this->add(
+                        'privacy-metadata',
+                        Finding::LOW,
+                        Finding::SUSPECTED,
+                        $unit->file->path,
+                        $call->line(),
+                        'Data is sent to another server, but the privacy provider names no outside service',
+                        'outside service',
+                        'If personal data is part of it, add add_external_location_link() in get_metadata().'
                     );
                 }
             }
@@ -332,7 +377,10 @@ final class PrivacyRules
             }
         }
         foreach ($this->analysis->calls->calls($unit) as $call) {
-            if ($call->target !== null) {
+            $isOwnMethod = $call->node instanceof Expr\MethodCall && $call->node->var instanceof Expr\Variable
+                && $call->node->var->name === 'this' && $call->argument(0) instanceof Expr\Variable
+                && !in_array($call->name, ['set_mapping', 'apply_activity_instance', 'get_mappingid'], true);
+            if ($call->target !== null || $isOwnMethod) {
                 $names['*'] = true;
             }
         }

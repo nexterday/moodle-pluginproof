@@ -26,7 +26,7 @@ final class Facts
     /** @var array<string, array{table: string, parameter: string, unit: Unit, line: int, write: bool}> Rows read by their id alone. */
     public array $rows = [];
 
-    /** @var array<string, array{unit: Unit, line: int, what: string, parameter: string}> Changes that a prepared link can start. */
+    /** @var array<string, array{unit: Unit, line: int, what: string, parameter: string, near: bool, deep: bool}> Changes that a prepared link can start. */
     public array $changes = [];
 
     /** @var array<string, array{unit: Unit, line: int, parameter: string}> Redirects to an address from the request. */
@@ -34,6 +34,9 @@ final class Facts
 
     /** @var array<string, array{unit: Unit, line: int, parameter: string}> People chosen by a parameter. */
     public array $people = [];
+
+    /** @var array<string, array{unit: Unit, line: int, parameter: string, what: string}> Paths with text of a request. */
+    public array $paths = [];
 
     /** @var array<string, Unit> */
     public array $units = [];

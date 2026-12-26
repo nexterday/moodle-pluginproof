@@ -36,21 +36,25 @@ final class CapabilityRules
         $plugin = $this->analysis->plugin;
         $prefix = $plugin->type() . '/' . $plugin->name() . ':';
         $declared = $file === null ? [] : Literal::assigned($file->statements, 'capabilities');
+        $silent = [];
         foreach ($declared as $name => $definition) {
             $writes = is_array($definition) && ($definition['captype'] ?? '') === 'write';
-            if ($writes && !array_key_exists('riskbitmask', $definition)) {
-                $this->findings->add(new Finding(
-                    'capability-risk',
-                    Finding::NOTE,
-                    Finding::TRACED,
-                    'db/access.php',
-                    $this->line('db/access.php', (string) $name),
-                    "The capability $name allows changes and names no risk",
-                    (string) $name,
-                    [],
-                    'Set riskbitmask to what the capability can really reach, for example RISK_SPAM or RISK_DATALOSS.'
-                ));
+            if ($writes && !array_key_exists('riskbitmask', $definition) && !str_ends_with((string) $name, 'addinstance')) {
+                $silent[] = (string) $name;
             }
+        }
+        if ($silent !== []) {
+            $this->findings->add(new Finding(
+                'capability-risk',
+                Finding::NOTE,
+                Finding::TRACED,
+                'db/access.php',
+                $this->line('db/access.php', $silent[0]),
+                'These capabilities allow changes and name no risk: ' . implode(', ', $silent),
+                'risks',
+                [],
+                'Set riskbitmask to what a capability can really reach, for example RISK_SPAM or RISK_DATALOSS.'
+            ));
         }
         foreach ($this->analysis->code->units as $unit) {
             foreach ($this->analysis->calls->calls($unit) as $call) {

@@ -175,4 +175,23 @@ final class ReportTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         Baseline::load("$this->directory/other.json");
     }
+
+    public function testLibrariesAreOnlyLookedUpWhenAsked(): void
+    {
+        $root = $this->plugin('');
+        file_put_contents("$root/thirdpartylibs.xml", '<libraries><library><location>a.js</location><name>jQuery</name>'
+            . '<version>v3.4.1</version></library>'
+            . '<library><location>b.js</location><name>Own thing</name></library></libraries>');
+        $plugin = PluginFinder::find($root)[0];
+        $silent = new Scan($plugin);
+        self::assertCount(2, $silent->gaps);
+        $asked = [];
+        $scan = new Scan($plugin, static function (string ...$question) use (&$asked): array {
+            $asked[] = $question;
+            return ['vulns' => [['id' => 'GHSA-1', 'aliases' => ['CVE-2020-11022']], ['id' => 'X', 'withdrawn' => '2021']]];
+        });
+        self::assertSame([['npm', 'jquery', '3.4.1']], $asked);
+        self::assertSame('library-fault', $scan->findings[0]->rule);
+        self::assertStringEndsWith('known faults: CVE-2020-11022', $scan->findings[0]->message);
+    }
 }

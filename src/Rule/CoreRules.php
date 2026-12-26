@@ -97,7 +97,10 @@ final class CoreRules
             foreach ($finder->findInstanceOf($file->statements, Node\Name\FullyQualified::class) as $name) {
                 $class = $name->toLowerString();
                 $parent = $name->getAttribute('parent');
-                if ($this->analysis->code->classInfo($class) === null && !$parent instanceof Node\Expr\FuncCall) {
+                // To catch or compare with a class that does not exist is no error.
+                $isHarmless = $parent instanceof Node\Expr\FuncCall || $parent instanceof Node\Expr\Instanceof_
+                    || $parent instanceof Node\Stmt\Catch_ || $parent instanceof Node\UseItem;
+                if ($this->analysis->code->classInfo($class) === null && !$isHarmless) {
                     $places[$class][] = [$file->path, $name->getStartLine()];
                 }
             }

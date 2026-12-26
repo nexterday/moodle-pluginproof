@@ -21,6 +21,7 @@ use PluginProof\Rule\AccessRules;
 use PluginProof\Rule\CapabilityRules;
 use PluginProof\Rule\CodeRules;
 use PluginProof\Rule\CoreRules;
+use PluginProof\Rule\LibraryRules;
 use PluginProof\Rule\PrivacyRules;
 use PluginProof\Rule\TextRules;
 
@@ -37,7 +38,10 @@ final class Scan
 
     public readonly Analysis $analysis;
 
-    public function __construct(public readonly Plugin $plugin)
+    /**
+     * @param (callable(string, string, string): ?array<mixed>)|null $ask See LibraryRules.
+     */
+    public function __construct(public readonly Plugin $plugin, ?callable $ask = null)
     {
         $this->analysis = new Analysis($plugin);
         $collector = new Collector();
@@ -50,7 +54,9 @@ final class Scan
         (new TextRules($this->analysis, $collector))->run();
         $core = new CoreRules($this->analysis, $collector);
         $core->run();
+        $libraries = new LibraryRules($plugin, $collector, $ask);
+        $libraries->run();
         $this->findings = $collector->all();
-        $this->gaps = [...$this->analysis->code->errors, ...$scanner->errors, ...$core->gaps];
+        $this->gaps = [...$this->analysis->code->errors, ...$scanner->errors, ...$core->gaps, ...$libraries->gaps];
     }
 }

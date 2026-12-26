@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace PluginProof\Flow;
 
+use PluginProof\Plugin\Plugin;
+
 /**
  * Where text of people comes from: requests, tables, and the objects of Moodle.
  */
@@ -29,8 +31,37 @@ final class World
         . 'activity|instance|section|sectioninfo|question|q|badge|tag|scale|outcome|competency|framework|file|item|'
         . 'gradeitem|calendar|event|discussion|post|chapter|glossary|entry|board|role)$/i';
 
-    public function __construct(public readonly Schema $schema, public readonly Storage $storage)
+    /** @var array<string, string>|null English texts of the plugin. */
+    private ?array $texts = null;
+
+    public function __construct(
+        public readonly Schema $schema,
+        public readonly Storage $storage,
+        private readonly Plugin $plugin
+    ) {
+    }
+
+    /**
+     * Names of the values that an English text of the plugin prints, or null for texts of others.
+     *
+     * @return string[]|null
+     */
+    public function placeholders(string $key, string $component): ?array
     {
+        $name = $this->plugin->type() === 'mod' ? $this->plugin->name() : $this->plugin->component;
+        if (!in_array($component, [$name, $this->plugin->component], true)) {
+            return null;
+        }
+        if ($this->texts === null) {
+            $code = $this->plugin->read("lang/en/$name.php");
+            preg_match_all('/^\$string\[[\'"]([^\'"]+)[\'"]\]\s*=(.*?);\s*$/ms', $code, $match);
+            $this->texts = array_combine($match[1], $match[2]);
+        }
+        if (!isset($this->texts[$key])) {
+            return null;
+        }
+        preg_match_all('/\{\$a->(\w+)\}/', $this->texts[$key], $match);
+        return $match[1];
     }
 
     public function global(string $name, string $file, int $line): Value
@@ -143,9 +174,11 @@ final class World
             return Value::safe();
         }
         $course = $class === 'course' || in_array(strtolower($holder), self::COURSE_NAMES, true);
+        $isShort = in_array($name, ['fullname', 'shortname'], true);
         $names = $course ? ['fullname', 'shortname', 'summary', 'idnumber'] : ['fullname', 'shortname'];
         if (in_array($name, $names, true)) {
-            return Value::of(Value::RAW, new Origin(Origin::RECORD, "The $name of a course", $file, $line));
+            $category = $isShort ? Origin::CLEANED : Origin::RECORD;
+            return Value::of(Value::RAW, new Origin($category, "The $name of a course", $file, $line));
         }
         $isNamed = in_array($class, ['cm_info', 'section_info', 'core_course_category'], true)
             || preg_match(self::NAMED, $holder) === 1;

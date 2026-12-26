@@ -48,6 +48,9 @@ final class AccessRules
         'groups_user_groups_visible', 'groups_get_course_group', 'groups_print_activity_menu', 'groups_print_course_menu',
         'groups_get_activity_groupmode', 'groups_get_course_groupmode'];
 
+    /** Functions that check whether a person may enter a course or activity. */
+    private const CONTEXT_CHECKS = ['validate_context' => 1, 'require_login' => 1, 'validate_courses' => 1];
+
     private readonly NodeFinder $finder;
     private readonly Schema $schema;
 
@@ -83,6 +86,19 @@ final class AccessRules
                     "The request parameter \"{$redirect['parameter']}\" can send people to any other site",
                     $redirect['parameter'],
                     'Use PARAM_LOCALURL.'
+                );
+            }
+            foreach ($facts->paths as $path) {
+                $this->add(
+                    'unsafe-path',
+                    Finding::HIGH,
+                    Finding::TRACED,
+                    $path['unit'],
+                    $path['line'],
+                    "The request parameter \"{$path['parameter']}\" is part of the path for {$path['what']}() "
+                        . 'and may contain "../"',
+                    $path['parameter'],
+                    'Use PARAM_FILE for the name of a file, or keep files in the file storage of Moodle.'
                 );
             }
         }
@@ -123,7 +139,7 @@ final class AccessRules
         $does = $first->type === Guard::WRITE ? 'changes' : 'reads';
         $this->add(
             'missing-login',
-            $first->type === Guard::WRITE ? Finding::HIGH : Finding::MEDIUM,
+            $first->type === Guard::WRITE && !$isPublic ? Finding::HIGH : Finding::MEDIUM,
             $isPublic ? Finding::SUSPECTED : Finding::TRACED,
             $row->entry->units[0],
             $row->entry->line(),
@@ -187,8 +203,15 @@ final class AccessRules
 
     private function changes(AccessRow $row, Facts $facts): void
     {
+        if (!in_array($row->login(), [AccessRow::PRESENT, AccessRow::PARTLY], true)) {
+            return;
+        }
         foreach ($facts->changes as $change) {
             $isAction = preg_match(self::ACTION, $change['parameter']) === 1;
+            if (!$change['near'] && ($change['deep'] || !$isAction)) {
+                continue;
+            }
+            $isAction = $isAction && $change['near'];
             $this->add(
                 'missing-sesskey',
                 $isAction ? Finding::MEDIUM : Finding::LOW,
@@ -398,7 +421,7 @@ final class AccessRules
         }
         $touches = $row->of(Guard::WRITE) !== [] || $row->of(Guard::READ) !== [];
         $public = ($row->entry->declaration['loginrequired'] ?? true) === false;
-        if (!$public && !isset($calls['validate_context']) && !isset($calls['require_login']) && $touches) {
+        if (!$public && array_intersect_key($calls, self::CONTEXT_CHECKS) === [] && $touches) {
             $this->add(
                 'service-context',
                 Finding::MEDIUM,

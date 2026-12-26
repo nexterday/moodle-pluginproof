@@ -47,10 +47,19 @@ final class Request
         'get_course_and_cm_from_cmid' => 0, 'get_coursemodule_from_id' => 1, 'get_coursemodule_from_instance' => 1,
         'get_course_and_cm_from_instance' => 0];
 
+    private const FILES = ['file_get_contents', 'file_put_contents', 'fopen', 'readfile', 'unlink', 'file', 'copy', 'rename',
+        'send_file', 'mkdir', 'rmdir', 'remove_dir'];
+
+    /** Type of a value that is a whole row of the database. */
+    private const ROW = ':row';
+
     private Facts $facts;
 
     /** @var array<string, true> */
     private array $seen = [];
+
+    /** @var array<string, true> Values of parameters for which the page has asked for the session key. */
+    private array $checkedValues = [];
 
     /** @var array<string, bool> Whether a function asks for the session key. */
     private array $asks = [];
@@ -69,6 +78,7 @@ final class Request
     {
         $this->facts = new Facts();
         $this->seen = [];
+        $this->checkedValues = [];
         $protected = $entry->kind->sesskeyByCore() || !$entry->kind->isRequest();
         foreach ($entry->units as $unit) {
             $known = [];
@@ -119,7 +129,7 @@ final class Request
                 $this->expression($statement->cond, $unit, $known, $protected, $condition, $depth);
                 $chosen = $this->decides($statement->cond, $unit, $known) ?: $condition;
                 foreach ($statement->cases as $case) {
-                    $inner = $protected;
+                    $inner = $protected || ($case->cond !== null && $this->wasChecked($chosen, $case->cond));
                     $this->block($case->stmts, $unit, $known, $inner, $chosen, $depth);
                 }
             } elseif ($statement instanceof Stmt\TryCatch) {
@@ -173,18 +183,53 @@ final class Request
         }
         foreach ($parts as [$cond, $statements]) {
             $before = $protected;
+            $chosen = $this->decides($cond, $unit, $known) ?: $condition;
+            $protected = $protected || $this->wasChecked($chosen, $cond);
             $this->expression($cond, $unit, $known, $protected, $condition, $depth);
             $checked = $protected;
             // "if (!confirm_sesskey()) { stop }" protects what follows, "if (confirm_sesskey()) {}" only the block.
-            $protected = $before || ($checked && ($this->stops($statements) || $this->enforces($cond)));
+            $isRepeated = $this->wasChecked($chosen, $cond);
+            $protected = $before || ($checked && !$isRepeated
+                && ($this->stops($statements) || $this->enforces($cond)));
             $inner = $checked;
             $chosen = $this->decides($cond, $unit, $known) ?: $condition;
             $this->block($statements, $unit, $known, $inner, $chosen, $depth);
+            if ($inner && !$before && $depth === 0 && $chosen !== '') {
+                // The page looks at the same parameter again later: "if ($action == 'add') { require_sesskey(); }".
+                foreach ($this->textsIn($cond) as $text) {
+                    $this->checkedValues["$chosen=$text"] = true;
+                }
+            }
         }
         if ($if->else !== null) {
             $inner = $protected;
             $this->block($if->else->stmts, $unit, $known, $inner, $condition, $depth);
         }
+    }
+
+    /**
+     * Whether the page has asked for the session key before for this value of the parameter.
+     */
+    private function wasChecked(string $parameter, Expr $cond): bool
+    {
+        foreach ($this->textsIn($cond) as $text) {
+            if (isset($this->checkedValues["$parameter=$text"])) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * @return string[]
+     */
+    private function textsIn(Expr $cond): array
+    {
+        $texts = [];
+        foreach ($this->finder->findInstanceOf([$cond], Node\Scalar\String_::class) as $text) {
+            $texts[] = $text->value;
+        }
+        return $texts;
     }
 
     /**
@@ -220,7 +265,9 @@ final class Request
     {
         foreach ($this->finder->find($cond, static fn(Node $n): bool => $n instanceof Expr) as $part) {
             $parameter = $part instanceof Expr ? $this->parameter($part, $unit, $known) : null;
-            if ($parameter !== null && !preg_match(self::NAVIGATION, strstr($parameter, ':', true) ?: $parameter)) {
+            $isRow = $parameter !== null && str_ends_with($parameter, self::ROW);
+            $name = $parameter === null ? '' : (strstr($parameter, ':', true) ?: $parameter);
+            if ($parameter !== null && !$isRow && !preg_match(self::NAVIGATION, $name)) {
                 return $parameter;
             }
             if (
@@ -301,6 +348,14 @@ final class Request
         if ($expr instanceof Expr\Assign) {
             return $this->parameter($expr->expr, $unit, $known);
         }
+        if ($expr instanceof Expr\PropertyFetch) {
+            // A field of a row that a parameter has chosen.
+            $from = $this->parameter($expr->var, $unit, $known);
+            return $from !== null && str_ends_with($from, self::ROW) ? $from : null;
+        }
+        if ($expr instanceof Expr\MethodCall) {
+            return $this->chosenRow($expr, $unit, $known);
+        }
         if ($expr instanceof Expr\ArrayDimFetch) {
             $from = $this->parameter($expr->var, $unit, $known);
             return $from !== null && $expr->dim instanceof Node\Scalar\String_ ? $expr->dim->value . ':' : $from;
@@ -325,12 +380,35 @@ final class Request
     }
 
     /**
+     * A row that is loaded by its id. When its course is checked, then the row is checked too.
+     *
+     * @param array<string, string> $known
+     */
+    private function chosenRow(Expr\MethodCall $expr, Unit $unit, array $known): ?string
+    {
+        if (!$expr->name instanceof Node\Identifier || $expr->isFirstClassCallable()) {
+            return null;
+        }
+        $conditions = $expr->getArgs()[1]->value ?? null;
+        if ($expr->name->toLowerString() !== 'get_record' || !$conditions instanceof Expr\Array_) {
+            return null;
+        }
+        foreach ($conditions->items as $item) {
+            $parameter = $this->parameter($item->value, $unit, $known);
+            if ($parameter !== null && $item->key instanceof Node\Scalar\String_ && $item->key->value === 'id') {
+                return strstr($parameter, ':', true) . self::ROW;
+            }
+        }
+        return null;
+    }
+
+    /**
      * @param array<string, string> $known
      */
     private function call(Call $call, Unit $unit, array $known, bool &$protected, string $condition, int $depth): void
     {
         if ($call->target === null) {
-            $this->core($call, $unit, $known, $protected, $condition);
+            $this->core($call, $unit, $known, $protected, $condition, $depth);
             return;
         }
         $inner = [];
@@ -388,7 +466,7 @@ final class Request
     /**
      * @param array<string, string> $known
      */
-    private function core(Call $call, Unit $unit, array $known, bool &$protected, string $condition): void
+    private function core(Call $call, Unit $unit, array $known, bool &$protected, string $condition, int $depth): void
     {
         $place = $unit->file->path . ':' . $call->line();
         if (
@@ -413,6 +491,9 @@ final class Request
             $this->redirect($call, $unit, $known, $place);
             return;
         }
+        if ($call->isFunction(...self::FILES)) {
+            $this->path($call, $unit, $known, $place);
+        }
         $isChange = $call->isDatabase() ? in_array($call->name, self::CHANGES, true)
             : $call->node instanceof Expr\FuncCall && in_array($call->name, self::CORE_CHANGES, true);
         $table = $call->isDatabase() ? $this->analysis->code->constant($call->argument(0), $unit->class) : null;
@@ -420,12 +501,12 @@ final class Request
         if ($isChange && !$protected && $condition !== '' && !$isRecord) {
             $what = is_string($table) && preg_match('/^\w+$/', $table) ? "the table $table" : "$call->name()";
             $this->facts->changes[$place] ??= ['unit' => $unit, 'line' => $call->line(), 'what' => $what,
-                'parameter' => (string) strstr($condition, ':', true)];
+                'parameter' => (string) strstr($condition, ':', true), 'near' => $depth < 2, 'deep' => $depth > 3];
         }
         if ($call->isDatabase() && in_array($call->name, self::READS, true) && is_string($table)) {
             $conditions = $call->argument($call->name === 'set_field' ? 3 : ($call->name === 'get_field' ? 2 : 1));
             foreach ($conditions instanceof Expr\Array_ ? $conditions->items : [] as $item) {
-                $parameter = $this->parameter($item->value, $unit, $known);
+                $parameter = $this->requested($item->value, $unit, $known);
                 $isPerson = $item->key instanceof Node\Scalar\String_
                     && preg_match('/^(user|student)id$/', $item->key->value);
                 if ($isPerson && $parameter !== null) {
@@ -435,7 +516,7 @@ final class Request
             }
             if ($conditions instanceof Expr\Array_ && count($conditions->items) === 1) {
                 $item = $conditions->items[0];
-                $parameter = $this->parameter($item->value, $unit, $known);
+                $parameter = $this->requested($item->value, $unit, $known);
                 if ($item->key instanceof Node\Scalar\String_ && $item->key->value === 'id' && $parameter !== null) {
                     $this->facts->rows[$place] ??= ['table' => $table, 'parameter' => (string) strstr($parameter, ':', true),
                         'unit' => $unit, 'line' => $call->line(), 'write' => $call->name === 'delete_records'
@@ -443,6 +524,34 @@ final class Request
                 }
             }
         }
+    }
+
+    /**
+     * PARAM_FILE and PARAM_PATH remove "..", the types for free text do not.
+     *
+     * @param array<string, string> $known
+     */
+    private function path(Call $call, Unit $unit, array $known, string $place): void
+    {
+        $argument = $call->argument(0);
+        foreach ($argument === null ? [] : $this->finder->findInstanceOf([$argument], Expr::class) as $part) {
+            $parameter = $this->requested($part, $unit, $known);
+            if ($parameter !== null && preg_match('/:PARAM_(RAW|RAW_TRIMMED|TEXT|NOTAGS|CLEAN)$/', $parameter)) {
+                $this->facts->paths[$place] = ['unit' => $unit, 'line' => $call->line(), 'what' => $call->name,
+                    'parameter' => (string) strstr($parameter, ':', true)];
+            }
+        }
+    }
+
+    /**
+     * Like parameter(), but without values that come from a row.
+     *
+     * @param array<string, string> $known
+     */
+    private function requested(?Expr $expr, Unit $unit, array $known): ?string
+    {
+        $parameter = $this->parameter($expr, $unit, $known);
+        return $parameter !== null && str_ends_with($parameter, self::ROW) ? null : $parameter;
     }
 
     /**

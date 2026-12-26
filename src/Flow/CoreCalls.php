@@ -43,6 +43,9 @@ final class CoreCalls
     private const QUESTION_HTML = ['formulation_and_controls', 'specific_feedback', 'correct_response',
         'general_feedback', 'num_parts_correct', 'hint', 'feedback', 'manual_comment'];
 
+    /** Form elements that only accept values of their list. */
+    private const FIXED_ELEMENTS = ['select', 'selectgroups', 'selectyesno', 'date_selector', 'date_time_selector'];
+
     /** @var array<string, array<string, string>> Types of form fields by class. */
     private array $forms = [];
 
@@ -94,6 +97,8 @@ final class CoreCalls
                 $origin = new Origin(Origin::REQUEST, $text, $file, $line);
                 $value = Params::clean($type->constant(), $origin);
                 return str_ends_with($call->name, '_array') ? Functions::listOf($value) : $value;
+            case 'get_string':
+                return $this->languageText($arguments);
             case 'array_map':
                 $lists = array_slice(array_values($arguments), 1);
                 $elements = array_map(fn(Value $list): Value => $this->interpreter->elements($list)[1], $lists);
@@ -370,7 +375,7 @@ final class CoreCalls
             return $value;
         }
         if ($short === 'lang_string') {
-            return Functions::merge($list[2] ?? Value::safe());
+            return $this->languageText($list);
         }
         if ($short === 'html_table_cell') {
             $cell = Value::object('html_table_cell');
@@ -577,6 +582,28 @@ final class CoreCalls
         }
     }
 
+    /**
+     * Only those parts of the third argument that the English text really uses.
+     *
+     * @param array<int|string, Value> $arguments
+     */
+    private function languageText(array $arguments): Value
+    {
+        $given = $arguments[2] ?? $arguments['a'] ?? Value::safe();
+        $component = $arguments[1] ?? $arguments['component'] ?? null;
+        $key = (string) ($arguments[0] ?? $given)->constant();
+        $names = $given->isStructure() ? $this->world->placeholders($key, (string) $component?->constant()) : null;
+        if ($names === null || ($given->fields === [] && $given->items === null)) {
+            return Functions::merge($given);
+        }
+        $used = new Value();
+        $used->states = $given->states;
+        foreach ($names as $name) {
+            $used->items = Value::join($used->items, $given->fields[$name] ?? $given->items);
+        }
+        return Functions::merge($used);
+    }
+
     private function formData(string $class, Frame $frame, int $line): Value
     {
         if (!isset($this->forms[$class])) {
@@ -607,7 +634,13 @@ final class CoreCalls
                 $name = $this->interpreter->code->constant($node->getArgs()[0]->value ?? null, $info);
                 $type = $this->interpreter->code->constant($node->getArgs()[1]->value ?? null, $info);
                 if (is_string($name) && is_string($type)) {
-                    $types[$name] = $type;
+                    $types[$name] ??= $type;
+                }
+            } elseif ($node->name instanceof Node\Identifier && $node->name->toLowerString() === 'addelement') {
+                $element = $this->interpreter->code->constant($node->getArgs()[0]->value ?? null, $info);
+                $name = $this->interpreter->code->constant($node->getArgs()[1]->value ?? null, $info);
+                if (is_string($name) && in_array($element, self::FIXED_ELEMENTS, true)) {
+                    $types[$name] = 'PARAM_ALPHA';
                 }
             }
         }

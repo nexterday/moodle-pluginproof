@@ -21,6 +21,10 @@ final class Origin
     public const REQUEST = 'request';
     public const PERSON = 'person';
     public const RECORD = 'record';
+
+    /** Names that Moodle cleans when they are saved, such as those of courses. */
+    public const CLEANED = 'cleaned';
+
     public const CORE = 'core';
 
     private const MAX_STEPS = 12;
@@ -57,6 +61,17 @@ final class Origin
     public function anchored(): self
     {
         return new self($this->category, $this->text, $this->file, $this->line, $this->certain, $this->steps, true);
+    }
+
+    /**
+     * The same value after a step that the tool had to guess.
+     */
+    public function doubtful(): self
+    {
+        if (!$this->certain) {
+            return $this;
+        }
+        return new self($this->category, $this->text, $this->file, $this->line, false, $this->steps, $this->anchored);
     }
 
     public function key(): string
