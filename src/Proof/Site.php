@@ -83,12 +83,12 @@ final class Site
         }
         $scripts = dirname(__DIR__, 2) . '/resources/site';
         $this->exec(['mkdir', '-p', '/tmp/pluginproof', '/var/www/moodledata', '/var/www/phpunitdata'], 'root');
-        $this->put("$scripts/config.php", '/var/www/html/config.php');
-        $this->put("$scripts/service.php", ($this->hasPublic() ? '/var/www/html/public' : '/var/www/html')
-            . '/pluginproofservice.php');
+        $this->putText((string) file_get_contents("$scripts/config.php"), '/var/www/html/config.php');
+        $service = (string) file_get_contents("$scripts/service.php");
+        $this->putText($service, $this->root() . '/pluginproofservice.php');
         foreach (['start', 'seed', 'arguments', 'probe', 'roundtrip'] as $name) {
             if (is_file("$scripts/$name.php")) {
-                $this->put("$scripts/$name.php", "/tmp/pluginproof/$name.php");
+                $this->putText((string) file_get_contents("$scripts/$name.php"), "/tmp/pluginproof/$name.php");
             }
         }
         $own = ['/var/www/moodledata', '/var/www/phpunitdata', '/tmp/pluginproof'];

@@ -60,7 +60,11 @@ final class Knowledge
      */
     public static function all(): array
     {
-        $versions = array_map('basename', glob(self::DATA . '/*', GLOB_ONLYDIR) ?: []);
+        // glob() finds nothing inside of a phar.
+        $versions = array_values(array_filter(
+            scandir(self::DATA) ?: [],
+            static fn(string $name): bool => preg_match('/^\d+\.\d+$/', $name) === 1
+        ));
         usort($versions, static fn(string $a, string $b): int => version_compare($a, $b));
         return array_map(static fn(string $v): self => self::$loaded[$v] ??= new self($v), $versions);
     }

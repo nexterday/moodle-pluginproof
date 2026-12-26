@@ -64,7 +64,14 @@ jobs:
           coverage: none
           ini-values: phar.readonly=0
       - run: .github/scripts/build-phar.sh pluginproof.phar
-      - run: php pluginproof.phar table tests/fixtures/local_sample
+      - name: Compare the phar with the source
+        run: |
+          composer install --no-dev --no-interaction --no-progress
+          for command in scan table; do
+            php bin/pluginproof "$command" tests/fixtures > source.txt || [ $? -eq 1 ]
+            php pluginproof.phar "$command" tests/fixtures > phar.txt || [ $? -eq 1 ]
+            diff source.txt phar.txt
+          done
 
   ci-result:
     if: always()
