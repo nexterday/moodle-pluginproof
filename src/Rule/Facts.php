@@ -23,6 +23,9 @@ final class Facts
     /** Stands for the parameter when opening the page is enough. */
     public const OPENED = '*';
 
+    /** Stands for the parameter when any form that is sent will do. */
+    public const SUBMITTED = 'submitted data';
+
     /** @var array<string, string> Request parameters that choose the course, activity or context that is checked. */
     public array $scopes = [];
 

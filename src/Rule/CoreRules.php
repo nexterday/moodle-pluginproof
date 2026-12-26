@@ -225,7 +225,7 @@ final class CoreRules
                 continue;
             }
             if ($missing !== null && $isMissingNow && !$this->isGuarded($name)) {
-                $this->add($kind, $name, $uses, $missing->version, $first?->deprecated["$kind $name"] ?? null);
+                $this->add($kind, $name, $uses, $missing->version, $this->newestNote("$kind $name"));
                 continue;
             }
             $renamed = $kind === 'class' ? ($last->renamed[$name] ?? null) : null;
@@ -235,6 +235,21 @@ final class CoreRules
                 $this->add($kind, $name, $uses, null, $note);
             }
         }
+    }
+
+    /**
+     * The newest one, because Moodle also corrects its notes.
+     *
+     * @return array{since: string, replacement: string}|null
+     */
+    private function newestNote(string $what): ?array
+    {
+        foreach (array_reverse($this->versions) as $version) {
+            if (isset($version->deprecated[$what])) {
+                return $version->deprecated[$what];
+            }
+        }
+        return null;
     }
 
     private function isGuarded(string $name): bool

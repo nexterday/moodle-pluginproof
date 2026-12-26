@@ -154,6 +154,7 @@ final class Request
         foreach ($statements as $statement) {
             if ($statement instanceof Stmt\If_) {
                 $this->branch($statement, $unit, $known, $protected, $condition, $depth);
+                $condition = $this->askedBefore($statement, $unit, $known) ?? $condition;
             } elseif ($statement instanceof Stmt\Switch_) {
                 $this->expression($statement->cond, $unit, $known, $protected, $condition, $depth);
                 $chosen = $this->decides($statement->cond, $unit, $known) ?: $condition;
@@ -307,6 +308,23 @@ final class Request
     }
 
     /**
+     * "if (!$confirm) { question; exit; }": what follows runs only with the parameter.
+     *
+     * @param array<string, string> $known
+     */
+    private function askedBefore(Stmt\If_ $if, Unit $unit, array $known): ?string
+    {
+        if (
+            !$if->cond instanceof Expr\BooleanNot || !$if->cond->expr instanceof Expr\Variable
+            || $if->else !== null || $if->elseifs !== [] || !$this->stops($if->stmts)
+        ) {
+            return null;
+        }
+        $parameter = $this->decides($if->cond, $unit, $known);
+        return preg_match(AccessRules::ACTION, (string) strstr($parameter, ':', true)) === 1 ? $parameter : null;
+    }
+
+    /**
      * @param Node[] $statements
      */
     private function stops(array $statements): bool
@@ -348,7 +366,11 @@ final class Request
                 $part instanceof Expr\FuncCall && $part->name instanceof Node\Name
                 && $part->name->toLowerString() === 'data_submitted'
             ) {
-                return 'submitted data:';
+                return Facts::SUBMITTED . ':';
+            }
+            // $_SERVER['REQUEST_METHOD'] === 'POST'
+            if ($part instanceof Node\Scalar\String_ && $part->value === 'REQUEST_METHOD') {
+                return Facts::SUBMITTED . ':';
             }
         }
         return '';

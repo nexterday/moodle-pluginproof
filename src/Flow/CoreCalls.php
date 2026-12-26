@@ -153,7 +153,8 @@ final class CoreCalls
             return $this->interpreter->callClosure($callback, $arguments, $frame);
         }
         $name = $callback->constant();
-        if (is_string($name)) {
+        if (is_string($name) && preg_match('/^\\\\?[a-z_]\w*$/i', $name)) {
+            $name = ltrim($name, '\\');
             $node = new Expr\FuncCall(new Node\Name($name), [], ['startLine' => 0]);
             $result = Functions::apply(new Call($node, strtolower($name), null, null), $arguments, $frame->file());
             if ($result !== null) {

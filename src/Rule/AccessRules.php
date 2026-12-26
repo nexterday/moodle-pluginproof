@@ -47,7 +47,7 @@ final class AccessRules
         . '(modified|created|updated|changed|edited|added)_?(by|user)(id)?)$/';
 
     /** Parameters that start an action. */
-    private const ACTION = '/act|del|confirm|do$|^op|cmd|command|save|submit|able|toggle|hide|show|move|^up$|^down$|'
+    public const ACTION = '/act|del|confirm|do$|^op|cmd|command|save|submit|able|toggle|hide|show|move|^up$|^down$|'
         . 'reset|remove|add|approve|revoke|run|sync|retry|apply|update|create|assign|publish|send/i';
 
     /** Functions that return people of a whole course. */
@@ -262,6 +262,9 @@ final class AccessRules
         // Settings of the site belong to nobody.
         $isSetting = static fn(Guard $g): bool => str_starts_with($g->detail, 'set_config');
         $settings = array_values(array_filter($writes, $isSetting));
+        if ($this->getsToken($row->entry->units[0])) {
+            return;
+        }
         if ($writes === [] || $otherChecks !== [] || ($settings === [] && $this->usesOwnUser($facts))) {
             return;
         }
@@ -360,8 +363,12 @@ final class AccessRules
                 $isAction && !$isExplained && !$change['posted'] && !$hasSecret ? Finding::TRACED : Finding::SUSPECTED,
                 $change['unit'],
                 $change['line'],
-                ($isOpened ? "A link to {$row->entry->name}" : "A link with the parameter \"{$change['parameter']}\"")
-                    . " changes {$change['what']} without a session key, so "
+                match ($change['parameter']) {
+                    Facts::OPENED => "A link to {$row->entry->name}",
+                    Facts::SUBMITTED => "A form sent to {$row->entry->name}",
+                    default => "A link with the parameter \"{$change['parameter']}\"",
+                }
+                . " changes {$change['what']} without a session key, so "
                     . "another site can start it in the name of a person",
                 $row->entry->name . ' ' . $change['parameter'],
                 'Call require_sesskey() before the change.',
@@ -371,21 +378,31 @@ final class AccessRules
     }
 
     /**
-     * Links in messages carry a signature or a secret of their own instead of the session key.
+     * Also a random text as number of the row cannot be guessed.
      */
     private function takesSecret(Unit $unit): bool
+    {
+        if ($this->getsToken($unit)) {
+            return true;
+        }
+        foreach ($this->analysis->calls->calls($unit) as $call) {
+            $table = $call->name === 'get_record' ? $this->analysis->code->constant($call->argument(0), $unit->class) : null;
+            if (is_string($table) && ($this->schema->tables()[$table]['id'] ?? '') === 'char') {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Links in messages carry a signature or a secret of their own instead of the session key.
+     */
+    private function getsToken(Unit $unit): bool
     {
         $isSecret = static fn(mixed $n): bool => $n instanceof Expr\Variable && is_string($n->name)
             && preg_match('/^(?!.*(access|api|bearer)).*(token|hmac|signature)$/i', $n->name) === 1;
         foreach ($unit->params() as $param) {
             if ($isSecret($param->var)) {
-                return true;
-            }
-        }
-        // Rows that are not numbered but have a random text as id.
-        foreach ($this->analysis->calls->calls($unit) as $call) {
-            $table = $call->name === 'get_record' ? $this->analysis->code->constant($call->argument(0), $unit->class) : null;
-            if (is_string($table) && ($this->schema->tables()[$table]['id'] ?? '') === 'char') {
                 return true;
             }
         }
@@ -486,6 +503,10 @@ final class AccessRules
             return;
         }
         foreach ($facts->units as $unit) {
+            // Runs later and for nobody in particular.
+            if (str_starts_with($unit->file->path, 'classes/task/')) {
+                continue;
+            }
             foreach ($this->analysis->calls->calls($unit) as $call) {
                 $list = $this->people($unit, $call);
                 if ($list === null) {
@@ -561,19 +582,36 @@ final class AccessRules
             preg_match_all('/\{(\w+)\}/', $first, $match);
             $personal = array_filter($match[1], fn(string $t): bool => $this->isPersonal($t));
             $isOne = preg_match('/user(id)?\s*(=|<>|!=|IN)\s*[:?(]|u\.id\s*=\s*[:?]|groups_members/i', $first) === 1;
-            return $personal === [] || $isOne ? null : 'The query reads rows of people from ' . reset($personal);
+            $isWhole = preg_match('/\b(' . $this->places() . ')\s*(=|IN\b|\$)/i', $first) === 1;
+            $isList = $personal !== [] && !$isOne && $isWhole;
+            return $isList ? 'The query reads rows of people from ' . reset($personal) : null;
         }
         $conditions = $call->argument(1);
         if (!$this->isPersonal($first) || !$conditions instanceof Expr\Array_ || $conditions->items === []) {
             return null;
         }
+        $isWhole = false;
         foreach ($conditions->items as $item) {
             $key = $item->key instanceof Node\Scalar\String_ ? $item->key->value : '?';
             if (preg_match('/user|person|student|learner|owner|author|^id$|attempt|uniqueid|\?/', $key)) {
                 return null;
             }
+            // Number 0 stands for something that all courses share.
+            $isShared = $item->value instanceof Node\Scalar\Int_ && $item->value->value === 0;
+            $isWhole = $isWhole || (!$isShared && preg_match('/^(' . $this->places() . ')$/i', $key) === 1);
         }
-        return "The query reads rows of people from $first";
+        return $isWhole ? "The query reads rows of people from $first" : null;
+    }
+
+    /**
+     * Fields that hold a course or an activity, as a part of a pattern. Rows that belong to another row say little about
+     * how many people they come from.
+     */
+    private function places(): string
+    {
+        $name = $this->analysis->plugin->name();
+        return '(quiz|assign|assignment|forum|lesson|workshop|scorm)(id)?|course|courseid|cm?\.id|cm|cmid|'
+            . 'coursemoduleid|context|contextid|instance|instanceid|activityid|' . preg_quote($name, '/') . '(id)?';
     }
 
     private function isPersonal(string $table): bool
