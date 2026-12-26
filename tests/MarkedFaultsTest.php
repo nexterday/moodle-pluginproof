@@ -58,15 +58,19 @@ final class MarkedFaultsTest extends TestCase
         self::assertSame($expected, $actual);
     }
 
-    public function testAPageThatIsPublicOnPurposeIsOnlySuspected(): void
+    /**
+     * The code shows that somebody has thought about it, so a person has to judge.
+     */
+    public function testCodeThatIsExplainedIsOnlySuspected(): void
     {
         $levels = [];
         foreach ((new Scan(PluginFinder::find(__DIR__ . '/fixtures/local_gates')[0]))->findings as $finding) {
-            if ($finding->rule === 'missing-login') {
-                $levels[$finding->file] = $finding->level;
-            }
+            $levels["$finding->file $finding->rule"][] = $finding->level;
         }
-        self::assertSame('suspected', $levels['public.php']);
-        self::assertSame('traced', $levels['open.php']);
+        self::assertSame(['suspected'], $levels['public.php missing-login']);
+        self::assertSame(['traced'], $levels['open.php missing-login']);
+        self::assertSame(['suspected'], $levels['visible.php foreign-row']);
+        self::assertSame(['suspected'], $levels['service.php missing-sesskey']);
+        self::assertSame(['traced', 'suspected'], $levels['valid.php xss-html']);
     }
 }

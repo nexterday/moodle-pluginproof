@@ -132,12 +132,23 @@ final class CoreRules
                     '/(function|class|method|interface)_exists|version|branch/i',
                     $n instanceof Node\Expr\Variable ? (is_string($n->name) ? $n->name : '') : $n->toString()
                 ) === 1;
+            $answers = [];
+            foreach ($finder->findInstanceOf($file->statements, Node\Expr\Assign::class) as $assign) {
+                if (
+                    $assign->var instanceof Node\Expr\Variable && is_string($assign->var->name)
+                    && $assign->expr instanceof Node\Expr\FuncCall && $finder->findFirst($assign->expr, $asks) !== null
+                ) {
+                    $answers[$assign->var->name] = true;
+                }
+            }
+            $uses = static fn(Node $n): bool => $asks($n)
+                || $n instanceof Node\Expr\Variable && is_string($n->name) && isset($answers[$n->name]);
             foreach (
                 $finder->find($file->statements, static fn(Node $n): bool => $n instanceof Node\Stmt\If_
                 || $n instanceof Node\Expr\Ternary) as $node
             ) {
                 $cond = $node instanceof Node\Stmt\If_ || $node instanceof Node\Expr\Ternary ? $node->cond : null;
-                if ($cond !== null && $finder->findFirst($cond, $asks) !== null) {
+                if ($cond !== null && $finder->findFirst($cond, $uses) !== null) {
                     $this->oldCode[$file->path][] = [$node->getStartLine(), $node->getEndLine()];
                 }
             }

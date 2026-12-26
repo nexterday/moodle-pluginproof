@@ -38,8 +38,10 @@ final class HtmlBuilder
             return Value::safe($constant);
         }
         $literal = implode('', array_filter($parts, 'is_string'));
-        $isHtml = HtmlContext::isHtml($literal);
-        $context = new HtmlContext();
+        // "aria-label='" . s($name) . "'" is a piece of a tag that a template prints.
+        $isPiece = is_string($parts[0] ?? null) && preg_match('/^\s*[a-z][a-z-]*=["\']/', $parts[0]) === 1;
+        $isHtml = $isPiece || HtmlContext::isHtml($literal);
+        $context = new HtmlContext($isPiece ? HtmlContext::TAG : HtmlContext::ELEMENT);
         $result = new Value();
         $start = $parts[0] ?? '';
         $start = $start instanceof Value ? (string) $start->constant() : $start;
@@ -59,6 +61,8 @@ final class HtmlBuilder
                 if ($attribute && in_array($state, Value::QUOTES, true)) {
                     $name = $context->attribute === '' ? 'a tag' : "the attribute $context->attribute";
                     $result->states[Value::RAW] ??= $origin->through("placed in $name without s()", $file, $line);
+                } elseif ($isPiece && $attribute) {
+                    continue;
                 } elseif ($isHtml && in_array($state, Value::UNSAFE, true)) {
                     $result->states[Value::RAW] ??= $origin->through('placed in HTML', $file, $line);
                 } elseif ($isHtml && $state !== Value::UNKNOWN) {

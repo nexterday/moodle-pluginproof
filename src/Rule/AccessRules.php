@@ -212,7 +212,11 @@ final class AccessRules
     {
         foreach ($facts->units as $unit) {
             $found = $this->finder->findFirst($unit->statements, static fn(Node $n): bool => $n instanceof Expr\PropertyFetch
-                && $n->var instanceof Expr\Variable && $n->var->name === 'USER');
+                && ($n->var instanceof Expr\Variable && $n->var->name === 'USER'
+                // The object got the user in its constructor: $this->user->id.
+                || $n->var instanceof Expr\PropertyFetch && $n->var->name instanceof Node\Identifier
+                && $n->var->name->toString() === 'user' && $n->name instanceof Node\Identifier
+                && $n->name->toString() === 'id'));
             if ($found !== null) {
                 return true;
             }
@@ -236,6 +240,11 @@ final class AccessRules
             $isAction = $isAction && $change['near'] && $row->login() === AccessRow::PRESENT;
             $actions[$change['parameter'] . ($isAction ? '' : '?')][] = $change;
         }
+        // "No sesskey: the payment service sends the browser here." Somebody has thought about it.
+        $isExplained = preg_match(
+            '~(//|\*)[^\n]*\b(no|without|not)\b[^\n]{0,20}\b(sesskey|session key)~i',
+            $this->analysis->plugin->read($row->entry->file())
+        ) === 1;
         foreach ($actions as $key => $changes) {
             $isAction = !str_ends_with((string) $key, '?');
             $change = $changes[0];
@@ -246,7 +255,7 @@ final class AccessRules
             $this->add(
                 'missing-sesskey',
                 $isAction ? Finding::MEDIUM : Finding::LOW,
-                $isAction ? Finding::TRACED : Finding::SUSPECTED,
+                $isAction && !$isExplained ? Finding::TRACED : Finding::SUSPECTED,
                 $change['unit'],
                 $change['line'],
                 "A link with the parameter \"{$change['parameter']}\" changes {$change['what']} without a session key, so "
@@ -283,12 +292,14 @@ final class AccessRules
             if ($scopes === [] && !$onlyLogin) {
                 continue;
             }
+            $isPublic = !$found['write'] && $row->login() !== AccessRow::PRESENT
+                && $this->isDeclaredPublic($row->entry->units[0]);
             $checked = $scopes === [] ? 'nothing else is checked'
                 : 'the access check uses the parameter "' . reset($scopes) . '"';
             $this->add(
                 'foreign-row',
                 $found['write'] ? Finding::HIGH : Finding::MEDIUM,
-                Finding::TRACED,
+                $isPublic ? Finding::SUSPECTED : Finding::TRACED,
                 $found['unit'],
                 $found['line'],
                 "The parameter \"{$found['parameter']}\" chooses any row of {$found['table']}, and $checked. The fields "

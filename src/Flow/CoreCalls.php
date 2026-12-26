@@ -675,7 +675,9 @@ final class CoreCalls
         if ($type === null) {
             return Value::safe();
         }
-        $origin = new Origin(Origin::RECORD, "The property $field of $class", $frame->file(), $line);
+        // Nothing is known about who fills it in, which matters most for addresses.
+        $isCertain = $type->constant() !== 'url' && !preg_match('/(link|url|href)$/i', $field);
+        $origin = new Origin(Origin::RECORD, "The property $field of $class", $frame->file(), $line, $isCertain);
         return Params::clean($type->constant(), $origin);
     }
 

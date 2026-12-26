@@ -112,8 +112,8 @@ final class Site
         } else {
             ($this->say)('Installing Moodle, only the first time');
             $this->installEmpty();
-            $this->docker->run([...$database, 'pg_dump', '-U', 'moodle', 'moodle'], null, "$cached.part");
-            rename("$cached.part", $cached);
+            $this->docker->run([...$database, 'pg_dump', '-U', 'moodle', 'moodle'], null, "$cached.$this->run");
+            rename("$cached.$this->run", $cached);
         }
         ($this->say)('Installing the plugin');
         $this->copy($this->tar($plugin->root), $this->directory($plugin));
@@ -276,7 +276,7 @@ final class Site
         }
         ($this->say)('Loading the libraries of Moodle, only the first time');
         @mkdir(dirname($file), 0755, true);
-        $part = "$file.part";
+        $part = "$file.$this->run";
         $source = $this->temporary();
         self::call(['tar', '-cf', $source, '-C', $this->moodle, 'composer.json', 'composer.lock']);
         $install = 'composer install --no-interaction --no-scripts --no-plugins --ignore-platform-reqs --quiet';

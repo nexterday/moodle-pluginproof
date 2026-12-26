@@ -179,7 +179,10 @@ final class Scanner
             $byService = $entry->kind === Kind::WebService;
             $byPosition = $entry->kind === Kind::Fragment || $entry->kind === Kind::Mobile;
             if ($byService || $byPosition || in_array($name, $names, true)) {
-                $origin = new Origin(Origin::REQUEST, "The parameter \"$name\"", $unit->file->path, $param->getStartLine());
+                // A fragment needs the session key, so a link of somebody else cannot fill in its parameters.
+                $isCertain = $entry->kind !== Kind::Fragment;
+                $line = $param->getStartLine();
+                $origin = new Origin(Origin::REQUEST, "The parameter \"$name\"", $unit->file->path, $line, $isCertain);
                 $result[$name] = Value::of(Value::RAW, $origin);
             }
             if (isset($types[$position])) {

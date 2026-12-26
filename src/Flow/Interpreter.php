@@ -571,6 +571,50 @@ final class Interpreter
                 return;
             }
             $this->checkedBy($condition, $condition->name->toLowerString(), $frame);
+        } elseif ($condition instanceof Expr\StaticCall || $condition instanceof Expr\MethodCall) {
+            if ($truth) {
+                $this->checkedByOwn($condition, $frame);
+            }
+        }
+    }
+
+    /**
+     * A method of the plugin that returns whether a text matches a strict pattern: self::valid_host($host).
+     */
+    private function checkedByOwn(Expr\StaticCall|Expr\MethodCall $condition, Frame $frame): void
+    {
+        if ($condition->isFirstClassCallable() || count($condition->getArgs()) !== 1) {
+            return;
+        }
+        $unit = $this->calls->describe($frame->unit, $condition)->target;
+        $name = $unit?->params()[0]->var ?? null;
+        $only = $unit === null ? [] : $unit->statements;
+        $last = end($only);
+        if (!$last instanceof Stmt\Return_ || $last->expr === null || !$name instanceof Expr\Variable) {
+            return;
+        }
+        $parts = [$last->expr];
+        while ($parts !== []) {
+            $part = array_pop($parts);
+            if ($part instanceof Expr\BinaryOp\BooleanAnd) {
+                array_push($parts, $part->left, $part->right);
+                continue;
+            }
+            if ($part instanceof Expr\BinaryOp\Identical || $part instanceof Expr\BinaryOp\Equal) {
+                $part = $part->left;
+            }
+            $part = $part instanceof Expr\Cast\Bool_ ? $part->expr : $part;
+            $isMatch = $part instanceof Expr\FuncCall && $part->name instanceof Node\Name
+                && $part->name->toLowerString() === 'preg_match' && count($part->args) >= 2;
+            $subject = $isMatch ? $part->getArgs()[1]->value : null;
+            $pattern = $isMatch ? $this->code->constant($part->getArgs()[0]->value, $unit->class) : null;
+            if (
+                $subject instanceof Expr\Variable && $subject->name === $name->name && is_string($pattern)
+                && self::isStrict($pattern)
+            ) {
+                $this->harmless($condition->getArgs()[0]->value, $frame);
+                return;
+            }
         }
     }
 
@@ -645,6 +689,9 @@ final class Interpreter
                 return false;
             }
         }
+        // A point in square brackets is only a point.
+        $plain = static fn(array $m): string => strtr($m[0], ['.' => '']);
+        $body = (string) preg_replace_callback('/\[[^\]]*\]/', $plain, $body);
         return !preg_match('/[<>"\'&]|\[\^|\\\\[DWS]|\./', $body);
     }
 
@@ -1058,7 +1105,21 @@ final class Interpreter
         $this->narrow($expr->cond, false, $frame);
         $else = $this->expression($expr->else, $frame);
         $this->store->merge([$first, $this->store->end()]);
+        // "$isfine ? $text : s($text)": somebody has thought about the text that is not escaped.
+        if ($expr->if !== null && self::isEscapeOf($expr->else, $expr->if)) {
+            $then = $then->doubtful();
+        } elseif ($expr->if !== null && self::isEscapeOf($expr->if, $expr->else)) {
+            $else = $else->doubtful();
+        }
         return Value::join($then, $else);
+    }
+
+    private static function isEscapeOf(Expr $escaped, Expr $text): bool
+    {
+        return $escaped instanceof Expr\FuncCall && $escaped->name instanceof Node\Name && $text instanceof Expr\Variable
+            && in_array($escaped->name->toLowerString(), ['s', 'format_string', 'format_text', 'htmlspecialchars'], true)
+            && ($escaped->args[0] ?? null) instanceof Node\Arg && $escaped->args[0]->value instanceof Expr\Variable
+            && $escaped->args[0]->value->name === $text->name;
     }
 
     /**

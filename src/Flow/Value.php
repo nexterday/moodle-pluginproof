@@ -148,6 +148,16 @@ final class Value
     }
 
     /**
+     * The same value, reported as suspected only.
+     */
+    public function doubtful(): self
+    {
+        $copy = clone $this;
+        $copy->states = array_map(static fn(Origin $o): Origin => $o->doubtful(), $this->states);
+        return $copy;
+    }
+
+    /**
      * What s() does.
      */
     public function escaped(string $step = '', string $file = '', int $line = 0): self
