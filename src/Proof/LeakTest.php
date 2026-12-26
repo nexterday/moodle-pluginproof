@@ -72,6 +72,9 @@ final class LeakTest
                 'After the deletion of personal data, %s is still there',
                 'Remove or clear this field in delete_data_for_user().'],
         ];
+        $rules['files'] = ['privacy-delete', Finding::LOW, Finding::SUSPECTED,
+            'After the deletion of personal data, a file that the person uploaded is still in the area %s',
+            'Call delete_area_files() for this area, if it holds files of single people.'];
         foreach ($rules as $key => [$rule, $severity, $level, $message, $advice]) {
             foreach (is_array($trip[$key] ?? null) ? $trip[$key] : [] as $place) {
                 $place = (string) $place;

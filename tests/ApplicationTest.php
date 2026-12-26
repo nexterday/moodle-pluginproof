@@ -14,6 +14,8 @@ declare(strict_types=1);
 namespace PluginProof\Tests;
 
 use PHPUnit\Framework\TestCase;
+use PluginProof\Cli\Application;
+use PluginProof\Plugin\PluginFinder;
 
 final class ApplicationTest extends TestCase
 {
@@ -58,5 +60,37 @@ final class ApplicationTest extends TestCase
         self::assertSame(2, self::call('tabel', __DIR__)[0]);
         self::assertSame(2, self::call('table', __DIR__ . '/fixtures/local_sample', '--format=xml')[0]);
         self::assertSame(2, self::call('table', __DIR__ . '/../src')[0]);
+    }
+
+    public function testFilesOutsideOfThePluginAreNotRead(): void
+    {
+        $directory = sys_get_temp_dir() . '/pluginproof-' . bin2hex(random_bytes(6));
+        mkdir("$directory/plugin/db", 0755, true);
+        file_put_contents("$directory/outside", "secret: [\n");
+        $version = '<?php $plugin->component = "local_linked"; $plugin->version = 1;';
+        file_put_contents("$directory/plugin/version.php", $version);
+        $links = ['.pluginproof.yml', 'thirdpartylibs.xml', 'db/install.xml', 'page.php'];
+        foreach ($links as $link) {
+            symlink("$directory/outside", "$directory/plugin/$link");
+        }
+        $plugin = PluginFinder::find("$directory/plugin")[0];
+        $output = fopen('php://memory', 'w+');
+        $errors = fopen('php://memory', 'w+');
+        self::assertIsResource($output);
+        self::assertIsResource($errors);
+        try {
+            self::assertSame('', $plugin->read('db/install.xml'));
+            self::assertSame('', $plugin->read('../outside'));
+            self::assertSame(0, (new Application($output, $errors))->run(['scan', "$directory/plugin"]));
+        } finally {
+            foreach ($links as $link) {
+                unlink("$directory/plugin/$link");
+            }
+            unlink("$directory/plugin/version.php");
+            unlink("$directory/outside");
+            rmdir("$directory/plugin/db");
+            rmdir("$directory/plugin");
+            rmdir($directory);
+        }
     }
 }

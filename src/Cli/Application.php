@@ -196,11 +196,11 @@ final class Application
         $rules = $options->has('rules') ? OwnRules::load($this->existing($options->get('rules'))) : OwnRules::none();
         $results = [];
         foreach ($this->plugins($options->path()) as $plugin) {
-            $own = $plugin->root . '/' . Settings::FILE;
+            $own = $plugin->path(Settings::FILE);
             $settings = match (true) {
                 $options->get('config') === 'none' => Settings::none(),
                 $options->has('config') => Settings::load($this->existing($options->get('config'))),
-                is_file($own) => Settings::load($own),
+                $own !== null => Settings::load($own),
                 default => Settings::none(),
             };
             $results[] = new Result(new Scan($plugin, $ask, $rules), $baseline, $settings, $level);

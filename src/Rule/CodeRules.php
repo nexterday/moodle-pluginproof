@@ -87,6 +87,11 @@ final class CodeRules
             $this->setting($unit, $call);
             return;
         }
+        $isEvent = $call->node instanceof Expr\StaticCall && $call->name === 'create';
+        if ($isEvent && str_contains((string) $call->class, '\\event\\')) {
+            $this->logged($unit, $call);
+            return;
+        }
         if (!$call->node instanceof Expr\FuncCall || $call->target !== null) {
             return;
         }
@@ -135,7 +140,21 @@ final class CodeRules
      */
     private function logged(Unit $unit, Call $call): void
     {
-        foreach ((new NodeFinder())->findInstanceOf($call->node->getArgs(), Expr\FuncCall::class) as $inner) {
+        $finder = new NodeFinder();
+        // "get_config(...) ? 'set' : 'missing'" looks at the secret and does not write it.
+        $looks = [];
+        $isQuestion = static fn(Node $n): bool => $n instanceof Expr\Ternary && $n->if !== null
+            || $n instanceof Expr\BooleanNot || $n instanceof Expr\Empty_;
+        foreach ($finder->find($call->node->getArgs(), $isQuestion) as $question) {
+            $part = $question instanceof Expr\Ternary ? $question->cond : $question;
+            foreach ($finder->findInstanceOf([$part], Expr\FuncCall::class) as $inner) {
+                $looks[spl_object_id($inner)] = true;
+            }
+        }
+        foreach ($finder->findInstanceOf($call->node->getArgs(), Expr\FuncCall::class) as $inner) {
+            if (isset($looks[spl_object_id($inner)])) {
+                continue;
+            }
             $isConfig = $inner->name instanceof Node\Name && $inner->name->toLowerString() === 'get_config'
                 && isset($inner->getArgs()[1]);
             $name = $isConfig ? $this->analysis->code->constant($inner->getArgs()[1]->value, $unit->class) : null;
@@ -146,7 +165,8 @@ final class CodeRules
                     Finding::TRACED,
                     $unit,
                     $call->line(),
-                    "$call->name() writes the setting $name",
+                    $call->name === 'create' ? "An event contains the setting $name"
+                        : "$call->name() writes the setting $name",
                     $name,
                     'Write whether the setting is filled in, not its value.'
                 );

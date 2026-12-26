@@ -126,7 +126,7 @@ versions.
 
 | What | How much (version 0.1.0) |
 |---|---|
-| Unit tests | @@T@@ tests with @@A@@ checks, PHP 8.4 |
+| Unit tests | 67 tests with 259 checks, PHP 8.4 |
 | Tests on a real site | 2 (`prove` and `guards`), Moodle 5.3 with PostgreSQL |
 | Static analysis | PHPStan level 8, PSR-12 |
 | Trial on other code | 184 plugins of Moodle 5.3, 51 public plugins |

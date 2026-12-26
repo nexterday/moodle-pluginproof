@@ -84,14 +84,26 @@ final class Plugin
 
     public function has(string $relative): bool
     {
-        return is_file($this->root . '/' . $relative);
+        return $this->path($relative) !== null;
     }
 
     public function read(string $relative): string
     {
-        $path = $this->root . '/' . $relative;
-        $content = is_file($path) ? file_get_contents($path) : false;
+        $path = $this->path($relative);
+        $content = $path !== null ? file_get_contents($path) : false;
         return $content === false ? '' : $content;
+    }
+
+    /**
+     * Place of a file, or null when there is none or when it lies outside of the plugin.
+     *
+     * The code may come from a stranger, and a symbolic link must not bring other files of the computer into the report.
+     */
+    public function path(string $relative): ?string
+    {
+        $path = realpath($this->root . '/' . $relative);
+        $root = rtrim((string) realpath($this->root), '/') . '/';
+        return $path !== false && is_file($path) && str_starts_with($path, $root) ? $path : null;
     }
 
     private function collect(): void

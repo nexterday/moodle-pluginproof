@@ -30,7 +30,7 @@ final class Library
      */
     public static function fromFile(string $path): array
     {
-        if (!is_file($path)) {
+        if (!is_file($path) || is_link($path)) {
             return [];
         }
         $before = libxml_use_internal_errors(true);
