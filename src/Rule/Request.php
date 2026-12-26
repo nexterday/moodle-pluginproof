@@ -677,8 +677,19 @@ final class Request
             $name = $target->name;
             $before = $this->finder->find($unit->statements, static fn(Node $n): bool => $n instanceof Expr\Assign
                 && $n->var instanceof Expr\Variable && $n->var->name === $name && $n->getStartLine() <= $call->line());
-            $assigned = end($before);
-            $target = $assigned instanceof Expr\Assign ? $assigned->expr : $target;
+            foreach (array_reverse($before) as $assigned) {
+                $value = $assigned instanceof Expr\Assign ? $assigned->expr : null;
+                $target = $value ?? $target;
+                $holder = $value instanceof Expr\New_ && !$value->isFirstClassCallable()
+                    ? $value->getArgs()[0]->value ?? null : $value;
+                // $url = only_here($url) replaces the value. Under a condition the earlier one may still be there.
+                $isReplaced = $value instanceof Expr\FuncCall && !($value->name instanceof Node\Name
+                    && in_array($value->name->toLowerString(), ['urldecode', 'rawurldecode', 'trim', 'optional_param',
+                    'required_param'], true));
+                if ($isReplaced || $this->parameter($holder, $unit, $known) !== null) {
+                    break;
+                }
+            }
         }
         if ($target instanceof Expr\New_ && !$target->isFirstClassCallable()) {
             $target = $target->getArgs()[0]->value ?? null;
