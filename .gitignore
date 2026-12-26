@@ -1,0 +1,14 @@
+# Editors and OS files
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Dependencies and build output
+/vendor/
+/build/
+*.phar
+
+# Test caches
+.phpunit.cache/
