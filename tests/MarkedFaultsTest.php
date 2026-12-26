@@ -26,7 +26,7 @@ final class MarkedFaultsTest extends TestCase
      */
     public static function examples(): array
     {
-        return ['escaping' => ['local_leaky'], 'access' => ['local_gates']];
+        return ['escaping' => ['local_leaky'], 'access' => ['local_gates'], 'records' => ['local_records']];
     }
 
     /**

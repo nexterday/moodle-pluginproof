@@ -1,0 +1,3282 @@
+{
+    "class admin_setting_devicedetectregex": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "class core\\aws\\admin_settings_aws_region": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "class core\\aws\\aws_helper": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "class core\\aws\\client_factory": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "class core\\event\\content_viewed": {
+        "since": "2.7",
+        "replacement": ""
+    },
+    "class core\\event\\course_module_instances_list_viewed": {
+        "since": "2.7",
+        "replacement": ""
+    },
+    "class core\\exception\\webservice_parameter_exception": {
+        "since": "2.2",
+        "replacement": ""
+    },
+    "class core_adminpresets\\local\\setting\\adminpresets_admin_setting_devicedetectregex": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "class core_badges\\reportbuilder\\local\\systemreports\\course_badges": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "class core_course\\output\\activity_information": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "class core_grades\\external\\get_enrolled_users_for_search_widget": {
+        "since": "",
+        "replacement": ""
+    },
+    "class core_grades\\external\\get_groups_for_search_widget": {
+        "since": "",
+        "replacement": ""
+    },
+    "class core_question\\local\\bank\\action_column_base": {
+        "since": "4.3",
+        "replacement": "question_action_base"
+    },
+    "class core_question\\local\\bank\\menu_action_column_base": {
+        "since": "4.3",
+        "replacement": "question_action_base"
+    },
+    "class core_question\\local\\bank\\menuable_action": {
+        "since": "4.3",
+        "replacement": "question_action_base"
+    },
+    "class core_tag_manage_table": {
+        "since": "4.4",
+        "replacement": ""
+    },
+    "class core_webservice\\token_filter": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "class core_webservice\\token_table": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "class data_import_preset_zip_form": {
+        "since": "4.1",
+        "replacement": "dynamic_form"
+    },
+    "class data_preset_existing_importer": {
+        "since": "4.1",
+        "replacement": ""
+    },
+    "class data_preset_importer": {
+        "since": "4.1",
+        "replacement": ""
+    },
+    "class data_preset_upload_importer": {
+        "since": "4.1",
+        "replacement": ""
+    },
+    "class feedback_edit_create_template_form": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "class feedback_edit_use_template_form": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "class flat_navigation": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "class flat_navigation_node": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "class grade_edit_tree_column_select": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "class gradereport_singleview\\local\\screen\\select": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "class list_item": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "class mod_assign_grading_batch_operations_form": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "class mod_choice\\event\\answer_submitted": {
+        "since": "3.2",
+        "replacement": ""
+    },
+    "class mod_choice\\event\\answer_updated": {
+        "since": "3.2",
+        "replacement": ""
+    },
+    "class mod_feedback_use_templ_form": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "class mod_quiz\\form\\add_random_form": {
+        "since": "4.3",
+        "replacement": "mod_quiz"
+    },
+    "class mod_quiz\\question\\qubaids_for_quiz_user": {
+        "since": "",
+        "replacement": "qubaids_for_users_attempts"
+    },
+    "class mod_quiz_overdue_attempt_updater": {
+        "since": "4.2",
+        "replacement": ""
+    },
+    "class moodle_list": {
+        "since": "",
+        "replacement": ""
+    },
+    "class moodle_quiz_exception": {
+        "since": "4.2",
+        "replacement": "moodle_exception"
+    },
+    "class moodlequickform_selectwithlink": {
+        "since": "3.2",
+        "replacement": ""
+    },
+    "class qbank_managecategories\\output\\renderer": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "class qbank_managecategories\\question_category_list": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "class qbank_managecategories\\question_category_list_item": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "class qbank_managecategories\\question_category_object": {
+        "since": "4.5",
+        "replacement": "\\core_question\\category_manager"
+    },
+    "class quiz_statistics\\event\\observer\\attempt_submitted": {
+        "since": "4.4",
+        "replacement": ""
+    },
+    "class quiz_statistics\\quiz_attempt_deleted": {
+        "since": "4.4",
+        "replacement": ""
+    },
+    "class tool_brickfield\\local\\htmlchecker\\common\\brickfield_accessibility_dom_element": {
+        "since": "",
+        "replacement": ""
+    },
+    "class upload_manager": {
+        "since": "2.7",
+        "replacement": ""
+    },
+    "function add_indented_names": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function assign_get_completion_state": {
+        "since": "3.11",
+        "replacement": ""
+    },
+    "function assign_get_grade_details_for_print_overview": {
+        "since": "3.3",
+        "replacement": ""
+    },
+    "function assign_get_mysubmission_details_for_print_overview": {
+        "since": "3.3",
+        "replacement": ""
+    },
+    "function assign_print_overview": {
+        "since": "3.3",
+        "replacement": ""
+    },
+    "function assign_scale_used": {
+        "since": "3.8",
+        "replacement": ""
+    },
+    "function badges_get_oauth2_service_options": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "function book_get_nav_classes": {
+        "since": "4.4",
+        "replacement": ""
+    },
+    "function book_get_nav_types": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function book_scale_used": {
+        "since": "3.8",
+        "replacement": ""
+    },
+    "function booktool_print_get_toc": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "function calendar_add_event_metadata": {
+        "since": "3.9",
+        "replacement": ""
+    },
+    "function calendar_get_link_next": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "function calendar_get_link_previous": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "function calendar_top_controls": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "function can_use_rotated_text": {
+        "since": "2.0",
+        "replacement": "Not"
+    },
+    "function chat_print_overview": {
+        "since": "3.3",
+        "replacement": ""
+    },
+    "function choice_get_completion_state": {
+        "since": "3.11",
+        "replacement": ""
+    },
+    "function choice_print_overview": {
+        "since": "3.3",
+        "replacement": ""
+    },
+    "function core_question_output_fragment_tags_form": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function create_new_question_button": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function cron_prepare_core_renderer": {
+        "since": "4.2",
+        "replacement": "\\core\\cron::prepare_core_renderer()"
+    },
+    "function cron_run": {
+        "since": "4.2",
+        "replacement": "\\core\\cron::run_main_process()"
+    },
+    "function cron_run_adhoc_tasks": {
+        "since": "4.2",
+        "replacement": "\\core\\cron::run_adhoc_tasks()"
+    },
+    "function cron_run_inner_adhoc_task": {
+        "since": "4.2",
+        "replacement": "\\core\\cron::run_inner_adhoc_task()"
+    },
+    "function cron_run_inner_scheduled_task": {
+        "since": "4.2",
+        "replacement": "\\core\\cron::run_inner_scheduled_task()"
+    },
+    "function cron_run_scheduled_tasks": {
+        "since": "4.2",
+        "replacement": "\\core\\cron::run_scheduled_tasks()"
+    },
+    "function cron_set_process_title": {
+        "since": "4.2",
+        "replacement": "\\core\\cron::set_process_title()"
+    },
+    "function cron_setup_user": {
+        "since": "4.2",
+        "replacement": "\\core\\core::setup_user()"
+    },
+    "function cron_trace_time_and_memory": {
+        "since": "4.2",
+        "replacement": "\\core\\cron::trace_time_and_memory()"
+    },
+    "function data_delete_site_preset": {
+        "since": "4.1",
+        "replacement": "preset::delete()"
+    },
+    "function data_export_csv": {
+        "since": "4.3",
+        "replacement": "\\mod_data\\local\\exporter\\csv_entries_exporter"
+    },
+    "function data_export_ods": {
+        "since": "4.3",
+        "replacement": "\\mod_data\\local\\exporter\\ods_entries_exporter"
+    },
+    "function data_export_xls": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "function data_get_available_presets": {
+        "since": "4.1",
+        "replacement": "manager::get_available_presets()"
+    },
+    "function data_get_available_site_presets": {
+        "since": "4.1",
+        "replacement": "manager::get_available_saved_presets()"
+    },
+    "function data_get_completion_state": {
+        "since": "3.11",
+        "replacement": ""
+    },
+    "function data_get_exportdata": {
+        "since": "4.3",
+        "replacement": "\\mod_data\\local\\exporter\\utils::data_exportdata"
+    },
+    "function data_import_csv": {
+        "since": "4.3",
+        "replacement": "\\mod_data\\local\\importer\\csv_importer::import_csv"
+    },
+    "function data_preset_name": {
+        "since": "4.1",
+        "replacement": "preset::get_name_from_plugin()"
+    },
+    "function data_presets_export": {
+        "since": "4.1",
+        "replacement": "preset::export()"
+    },
+    "function data_presets_generate_xml": {
+        "since": "4.1",
+        "replacement": ""
+    },
+    "function data_presets_save": {
+        "since": "4.1",
+        "replacement": "preset::save()"
+    },
+    "function data_print_template": {
+        "since": "4.1",
+        "replacement": ""
+    },
+    "function data_user_can_delete_preset": {
+        "since": "4.1",
+        "replacement": "preset::can_manage()"
+    },
+    "function data_view": {
+        "since": "4.1",
+        "replacement": ""
+    },
+    "function disable_output_buffering": {
+        "since": "4.5",
+        "replacement": "This"
+    },
+    "function endecrypt": {
+        "since": "4.5",
+        "replacement": "\\core\\encryption"
+    },
+    "function feedback_check_is_switchrole": {
+        "since": "4.5",
+        "replacement": "is_role_switched"
+    },
+    "function feedback_check_values": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "function feedback_clean_input_value": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "function feedback_clean_up_sitecourse_map": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "function feedback_create_item": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "function feedback_create_values": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "function feedback_delete_completedtmp": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "function feedback_get_completion_state": {
+        "since": "3.11",
+        "replacement": ""
+    },
+    "function feedback_get_context": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "function feedback_get_current_completed": {
+        "since": "3.1",
+        "replacement": "feedback_get_current_completed_tmp()"
+    },
+    "function feedback_get_page_to_continue": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "function feedback_is_course_in_sitecourse_map": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "function feedback_is_feedback_in_sitecourse_map": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "function feedback_print_item_complete": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "function feedback_print_item_preview": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "function feedback_print_item_show_value": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "function feedback_print_numeric_option_list": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "function feedback_save_guest_values": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "function feedback_save_values": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "function feedback_scale_used": {
+        "since": "3.8",
+        "replacement": ""
+    },
+    "function feedback_update_values": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "function file_encode_url": {
+        "since": "",
+        "replacement": "moodle_url"
+    },
+    "function flatten_category_tree": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function forum_convert_to_roles": {
+        "since": "2.0",
+        "replacement": ""
+    },
+    "function forum_count_replies": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "function forum_count_unrated_posts": {
+        "since": "1.1",
+        "replacement": ""
+    },
+    "function forum_cron": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "function forum_cron_minimise_user_record": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "function forum_filter_user_groups_discussions": {
+        "since": "3.3",
+        "replacement": ""
+    },
+    "function forum_forcesubscribe": {
+        "since": "2.8",
+        "replacement": "\\mod_forum\\subscriptions::set_subscription_mode()"
+    },
+    "function forum_get_child_posts": {
+        "since": "1.9",
+        "replacement": ""
+    },
+    "function forum_get_completion_state": {
+        "since": "3.11",
+        "replacement": ""
+    },
+    "function forum_get_discussion_posts": {
+        "since": "1.9",
+        "replacement": ""
+    },
+    "function forum_get_forcesubscribed": {
+        "since": "2.8",
+        "replacement": "\\mod_forum\\subscriptions::get_subscription_mode()"
+    },
+    "function forum_get_open_modes": {
+        "since": "1.7",
+        "replacement": ""
+    },
+    "function forum_get_optional_subscribed_forums": {
+        "since": "2.8",
+        "replacement": "\\mod_forum\\subscriptions::get_unsubscribable_forums()"
+    },
+    "function forum_get_potential_subscribers": {
+        "since": "2.8",
+        "replacement": "\\mod_forum\\subscriptions::get_potential_subscribers()"
+    },
+    "function forum_get_ratings": {
+        "since": "2.0",
+        "replacement": ""
+    },
+    "function forum_get_subscribed_forums": {
+        "since": "2.8",
+        "replacement": "\\mod_forum\\subscriptions::is_subscribed"
+    },
+    "function forum_get_tracking_link": {
+        "since": "2.0",
+        "replacement": ""
+    },
+    "function forum_get_user_discussions": {
+        "since": "1.5",
+        "replacement": ""
+    },
+    "function forum_get_user_grades": {
+        "since": "3.8",
+        "replacement": ""
+    },
+    "function forum_is_forcesubscribed": {
+        "since": "2.8",
+        "replacement": "\\mod_forum\\subscriptions::is_forcesubscribed()"
+    },
+    "function forum_is_subscribed": {
+        "since": "2.8",
+        "replacement": "\\mod_forum\\subscriptions::is_subscribed()"
+    },
+    "function forum_make_mail_html": {
+        "since": "3.0",
+        "replacement": "\\mod_forum\\output\\forum_post_email"
+    },
+    "function forum_make_mail_post": {
+        "since": "3.0",
+        "replacement": "\\mod_forum\\output\\forum_post_email"
+    },
+    "function forum_make_mail_text": {
+        "since": "3.0",
+        "replacement": "\\mod_forum\\output\\forum_post_email"
+    },
+    "function forum_post_nesting_cache": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "function forum_print_discussion": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "function forum_print_discussion_header": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "function forum_print_latest_discussions": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "function forum_print_overview": {
+        "since": "3.3",
+        "replacement": ""
+    },
+    "function forum_print_post": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "function forum_print_post_end": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "function forum_print_post_start": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "function forum_print_posts_flat": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "function forum_print_posts_nested": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "function forum_print_posts_threaded": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "function forum_scale_used": {
+        "since": "3.8",
+        "replacement": ""
+    },
+    "function forum_shorten_post": {
+        "since": "2.6",
+        "replacement": ""
+    },
+    "function forum_should_end_post_nesting": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "function forum_should_start_post_nesting": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "function forum_subscribe": {
+        "since": "2.8",
+        "replacement": "\\mod_forum\\subscriptions::subscribe_user()"
+    },
+    "function forum_subscribed_users": {
+        "since": "2.8",
+        "replacement": "\\mod_forum\\subscriptions::fetch_subscribed_users()"
+    },
+    "function forum_tp_count_discussion_read_records": {
+        "since": "1.5",
+        "replacement": ""
+    },
+    "function forum_tp_count_discussion_unread_posts": {
+        "since": "2.0",
+        "replacement": ""
+    },
+    "function forum_tp_count_forum_posts": {
+        "since": "1.6",
+        "replacement": ""
+    },
+    "function forum_tp_count_forum_read_records": {
+        "since": "1.6",
+        "replacement": ""
+    },
+    "function forum_tp_get_discussion_read_records": {
+        "since": "2.0",
+        "replacement": ""
+    },
+    "function forum_tp_get_read_records": {
+        "since": "2.0",
+        "replacement": ""
+    },
+    "function forum_unsubscribe": {
+        "since": "2.8",
+        "replacement": "\\mod_forum\\subscriptions::unsubscribe_user()"
+    },
+    "function forum_update_subscriptions_button": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function forum_user_can_view_post": {
+        "since": "2.4",
+        "replacement": "forum_user_can_see_post()"
+    },
+    "function forum_user_enrolled": {
+        "since": "2.3",
+        "replacement": ""
+    },
+    "function generate_uuid": {
+        "since": "3.8",
+        "replacement": ""
+    },
+    "function get_categories_for_contexts": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function get_component_directory": {
+        "since": "4.5",
+        "replacement": "core_component::get_component_directory"
+    },
+    "function get_context_instance": {
+        "since": "2.2",
+        "replacement": "\\core\\context::instance"
+    },
+    "function get_core_subsystems": {
+        "since": "4.5",
+        "replacement": "core_component::get_core_subsystems"
+    },
+    "function get_plugin_directory": {
+        "since": "4.5",
+        "replacement": "core_component::get_plugin_directory"
+    },
+    "function get_plugin_list": {
+        "since": "4.5",
+        "replacement": "core_component::get_plugin_list"
+    },
+    "function get_plugin_list_with_class": {
+        "since": "4.5",
+        "replacement": "core_component::get_plugin_list_with_class"
+    },
+    "function get_plugin_types": {
+        "since": "4.5",
+        "replacement": "core_component::get_plugin_types"
+    },
+    "function get_system_context": {
+        "since": "2.2",
+        "replacement": "\\core\\context\\system::instance"
+    },
+    "function glossary_get_completion_state": {
+        "since": "3.11",
+        "replacement": ""
+    },
+    "function glossary_scale_used": {
+        "since": "3.8",
+        "replacement": ""
+    },
+    "function imscp_libxml_disable_entity_loader": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "function is_directory_a_preset": {
+        "since": "4.1",
+        "replacement": "preset::is_directory_a_preset()"
+    },
+    "function is_url_deprecated": {
+        "since": "",
+        "replacement": ""
+    },
+    "function lesson_add_header_buttons": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function lesson_get_completion_state": {
+        "since": "3.11",
+        "replacement": ""
+    },
+    "function lesson_print_overview": {
+        "since": "3.3",
+        "replacement": ""
+    },
+    "function lti_build_standard_request": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "function lti_get_lti_types_by_course": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "function lti_get_shortcuts": {
+        "since": "3.9",
+        "replacement": ""
+    },
+    "function lti_libxml_disable_entity_loader": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "function lti_scale_used": {
+        "since": "3.8",
+        "replacement": ""
+    },
+    "function normalize_component": {
+        "since": "4.5",
+        "replacement": "core_component::normalize_component"
+    },
+    "function plagiarism_get_file_results": {
+        "since": "4.0",
+        "replacement": "plagiarism_get_links"
+    },
+    "function plagiarism_update_status": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function print_arrow": {
+        "since": "2.0",
+        "replacement": "OUTPUT"
+    },
+    "function print_choose_qtype_to_add_form": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function print_course_request_buttons": {
+        "since": "4.0",
+        "replacement": "category_action_bar"
+    },
+    "function print_grade_menu": {
+        "since": "4.5",
+        "replacement": "This"
+    },
+    "function print_graded_users_selector": {
+        "since": "2.0",
+        "replacement": ""
+    },
+    "function question_add_context_in_key": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function question_can_delete_cat": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function question_category_options": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function question_category_select_menu": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function question_fix_top_names": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function question_get_export_single_question_url": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function question_hash": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function question_is_only_child_of_top_category_in_context": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function question_is_top_category": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function question_make_export_url": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function question_preview_action_url": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function question_preview_form_url": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function question_preview_popup_params": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function question_preview_question_pluginfile": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function question_preview_url": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function question_remove_stale_questions_from_category": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function quiz_add_random_questions": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "function quiz_calculate_best_attempt": {
+        "since": "4.2",
+        "replacement": ""
+    },
+    "function quiz_calculate_best_grade": {
+        "since": "4.2",
+        "replacement": ""
+    },
+    "function quiz_delete_all_overrides": {
+        "since": "4.4",
+        "replacement": "override_manager::delete_all_overrides"
+    },
+    "function quiz_delete_override": {
+        "since": "4.4",
+        "replacement": "override_manager::delete_override_by_id"
+    },
+    "function quiz_get_completion_state": {
+        "since": "3.11",
+        "replacement": ""
+    },
+    "function quiz_has_question_use": {
+        "since": "4.1",
+        "replacement": "mod_quiz\\structure::has_use_capability"
+    },
+    "function quiz_retrieve_tags_for_slot_ids": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function quiz_save_best_grade": {
+        "since": "4.2",
+        "replacement": "grade_calculator::update_quiz_maximum_grade"
+    },
+    "function quiz_set_grade": {
+        "since": "4.2",
+        "replacement": "grade_calculator::update_quiz_maximum_grade"
+    },
+    "function quiz_update_all_attempt_sumgrades": {
+        "since": "4.2",
+        "replacement": "grade_calculator::recompute_all_attempt_sumgrades"
+    },
+    "function quiz_update_all_final_grades": {
+        "since": "4.2",
+        "replacement": "grade_calculator::recompute_all_final_grades"
+    },
+    "function quiz_update_sumgrades": {
+        "since": "4.2",
+        "replacement": "grade_calculator::recompute_quiz_sumgrades"
+    },
+    "function random_bytes_emulate": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "function rc4decrypt": {
+        "since": "4.5",
+        "replacement": "\\core\\encryption::decrypt"
+    },
+    "function rc4encrypt": {
+        "since": "4.5",
+        "replacement": "\\core\\encryption::encrypt"
+    },
+    "function reset_password_and_mail": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "function resource_print_heading": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function resource_print_intro": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function restart_preview": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function scorm_get_completion_state": {
+        "since": "3.11",
+        "replacement": ""
+    },
+    "function scorm_print_overview": {
+        "since": "3.3",
+        "replacement": ""
+    },
+    "function search_generate_text_sql": {
+        "since": "2.9",
+        "replacement": "search_generate_SQL"
+    },
+    "function survey_get_completion_state": {
+        "since": "3.11",
+        "replacement": ""
+    },
+    "function theme_get_locked_theme_for_device": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "function theme_is_device_locked": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "function url_print_heading": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function url_print_intro": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "function user_preference_allow_ajax_update": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "function useredit_update_picture": {
+        "since": "3.2",
+        "replacement": ""
+    },
+    "function wiki_scale_used": {
+        "since": "3.8",
+        "replacement": ""
+    },
+    "function workshop_scale_used": {
+        "since": "3.8",
+        "replacement": ""
+    },
+    "function xmldb_bigbluebuttonbn_add_change_field": {
+        "since": "",
+        "replacement": ""
+    },
+    "function xmldb_bigbluebuttonbn_index_table": {
+        "since": "",
+        "replacement": ""
+    },
+    "method admin_setting_configselect::output_select_html": {
+        "since": "3.2",
+        "replacement": ""
+    },
+    "method admin_setting_devicedetectregex::__construct": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method admin_setting_devicedetectregex::get_setting": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method admin_setting_devicedetectregex::output_html": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method admin_setting_devicedetectregex::write_setting": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method admin_setting_special_gradelimiting::admin_setting_special_gradelimiting": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method advanced_testcase::createarraydataset": {
+        "since": "3.10",
+        "replacement": ""
+    },
+    "method advanced_testcase::createcsvdataset": {
+        "since": "3.10",
+        "replacement": ""
+    },
+    "method advanced_testcase::createxmldataset": {
+        "since": "3.10",
+        "replacement": ""
+    },
+    "method advanced_testcase::loaddataset": {
+        "since": "3.10",
+        "replacement": ""
+    },
+    "method antivirus_clamav\\scanner::scan_data_execute_unixsocket": {
+        "since": "3.9",
+        "replacement": ""
+    },
+    "method antivirus_clamav\\scanner::scan_file_execute_unixsocket": {
+        "since": "3.9",
+        "replacement": ""
+    },
+    "method assign::add_to_log": {
+        "since": "2.7",
+        "replacement": ""
+    },
+    "method assign::format_grade_for_log": {
+        "since": "2.7",
+        "replacement": ""
+    },
+    "method assign::format_submission_for_log": {
+        "since": "2.7",
+        "replacement": ""
+    },
+    "method assign::process_save_grading_options": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method assign_feedback_plugin::get_grading_batch_operations": {
+        "since": "4.5",
+        "replacement": "get_grading_batch_operation_details"
+    },
+    "method assign_files::preprocess": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method assign_grading_table::col_picture": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method assign_grading_table::col_userid": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method assign_plugin::format_for_log": {
+        "since": "2.7",
+        "replacement": ""
+    },
+    "method auth_plugin_cas::auth_plugin_cas": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method auth_plugin_db::clean_data": {
+        "since": "3.1",
+        "replacement": "core_user::clean_data()"
+    },
+    "method auth_plugin_email::auth_plugin_email": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method auth_plugin_ldap::auth_plugin_ldap": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method auth_plugin_manual::auth_plugin_manual": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method auth_plugin_mnet::auth_plugin_mnet": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method auth_plugin_nologin::auth_plugin_nologin": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method auth_plugin_none::auth_plugin_none": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method auth_plugin_shibboleth::auth_plugin_shibboleth": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method auth_plugin_webservice::auth_plugin_webservice": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method base_controller::get_copy": {
+        "since": "4.1",
+        "replacement": "restore_controller::get_copy()"
+    },
+    "method base_controller::set_copy": {
+        "since": "4.1",
+        "replacement": ""
+    },
+    "method base_testcase::assertnottag": {
+        "since": "3.0",
+        "replacement": ""
+    },
+    "method base_testcase::asserttag": {
+        "since": "3.0",
+        "replacement": ""
+    },
+    "method block_calendar_upcoming::get_upcoming_content": {
+        "since": "3.4",
+        "replacement": ""
+    },
+    "method block_tag_youtube::fetch_request": {
+        "since": "2.8",
+        "replacement": ""
+    },
+    "method calc_formula::calc_formula": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method calendar_information::prepare_for_view": {
+        "since": "3.4",
+        "replacement": ""
+    },
+    "method cm_info::get_deprecated_group_members_only": {
+        "since": "2.8",
+        "replacement": ""
+    },
+    "method cm_info::is_user_access_restricted_by_conditional_access": {
+        "since": "2.7",
+        "replacement": ""
+    },
+    "method cm_info::is_user_access_restricted_by_group": {
+        "since": "2.8",
+        "replacement": ""
+    },
+    "method comment::get_compontent": {
+        "since": "2.9",
+        "replacement": ""
+    },
+    "method comment_manager::print_comments": {
+        "since": "4.2",
+        "replacement": ""
+    },
+    "method completion_info::display_help_icon": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method completion_info::get_incomplete_criteria": {
+        "since": "2.8",
+        "replacement": ""
+    },
+    "method completion_info::print_help_icon": {
+        "since": "2.0",
+        "replacement": "display_help_icon"
+    },
+    "method component_installer::component_installer": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method core\\aws\\admin_settings_aws_region::output_html": {
+        "since": "4.5",
+        "replacement": "admin_settings_aws_region::output_html()"
+    },
+    "method core\\aws\\aws_helper::add_proxy_when_required": {
+        "since": "4.5",
+        "replacement": "aws_helper::add_proxy_when_required()"
+    },
+    "method core\\aws\\aws_helper::configure_client_proxy": {
+        "since": "4.5",
+        "replacement": "aws_helper::configure_client_proxy()"
+    },
+    "method core\\aws\\aws_helper::get_proxy_string": {
+        "since": "4.5",
+        "replacement": "aws_helper::get_proxy_string()"
+    },
+    "method core\\aws\\client_factory::get_client": {
+        "since": "4.5",
+        "replacement": "client_factory::get_client()"
+    },
+    "method core\\encryption::is_sodium_installed": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core\\event\\base::can_view": {
+        "since": "2.7",
+        "replacement": ""
+    },
+    "method core\\hook\\manager::is_deprecated_plugin_callback": {
+        "since": "4.4",
+        "replacement": "get_hooks_deprecating_plugin_callback"
+    },
+    "method core\\hub\\api::add_screenshot": {
+        "since": "3.8",
+        "replacement": ""
+    },
+    "method core\\hub\\api::download_course_backup": {
+        "since": "3.8",
+        "replacement": ""
+    },
+    "method core\\hub\\api::get_courses": {
+        "since": "3.8",
+        "replacement": ""
+    },
+    "method core\\hub\\api::register_course": {
+        "since": "3.8",
+        "replacement": ""
+    },
+    "method core\\hub\\api::unregister_courses": {
+        "since": "3.8",
+        "replacement": ""
+    },
+    "method core\\hub\\api::upload_course_backup": {
+        "since": "3.8",
+        "replacement": ""
+    },
+    "method core\\hub\\site_registration_form::add_select_with_email": {
+        "since": "3.11",
+        "replacement": ""
+    },
+    "method core\\lock\\db_record_lock_factory::extend_lock": {
+        "since": "3.10",
+        "replacement": ""
+    },
+    "method core\\lock\\db_record_lock_factory::supports_recursion": {
+        "since": "3.10",
+        "replacement": ""
+    },
+    "method core\\lock\\file_lock_factory::extend_lock": {
+        "since": "3.10",
+        "replacement": ""
+    },
+    "method core\\lock\\file_lock_factory::supports_recursion": {
+        "since": "3.10",
+        "replacement": ""
+    },
+    "method core\\lock\\installation_lock_factory::extend_lock": {
+        "since": "3.10",
+        "replacement": ""
+    },
+    "method core\\lock\\installation_lock_factory::supports_recursion": {
+        "since": "3.10",
+        "replacement": ""
+    },
+    "method core\\lock\\lock::extend": {
+        "since": "3.10",
+        "replacement": ""
+    },
+    "method core\\lock\\mysql_lock_factory::extend_lock": {
+        "since": "3.10",
+        "replacement": ""
+    },
+    "method core\\lock\\mysql_lock_factory::supports_recursion": {
+        "since": "3.10",
+        "replacement": ""
+    },
+    "method core\\lock\\postgres_lock_factory::extend_lock": {
+        "since": "3.10",
+        "replacement": ""
+    },
+    "method core\\lock\\postgres_lock_factory::supports_recursion": {
+        "since": "3.10",
+        "replacement": ""
+    },
+    "method core\\lock\\timing_wrapper_lock_factory::extend_lock": {
+        "since": "3.10",
+        "replacement": ""
+    },
+    "method core\\lock\\timing_wrapper_lock_factory::supports_recursion": {
+        "since": "3.10",
+        "replacement": ""
+    },
+    "method core\\moodlenet\\activity_sender::share_activity": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core\\output\\action_menu::do_not_enhance": {
+        "since": "3.2",
+        "replacement": ""
+    },
+    "method core\\output\\action_menu::set_alignment": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method core\\output\\action_menu::set_constraint": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core\\output\\comboboxsearch::get_template": {
+        "since": "4.5",
+        "replacement": "named_templatable::get_template_name()"
+    },
+    "method core\\output\\core_renderer::activity_information": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core\\output\\core_renderer::htmllize_file_tree": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core\\output\\core_renderer::notify_message": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method core\\output\\core_renderer::notify_problem": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method core\\output\\core_renderer::notify_redirect": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method core\\output\\core_renderer::notify_success": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method core\\output\\core_renderer::old_help_icon": {
+        "since": "2.0",
+        "replacement": ""
+    },
+    "method core\\output\\core_renderer::render_action_menu_filler": {
+        "since": "4.5",
+        "replacement": "render_action_menu__filler"
+    },
+    "method core\\output\\core_renderer::render_action_menu_link": {
+        "since": "4.5",
+        "replacement": "render_action_menu__link"
+    },
+    "method core\\output\\core_renderer::render_action_menu_primary": {
+        "since": "4.5",
+        "replacement": "render_action_menu__link_primary"
+    },
+    "method core\\output\\core_renderer::render_action_menu_secondary": {
+        "since": "4.5",
+        "replacement": "render_action_menu__link_secondary"
+    },
+    "method core\\output\\core_renderer::render_context_header": {
+        "since": "4.5",
+        "replacement": "core_renderer::render"
+    },
+    "method core\\output\\core_renderer::update_module_button": {
+        "since": "3.2",
+        "replacement": ""
+    },
+    "method core\\output\\external::load_fontawesome_icon_map": {
+        "since": "3.10",
+        "replacement": ""
+    },
+    "method core\\output\\mustache_helper_collection::strip_blacklisted_helpers": {
+        "since": "3.10",
+        "replacement": "strip_disallowed_helpers"
+    },
+    "method core\\output\\renderer_base::pix_url": {
+        "since": "3.3",
+        "replacement": ""
+    },
+    "method core\\output\\renderer_base::should_display_main_logo": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method core\\output\\requirements\\page_requirements_manager::data_for_js": {
+        "since": "",
+        "replacement": ""
+    },
+    "method core\\output\\requirements\\page_requirements_manager::js_function_call": {
+        "since": "",
+        "replacement": ""
+    },
+    "method core\\output\\single_select::set_old_help_icon": {
+        "since": "2.0",
+        "replacement": ""
+    },
+    "method core\\output\\theme_config::pix_url": {
+        "since": "3.3",
+        "replacement": ""
+    },
+    "method core\\output\\url_select::set_old_help_icon": {
+        "since": "2.0",
+        "replacement": ""
+    },
+    "method core\\output\\user_picture::fields": {
+        "since": "3.11",
+        "replacement": ""
+    },
+    "method core\\report_helper::save_selected_report": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method core\\session\\manager::kill_all_sessions": {
+        "since": "4.5",
+        "replacement": "destroy_all"
+    },
+    "method core\\session\\manager::kill_session": {
+        "since": "4.5",
+        "replacement": "destroy"
+    },
+    "method core\\session\\manager::kill_sessions_for_auth_plugin": {
+        "since": "4.5",
+        "replacement": "destroy_by_auth_plugin"
+    },
+    "method core\\session\\manager::kill_user_sessions": {
+        "since": "4.5",
+        "replacement": "destroy_user_sessions"
+    },
+    "method core\\task\\manager::ensure_adhoc_task_qos": {
+        "since": "4.1",
+        "replacement": "\\core\\task\\manager::get_next_adhoc_task()"
+    },
+    "method core\\task\\task_base::is_blocking": {
+        "since": "4.4",
+        "replacement": ""
+    },
+    "method core\\task\\task_base::set_blocking": {
+        "since": "4.4",
+        "replacement": ""
+    },
+    "method core_adminpresets\\local\\setting\\adminpresets_admin_setting_devicedetectregex::set_visiblevalue": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_analytics\\local\\analyser\\base::get_analysables": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "method core_analytics\\manager::add_builtin_models": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "method core_analytics\\manager::get_enabled_time_splitting_methods": {
+        "since": "3.7",
+        "replacement": "get_time_splitting_methods_for_evaluation"
+    },
+    "method core_availability_renderer::render_core_availability_multiple_messages": {
+        "since": "4.0",
+        "replacement": "availability_info"
+    },
+    "method core_badges\\reportbuilder\\local\\systemreports\\course_badges::add_columns": {
+        "since": "4.5",
+        "replacement": "course_badges::add_columns"
+    },
+    "method core_badges\\reportbuilder\\local\\systemreports\\course_badges::add_filters": {
+        "since": "4.5",
+        "replacement": "course_badges::add_filters"
+    },
+    "method core_badges\\reportbuilder\\local\\systemreports\\course_badges::can_view": {
+        "since": "4.5",
+        "replacement": "course_badges::can_view"
+    },
+    "method core_badges\\reportbuilder\\local\\systemreports\\course_badges::initialise": {
+        "since": "4.5",
+        "replacement": "course_badges::initialise"
+    },
+    "method core_badges_renderer::print_badge_table_actions": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_badges_renderer::print_badge_tabs": {
+        "since": "4.0",
+        "replacement": "manage_badge_action_bar"
+    },
+    "method core_badges_renderer::render_badge_collection": {
+        "since": "4.4",
+        "replacement": ""
+    },
+    "method core_badges_renderer::render_badge_management": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_badges_renderer::render_badge_recipients": {
+        "since": "4.4",
+        "replacement": ""
+    },
+    "method core_cache\\cache::delete_from_persist_cache": {
+        "since": "2.6",
+        "replacement": ""
+    },
+    "method core_cache\\cache::get_from_persist_cache": {
+        "since": "2.6",
+        "replacement": ""
+    },
+    "method core_cache\\cache::is_in_persist_cache": {
+        "since": "2.6",
+        "replacement": ""
+    },
+    "method core_cache\\cache::is_using_persist_cache": {
+        "since": "2.6",
+        "replacement": ""
+    },
+    "method core_cache\\cache::set_in_persist_cache": {
+        "since": "2.6",
+        "replacement": ""
+    },
+    "method core_cache\\definition::get_persistent_max_size": {
+        "since": "2.6",
+        "replacement": ""
+    },
+    "method core_cache\\definition::should_be_persistent": {
+        "since": "2.6",
+        "replacement": ""
+    },
+    "method core_cache\\dummy_cachestore::cleanup": {
+        "since": "3.2",
+        "replacement": ""
+    },
+    "method core_cache\\store::cleanup": {
+        "since": "2.5",
+        "replacement": ""
+    },
+    "method core_calendar\\external\\calendar_event_exporter::get_module_timestamp_max_limit": {
+        "since": "3.6",
+        "replacement": "get_timestamp_max_limit()"
+    },
+    "method core_calendar\\external\\calendar_event_exporter::get_module_timestamp_min_limit": {
+        "since": "3.6",
+        "replacement": "get_timestamp_min_limit()"
+    },
+    "method core_calendar_renderer::event": {
+        "since": "3.9",
+        "replacement": ""
+    },
+    "method core_calendar_renderer::fake_block_threemonths": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method core_completion\\manager::get_available_completion_tabs": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method core_course\\external\\course_summary_exporter::coursecolor": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "method core_course\\external\\course_summary_exporter::get_course_pattern": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "method core_course\\output\\activity_information::__construct": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_course\\output\\activity_information::export_for_template": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_course\\reportbuilder\\local\\formatters\\completion::get_days": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method core_course\\reportbuilder\\local\\formatters\\enrolment::enrolment_name": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_course_bulk_activity_completion_renderer::edit_default_completion": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_course_bulk_activity_completion_renderer::navigation": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method core_course_category::count_all": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "method core_course_management_renderer::course_search_form": {
+        "since": "4.0",
+        "replacement": "manage_categories_action_bar"
+    },
+    "method core_course_management_renderer::management_heading": {
+        "since": "4.0",
+        "replacement": "manage_categories_action_bar"
+    },
+    "method core_course_renderer::add_modchoosertoggle": {
+        "since": "3.2",
+        "replacement": ""
+    },
+    "method core_course_renderer::availability_info": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method core_course_renderer::course_category_tree": {
+        "since": "2.5",
+        "replacement": ""
+    },
+    "method core_course_renderer::course_category_tree_category": {
+        "since": "2.5",
+        "replacement": ""
+    },
+    "method core_course_renderer::course_modchooser": {
+        "since": "3.9",
+        "replacement": ""
+    },
+    "method core_course_renderer::course_section_cm": {
+        "since": "4.0",
+        "replacement": "core_course"
+    },
+    "method core_course_renderer::course_section_cm_availability": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method core_course_renderer::course_section_cm_classes": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method core_course_renderer::course_section_cm_completion": {
+        "since": "3.11",
+        "replacement": ""
+    },
+    "method core_course_renderer::course_section_cm_edit_actions": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method core_course_renderer::course_section_cm_list": {
+        "since": "4.0",
+        "replacement": "core_course"
+    },
+    "method core_course_renderer::course_section_cm_list_item": {
+        "since": "4.0",
+        "replacement": "core_course"
+    },
+    "method core_course_renderer::course_section_cm_name": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method core_course_renderer::course_section_cm_name_title": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method core_course_renderer::course_section_cm_text": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method core_course_renderer::is_cm_conditionally_hidden": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method core_course_renderer::render_activity_information": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_courseformat\\base::get_section_number": {
+        "since": "4.4",
+        "replacement": "get_sectionnum"
+    },
+    "method core_courseformat\\base::set_section_number": {
+        "since": "4.4",
+        "replacement": "set_sectionnum"
+    },
+    "method core_courseformat\\output\\local\\content\\section\\availability::availability_info": {
+        "since": "4.3",
+        "replacement": "self::get_availability_data"
+    },
+    "method core_courseformat\\output\\section_renderer::change_number_sections": {
+        "since": "4.0",
+        "replacement": "core_course"
+    },
+    "method core_courseformat\\output\\section_renderer::course_activity_clipboard": {
+        "since": "4.0",
+        "replacement": "core_course"
+    },
+    "method core_courseformat\\output\\section_renderer::end_section_list": {
+        "since": "4.0",
+        "replacement": "core_course"
+    },
+    "method core_courseformat\\output\\section_renderer::format_summary_text": {
+        "since": "4.0",
+        "replacement": "core_course"
+    },
+    "method core_courseformat\\output\\section_renderer::get_nav_links": {
+        "since": "4.0",
+        "replacement": "core_course"
+    },
+    "method core_courseformat\\output\\section_renderer::print_multiple_section_page": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method core_courseformat\\output\\section_renderer::print_single_section_page": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method core_courseformat\\output\\section_renderer::section_activity_summary": {
+        "since": "4.0",
+        "replacement": "core_course"
+    },
+    "method core_courseformat\\output\\section_renderer::section_availability": {
+        "since": "4.0",
+        "replacement": "core_course"
+    },
+    "method core_courseformat\\output\\section_renderer::section_availability_message": {
+        "since": "4.0",
+        "replacement": "core_course"
+    },
+    "method core_courseformat\\output\\section_renderer::section_edit_control_items": {
+        "since": "4.0",
+        "replacement": "core_course"
+    },
+    "method core_courseformat\\output\\section_renderer::section_edit_control_menu": {
+        "since": "4.0",
+        "replacement": "core_course"
+    },
+    "method core_courseformat\\output\\section_renderer::section_edit_controls": {
+        "since": "3.0",
+        "replacement": "core_courseformat\\output\\section_renderer::section_edit_control_items()"
+    },
+    "method core_courseformat\\output\\section_renderer::section_footer": {
+        "since": "4.0",
+        "replacement": "core_course"
+    },
+    "method core_courseformat\\output\\section_renderer::section_header": {
+        "since": "4.0",
+        "replacement": "core_course"
+    },
+    "method core_courseformat\\output\\section_renderer::section_left_content": {
+        "since": "4.0",
+        "replacement": "core_course"
+    },
+    "method core_courseformat\\output\\section_renderer::section_nav_selection": {
+        "since": "4.0",
+        "replacement": "core_course"
+    },
+    "method core_courseformat\\output\\section_renderer::section_right_content": {
+        "since": "4.0",
+        "replacement": "core_course"
+    },
+    "method core_courseformat\\output\\section_renderer::section_summary": {
+        "since": "4.0",
+        "replacement": "core_course"
+    },
+    "method core_courseformat\\output\\section_renderer::start_section_list": {
+        "since": "4.0",
+        "replacement": "core_course"
+    },
+    "method core_courseformat\\output\\section_renderer::stealth_section_footer": {
+        "since": "4.0",
+        "replacement": "core_course"
+    },
+    "method core_courseformat\\output\\section_renderer::stealth_section_header": {
+        "since": "4.0",
+        "replacement": "core_course"
+    },
+    "method core_courseformat\\stateactions::section_move": {
+        "since": "4.4",
+        "replacement": ""
+    },
+    "method core_courseformat\\stateupdates::add_cm_delete": {
+        "since": "4.1",
+        "replacement": ""
+    },
+    "method core_courseformat\\stateupdates::add_section_delete": {
+        "since": "4.1",
+        "replacement": ""
+    },
+    "method core_form\\filetypes_util::get_not_whitelisted": {
+        "since": "3.10",
+        "replacement": "get_not_listed"
+    },
+    "method core_form\\filetypes_util::is_whitelisted": {
+        "since": "3.10",
+        "replacement": "is_listed"
+    },
+    "method core_grades\\external\\get_enrolled_users_for_search_widget::execute": {
+        "since": "4.2",
+        "replacement": ""
+    },
+    "method core_grades\\external\\get_enrolled_users_for_search_widget::execute_parameters": {
+        "since": "4.2",
+        "replacement": ""
+    },
+    "method core_grades\\external\\get_enrolled_users_for_search_widget::execute_returns": {
+        "since": "4.2",
+        "replacement": ""
+    },
+    "method core_grades\\external\\get_groups_for_search_widget::execute": {
+        "since": "4.2",
+        "replacement": ""
+    },
+    "method core_grades\\external\\get_groups_for_search_widget::execute_parameters": {
+        "since": "4.2",
+        "replacement": ""
+    },
+    "method core_grades\\external\\get_groups_for_search_widget::execute_returns": {
+        "since": "4.2",
+        "replacement": ""
+    },
+    "method core_grades_renderer::group_selector": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method core_grades_renderer::initials_selector": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method core_media_manager::setup": {
+        "since": "3.3",
+        "replacement": ""
+    },
+    "method core_media_player::compare_by_rank": {
+        "since": "3.2",
+        "replacement": ""
+    },
+    "method core_media_player::is_enabled": {
+        "since": "3.2",
+        "replacement": ""
+    },
+    "method core_message\\api::can_post_message": {
+        "since": "3.8",
+        "replacement": ""
+    },
+    "method core_message\\api::create_conversation_between_users": {
+        "since": "3.6",
+        "replacement": ""
+    },
+    "method core_message\\api::delete_conversation": {
+        "since": "3.6",
+        "replacement": ""
+    },
+    "method core_message\\api::get_contacts": {
+        "since": "3.6",
+        "replacement": ""
+    },
+    "method core_message\\api::get_contacts_with_unread_message_count": {
+        "since": "3.10",
+        "replacement": ""
+    },
+    "method core_message\\api::get_individual_conversations_between_users": {
+        "since": "3.8",
+        "replacement": ""
+    },
+    "method core_message\\api::get_messages": {
+        "since": "3.6",
+        "replacement": ""
+    },
+    "method core_message\\api::get_most_recent_message": {
+        "since": "3.6",
+        "replacement": ""
+    },
+    "method core_message\\api::get_non_contacts_with_unread_message_count": {
+        "since": "3.10",
+        "replacement": ""
+    },
+    "method core_message\\api::get_profile": {
+        "since": "3.6",
+        "replacement": ""
+    },
+    "method core_message\\api::is_user_blocked": {
+        "since": "3.6",
+        "replacement": ""
+    },
+    "method core_message\\api::is_user_non_contact_blocked": {
+        "since": "3.6",
+        "replacement": ""
+    },
+    "method core_message\\api::mark_all_read_for_user": {
+        "since": "3.5",
+        "replacement": ""
+    },
+    "method core_message\\api::search_users": {
+        "since": "3.6",
+        "replacement": ""
+    },
+    "method core_message\\api::search_users_in_course": {
+        "since": "3.6",
+        "replacement": ""
+    },
+    "method core_message\\helper::create_messages": {
+        "since": "3.6",
+        "replacement": ""
+    },
+    "method core_message\\helper::get_conversations_legacy_formatter": {
+        "since": "3.6",
+        "replacement": ""
+    },
+    "method core_message\\helper::get_messages": {
+        "since": "3.6",
+        "replacement": ""
+    },
+    "method core_question\\local\\bank\\action_column_base::get_extra_classes": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_question\\local\\bank\\action_column_base::get_extra_joins": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_question\\local\\bank\\action_column_base::get_required_fields": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_question\\local\\bank\\action_column_base::get_title": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_question\\local\\bank\\action_column_base::print_icon": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_question\\local\\bank\\bulk_action_base::get_bulk_action_key": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method core_question\\local\\bank\\condition::display_options": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method core_question\\local\\bank\\condition::display_options_adv": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method core_question\\local\\bank\\menuable_action::get_action_menu_link": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_question\\local\\bank\\random_question_loader::count_questions": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_question\\local\\bank\\random_question_loader::ensure_questions_for_category_loaded": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_question\\local\\bank\\random_question_loader::get_category_key": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_question\\local\\bank\\random_question_loader::get_next_question_id": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_question\\local\\bank\\random_question_loader::get_question_ids": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_question\\local\\bank\\random_question_loader::get_questions": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_question\\local\\bank\\random_question_loader::is_question_available": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_question\\local\\bank\\view::display_advanced_search_form": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_question\\local\\bank\\view::display_bottom_pagination": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_question\\local\\bank\\view::display_options_form": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_question\\local\\bank\\view::display_showtext_checkbox": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_question\\local\\bank\\view::display_top_pagnation": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_question\\local\\bank\\view::end_table": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_question\\local\\bank\\view::get_current_category": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_question\\local\\bank\\view::init_search_conditions": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_question\\local\\bank\\view::preview_question_url": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method core_question\\local\\bank\\view::print_choose_category_message": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_question\\local\\bank\\view::process_actions": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method core_question\\local\\bank\\view::process_actions_needing_ui": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method core_question\\local\\bank\\view::start_table": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_question_bank_renderer::qbank_chooser": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method core_question_bank_renderer::qbank_chooser_qtype": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method core_question_bank_renderer::qbank_chooser_title": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method core_question_bank_renderer::qbank_chooser_types": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method core_question_bank_renderer::render_category_condition": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_question_bank_renderer::render_category_condition_advanced": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_question_bank_renderer::render_hidden_condition_advanced": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_question_bank_renderer::render_qbank_chooser": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method core_question_renderer::question_preview_link": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method core_reportbuilder\\local\\audiences\\base::get_category": {
+        "since": "4.2",
+        "replacement": ""
+    },
+    "method core_reportbuilder\\local\\entities\\base::get_default_table_aliases": {
+        "since": "4.4",
+        "replacement": "get_default_tables"
+    },
+    "method core_reportbuilder\\local\\helpers\\audience::get_all_audiences_menu_types": {
+        "since": "4.1",
+        "replacement": "custom_report_audience_cards_exporter"
+    },
+    "method core_reportbuilder\\local\\helpers\\report::get_available_columns": {
+        "since": "4.1",
+        "replacement": "custom_report_column_cards_exporter"
+    },
+    "method core_table\\flexible_table::print_html": {
+        "since": "1.9",
+        "replacement": ""
+    },
+    "method core_table\\flexible_table::print_one_initials_bar": {
+        "since": "3.3",
+        "replacement": ""
+    },
+    "method core_text::reset_caches": {
+        "since": "4.0",
+        "replacement": "core_text::reset_caches"
+    },
+    "method core_user\\table\\participants_search::get_total_participants_count": {
+        "since": "4.5",
+        "replacement": "participants_search::get_participants()"
+    },
+    "method core_user_renderer::unified_filter": {
+        "since": "3.9",
+        "replacement": ""
+    },
+    "method core_useragent::get_device_type_cfg_var_name": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_useragent::get_device_type_list": {
+        "since": "4.3",
+        "replacement": "core_useragent::devicetypes"
+    },
+    "method core_useragent::get_device_type_theme": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method core_webservice\\token_table::col_token": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method course_modinfo::build_section_cache": {
+        "since": "2.6",
+        "replacement": ""
+    },
+    "method cssparser::cssparser": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method customfield_select\\field_controller::get_options_array": {
+        "since": "3.10",
+        "replacement": ""
+    },
+    "method database_manager::change_field_unsigned": {
+        "since": "2.3",
+        "replacement": ""
+    },
+    "method database_manager::drop_temp_table": {
+        "since": "2.3",
+        "replacement": "drop_table()"
+    },
+    "method enrol_database_plugin::db_addslashes": {
+        "since": "4.5",
+        "replacement": "parameterised"
+    },
+    "method enrol_database_plugin::db_get_sql": {
+        "since": "6.0",
+        "replacement": "enrol_database_plugin::db_get_query"
+    },
+    "method enrol_plugin::instance_deleteable": {
+        "since": "2.8",
+        "replacement": "can_delete_instance()"
+    },
+    "method enrol_plugin::update_communication": {
+        "since": "4.4",
+        "replacement": ""
+    },
+    "method enrol_self_plugin::email_welcome_message": {
+        "since": "4.4",
+        "replacement": "enrol_plugin::send_course_welcome_message_to_user"
+    },
+    "method enrol_self_plugin::get_welcome_email_contact": {
+        "since": "4.4",
+        "replacement": "enrol_plugin::get_welcome_message_contact"
+    },
+    "method environment_results::environment_results": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method feedback_edit_create_template_form::get_js_module": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method feedback_edit_create_template_form::mock_ajax_submit": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method feedback_edit_create_template_form::mock_generate_submit_keys": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method feedback_edit_create_template_form::mock_submit": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method feedback_edit_use_template_form::get_js_module": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method feedback_edit_use_template_form::mock_ajax_submit": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method feedback_edit_use_template_form::mock_generate_submit_keys": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method feedback_edit_use_template_form::mock_submit": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method file_storage::content_exists": {
+        "since": "3.3",
+        "replacement": ""
+    },
+    "method file_storage::try_content_recovery": {
+        "since": "3.3",
+        "replacement": ""
+    },
+    "method global_navigation::load_section_activities": {
+        "since": "4.5",
+        "replacement": "load_section_activities_navigation"
+    },
+    "method grade_category::aggregate_values": {
+        "since": "2.8",
+        "replacement": ""
+    },
+    "method grade_edit_tree_column_select::get_category_cell": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method grade_edit_tree_column_select::get_checkbox_togglegroup": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method grade_edit_tree_column_select::get_header_cell": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method grade_edit_tree_column_select::get_item_cell": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method grade_export::deprecated_constructor": {
+        "since": "2.8",
+        "replacement": ""
+    },
+    "method grade_export::display_preview": {
+        "since": "2.8",
+        "replacement": ""
+    },
+    "method grade_export::print_continue": {
+        "since": "2.8",
+        "replacement": ""
+    },
+    "method grade_export_update_buffer::grade_export_update_buffer": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method grade_helper::get_lang_string": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method grade_plugin_return::grade_plugin_return": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method grade_report::blank_hidden_total": {
+        "since": "2.8",
+        "replacement": ""
+    },
+    "method grade_report::get_lang_string": {
+        "since": "4.2",
+        "replacement": ""
+    },
+    "method grade_report_grader::get_collapsing_icon": {
+        "since": "2.9",
+        "replacement": ""
+    },
+    "method grade_report_grader::get_icons": {
+        "since": "4.2",
+        "replacement": ""
+    },
+    "method grade_report_grader::get_left_icons_row": {
+        "since": "4.2",
+        "replacement": ""
+    },
+    "method grade_report_grader::get_right_avg_row": {
+        "since": "4.4",
+        "replacement": ""
+    },
+    "method grade_report_grader::get_right_icons_row": {
+        "since": "4.2",
+        "replacement": ""
+    },
+    "method grade_report_grader::get_toggles_html": {
+        "since": "2.4",
+        "replacement": ""
+    },
+    "method grade_report_grader::print_toggle": {
+        "since": "2.4",
+        "replacement": ""
+    },
+    "method grade_seq::grade_seq": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method grade_structure::get_activity_link": {
+        "since": "4.4",
+        "replacement": "grade_helper::get_activity_link()"
+    },
+    "method grade_structure::get_calculation_icon": {
+        "since": "4.2",
+        "replacement": ""
+    },
+    "method grade_structure::get_edit_icon": {
+        "since": "4.2",
+        "replacement": ""
+    },
+    "method grade_structure::get_element_header": {
+        "since": "4.4",
+        "replacement": "grade_helper::get_element_header()"
+    },
+    "method grade_structure::get_element_icon": {
+        "since": "4.4",
+        "replacement": "grade_helper::get_element_icon()"
+    },
+    "method grade_structure::get_element_type_string": {
+        "since": "4.4",
+        "replacement": "grade_helper::get_element_type_string()"
+    },
+    "method grade_structure::get_grade_analysis_icon": {
+        "since": "4.2",
+        "replacement": ""
+    },
+    "method grade_structure::get_hiding_icon": {
+        "since": "4.2",
+        "replacement": ""
+    },
+    "method grade_structure::get_locking_icon": {
+        "since": "4.2",
+        "replacement": ""
+    },
+    "method grade_structure::get_reset_icon": {
+        "since": "4.2",
+        "replacement": ""
+    },
+    "method grade_tree::grade_tree": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method gradereport_singleview\\local\\screen\\screen::load_users": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method gradereport_singleview\\local\\screen\\select::display_group_selector": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method gradereport_singleview\\local\\screen\\select::heading": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method gradereport_singleview\\local\\screen\\select::html": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method gradereport_singleview\\local\\screen\\select::init": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method gradereport_singleview\\local\\screen\\select::item_type": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method gradereport_singleview\\local\\screen\\select::supports_next_prev": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method gradereport_singleview\\local\\screen\\select::supports_paging": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method gradereport_user_renderer::users_selector": {
+        "since": "4.5",
+        "replacement": "user_selector"
+    },
+    "method gradereport_user_renderer::view_mode_selector": {
+        "since": "4.5",
+        "replacement": "select_menu"
+    },
+    "method latex::latex": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method lexer::lexer": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method license_manager::add": {
+        "since": "3.9",
+        "replacement": ""
+    },
+    "method list_item::__construct": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method list_item::create_children": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method list_item::image_icon": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method list_item::image_spacer": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method list_item::item_html": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method list_item::set_icon_html": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method list_item::set_parent": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method list_item::to_html": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method ltiservice_gradebookservices\\local\\service\\gradebookservices::save_score": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "method ltiservice_memberships\\local\\service\\memberships::get_users_json": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "method mnet_encxml_parser::mnet_encxml_parser": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method mod_assign_grading_batch_operations_form::definition": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method mod_choice_renderer::display_publish_anonymous_horizontal": {
+        "since": "3.2",
+        "replacement": ""
+    },
+    "method mod_choice_renderer::display_publish_anonymous_vertical": {
+        "since": "3.2",
+        "replacement": ""
+    },
+    "method mod_data_export_form::mod_data_export_form": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method mod_data_renderer::import_setting_mappings": {
+        "since": "4.1",
+        "replacement": ""
+    },
+    "method mod_data_renderer::render_fields_footer": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method mod_feedback\\event\\course_module_viewed::can_view": {
+        "since": "2.7",
+        "replacement": ""
+    },
+    "method mod_feedback\\event\\response_deleted::can_view": {
+        "since": "2.7",
+        "replacement": ""
+    },
+    "method mod_feedback\\event\\response_submitted::can_view": {
+        "since": "2.7",
+        "replacement": ""
+    },
+    "method mod_feedback\\output\\renderer::create_template_form": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method mod_feedback_use_templ_form::get_js_module": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method mod_feedback_use_templ_form::mock_ajax_submit": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method mod_feedback_use_templ_form::mock_generate_submit_keys": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method mod_feedback_use_templ_form::mock_submit": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method mod_folder_renderer::htmllize_tree": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method mod_lesson_mod_form::mod_lesson_mod_form": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method mod_lti\\local\\ltiservice\\resource_base::check_tool_proxy": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "method mod_lti\\local\\ltiservice\\resource_base::check_type": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "method mod_lti\\local\\ltiservice\\resource_base::get_permissions": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "method mod_lti\\local\\ltiservice\\service_base::check_tool_proxy": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "method mod_lti\\local\\ltiservice\\service_base::check_type": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "method mod_lti\\local\\ltiservice\\service_base::get_configuration_parameter_names": {
+        "since": "3.7",
+        "replacement": ""
+    },
+    "method mod_quiz\\form\\add_random_form::definition": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method mod_quiz\\form\\add_random_form::validation": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method mod_quiz\\local\\structure\\slot_random::set_tags": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method mod_quiz\\local\\structure\\slot_random::set_tags_by_id": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method mod_quiz\\output\\renderer::filter_review_summary_table": {
+        "since": "4.4",
+        "replacement": "filter_review_attempt_summary"
+    },
+    "method mod_quiz\\output\\renderer::no_questions_message": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method mod_quiz\\output\\renderer::render_mod_quiz_links_to_other_attempts": {
+        "since": "4.2",
+        "replacement": "render_links_to_other_attempts"
+    },
+    "method mod_quiz\\output\\renderer::render_quiz_nav_question_button": {
+        "since": "4.2",
+        "replacement": "render_links_to_other_attempts"
+    },
+    "method mod_quiz\\output\\renderer::render_quiz_nav_section_heading": {
+        "since": "4.2",
+        "replacement": "render_links_to_other_attempts"
+    },
+    "method mod_quiz\\output\\renderer::review_summary_table": {
+        "since": "4.4",
+        "replacement": "review_attempt_summary"
+    },
+    "method mod_quiz\\output\\renderer::view_table": {
+        "since": "4.4",
+        "replacement": "list_of_attempts"
+    },
+    "method mod_quiz\\structure::get_slot_tags_for_slot_id": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method mod_quiz\\structure::is_display_number_customised": {
+        "since": "4.2",
+        "replacement": ""
+    },
+    "method mod_quiz_overdue_attempt_updater::get_list_of_overdue_attempts": {
+        "since": "4.2",
+        "replacement": ""
+    },
+    "method mod_quiz_overdue_attempt_updater::update_overdue_attempts": {
+        "since": "4.2",
+        "replacement": ""
+    },
+    "method mod_wiki_renderer::wiki_info": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method moodle_database::get_configuration_hints": {
+        "since": "2.6",
+        "replacement": ""
+    },
+    "method moodle_database::set_logging": {
+        "since": "2.9",
+        "replacement": ""
+    },
+    "method moodle_database::sql_cast_2signed": {
+        "since": "2.3",
+        "replacement": ""
+    },
+    "method moodle_list::__construct": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::add_item": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::display_page_numbers": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::find_item": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::get_child_ids": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::get_items_peers": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::get_records": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::get_top_level_parent_id": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::item_is_first_on_page": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::item_is_last_on_page": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::list_from_records": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::move_item_left": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::move_item_right": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::move_item_up_down": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::process_actions": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::reorder_peers": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::set_parent": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_list::to_html": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method moodle_page::https_required": {
+        "since": "3.4",
+        "replacement": ""
+    },
+    "method moodle_page::verify_https_required": {
+        "since": "3.4",
+        "replacement": ""
+    },
+    "method moodle_quiz_exception::__construct": {
+        "since": "4.2",
+        "replacement": "moodle_exception"
+    },
+    "method moodleexcelformat::set_pattern": {
+        "since": "",
+        "replacement": "set_bg_color()"
+    },
+    "method moodleform::_get_post_params": {
+        "since": "2.6",
+        "replacement": ""
+    },
+    "method moodleform::moodleform": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodleform_mod::add_intro_editor": {
+        "since": "",
+        "replacement": "moodleform_mod::standard_intro_elements()"
+    },
+    "method moodleform_mod::moodleform_mod": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodleodsformat::set_pattern": {
+        "since": "",
+        "replacement": "set_bg_color()"
+    },
+    "method moodlequickform::moodlequickform": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_advcheckbox::moodlequickform_advcheckbox": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_autocomplete::moodlequickform_autocomplete": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_button::moodlequickform_button": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_cancel::moodlequickform_cancel": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_checkbox::moodlequickform_checkbox": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_date_selector::moodlequickform_date_selector": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_date_time_selector::moodlequickform_date_time_selector": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_duration::moodlequickform_duration": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_editor::moodlequickform_editor": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_filemanager::moodlequickform_filemanager": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_filepicker::moodlequickform_filepicker": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_grading::moodlequickform_grading": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_group::moodlequickform_group": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_guideeditor::moodlequickform_guideeditor": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_header::moodlequickform_header": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_hidden::moodlequickform_hidden": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_listing::moodlequickform_listing": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_modgrade::moodlequickform_modgrade": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_modvisible::moodlequickform_modvisible": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_password::moodlequickform_password": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_passwordunmask::moodlequickform_passwordunmask": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_questioncategory::moodlequickform_questioncategory": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_radio::moodlequickform_radio": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_recaptcha::moodlequickform_recaptcha": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_renderer::moodlequickform_renderer": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_rubriceditor::moodlequickform_rubriceditor": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_searchableselector::moodlequickform_searchableselector": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_select::moodlequickform_select": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_selectgroups::moodlequickform_selectgroups": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_selectwithlink::moodlequickform_selectwithlink": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_selectyesno::moodlequickform_selectyesno": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_static::moodlequickform_static": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_submit::moodlequickform_submit": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_tags::moodlequickform_tags": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_text::moodlequickform_text": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_textarea::moodlequickform_textarea": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_url::moodlequickform_url": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_warning::moodlequickform_warning": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_wikieditor::moodlequickform_wikieditor": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method moodlequickform_wikifiletable::moodlequickform_wikifiletable": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method mysql_sql_generator::guess_antolope_row_size": {
+        "since": "2.9",
+        "replacement": ""
+    },
+    "method mysqli_native_moodle_database::sql_cast_2signed": {
+        "since": "2.3",
+        "replacement": ""
+    },
+    "method navigation_node::build_flat_navigation_list": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method ouwiki_changes::ouwiki_changes": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method ouwiki_line::ouwiki_line": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method ouwiki_word::ouwiki_word": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method parallelregex::parallelregex": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method profile_field_base::profile_field_base": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method qbank_editquestion\\editquestion_helper::create_new_question_button": {
+        "since": "4.3",
+        "replacement": "add_new_question"
+    },
+    "method qbank_editquestion\\output\\renderer::render_create_new_question_button": {
+        "since": "4.3",
+        "replacement": "add_new_question"
+    },
+    "method qbank_managecategories\\category_condition::display_category_form": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method qbank_managecategories\\category_condition::display_options": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method qbank_managecategories\\category_condition::display_options_adv": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method qbank_managecategories\\category_condition::get_current_category": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method qbank_managecategories\\category_condition::print_category_info": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method qbank_managecategories\\category_condition::print_choose_category_message": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method qbank_managecategories\\helper::question_can_delete_cat": {
+        "since": "",
+        "replacement": "core_question\\category_manager::can_delete_category"
+    },
+    "method qbank_managecategories\\helper::question_is_only_child_of_top_category_in_context": {
+        "since": "",
+        "replacement": "core_question\\category_manager::is_only_child_of_top_category_in_context"
+    },
+    "method qbank_managecategories\\helper::question_is_top_category": {
+        "since": "",
+        "replacement": "core_question\\category_manager::is_top_category"
+    },
+    "method qbank_managecategories\\output\\renderer::render_category_condition": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method qbank_managecategories\\output\\renderer::render_category_condition_advanced": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method qbank_managecategories\\question_category_list::__construct": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method qbank_managecategories\\question_category_list::get_records": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method qbank_managecategories\\question_category_list::get_top_level_parent_id": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method qbank_managecategories\\question_category_list::process_actions": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method qbank_managecategories\\question_category_list_item::item_html": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method qbank_managecategories\\question_category_list_item::set_icon_html": {
+        "since": "4.5",
+        "replacement": ""
+    },
+    "method qbank_managecategories\\question_category_object::__construct": {
+        "since": "",
+        "replacement": "\\qbank_managecategories\\question_categories"
+    },
+    "method qbank_managecategories\\question_category_object::add_category": {
+        "since": "",
+        "replacement": "\\core_question\\category_manager::add_category"
+    },
+    "method qbank_managecategories\\question_category_object::delete_category": {
+        "since": "",
+        "replacement": "\\core_question\\category_manager::delete_category"
+    },
+    "method qbank_managecategories\\question_category_object::display_move_form": {
+        "since": "4.2",
+        "replacement": ""
+    },
+    "method qbank_managecategories\\question_category_object::display_user_interface": {
+        "since": "",
+        "replacement": "\\core_question\\category_manager::get_real_question_ids_in_category"
+    },
+    "method qbank_managecategories\\question_category_object::edit_single_category": {
+        "since": "",
+        "replacement": "\\core_question\\category_manager::get_real_question_ids_in_category"
+    },
+    "method qbank_managecategories\\question_category_object::get_course_ids": {
+        "since": "",
+        "replacement": "\\core_question\\category_manager::get_real_question_ids_in_category"
+    },
+    "method qbank_managecategories\\question_category_object::get_question_categories": {
+        "since": "",
+        "replacement": "\\core_question\\category_manager::get_real_question_ids_in_category"
+    },
+    "method qbank_managecategories\\question_category_object::get_real_question_ids_in_category": {
+        "since": "",
+        "replacement": "\\core_question\\category_manager::get_real_question_ids_in_category"
+    },
+    "method qbank_managecategories\\question_category_object::initialize": {
+        "since": "",
+        "replacement": "\\qbank_managecategories\\question_categories"
+    },
+    "method qbank_managecategories\\question_category_object::move_questions": {
+        "since": "",
+        "replacement": "\\core_question\\category_manager::move_questions"
+    },
+    "method qbank_managecategories\\question_category_object::move_questions_and_delete_category": {
+        "since": "",
+        "replacement": "\\core_question\\category_manager::move_questions_and_delete_category"
+    },
+    "method qbank_managecategories\\question_category_object::output_edit_lists": {
+        "since": "",
+        "replacement": "\\core_question\\category_manager::get_real_question_ids_in_category"
+    },
+    "method qbank_managecategories\\question_category_object::output_new_table": {
+        "since": "",
+        "replacement": "\\core_question\\category_manager::get_real_question_ids_in_category"
+    },
+    "method qbank_managecategories\\question_category_object::set_viable_parents": {
+        "since": "",
+        "replacement": "\\core_question\\category_manager::get_real_question_ids_in_category"
+    },
+    "method qbank_managecategories\\question_category_object::update_category": {
+        "since": "",
+        "replacement": "\\core_question\\category_manager::update_category"
+    },
+    "method qbank_statistics\\helper::calculate_average_question_discrimination_index": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method qbank_statistics\\helper::calculate_average_question_discriminative_efficiency": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method qbank_statistics\\helper::calculate_average_question_facility": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method qbank_statistics\\helper::calculate_average_question_stats_item": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method qbank_statistics\\helper::extract_item_value": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method qbank_statistics\\helper::get_all_places_where_questions_were_attempted": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method qbank_statistics\\helper::load_statistics_for_place": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method qtype_essay_format_editorfilepicker_renderer::specific_filepicker_options": {
+        "since": "3.5",
+        "replacement": ""
+    },
+    "method question_edit_form::get_non_collabsible_editor_options": {
+        "since": "2.6",
+        "replacement": ""
+    },
+    "method question_finder::get_questions_from_categories_and_tags_with_usage_counts": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method question_finder::get_questions_from_categories_with_usage_counts": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method quiz_statistics\\event\\observer\\attempt_submitted::process": {
+        "since": "4.4",
+        "replacement": ""
+    },
+    "method quiz_statistics\\quiz_attempt_deleted::callback": {
+        "since": "4.4",
+        "replacement": ""
+    },
+    "method report_eventlist_list_generator::get_core_events_list": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method report_eventlist_list_generator::get_non_core_event_list": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method report_log_renderer::render_report_log_renderable": {
+        "since": "2.8",
+        "replacement": ""
+    },
+    "method report_log_table_log::col_course": {
+        "since": "2.9",
+        "replacement": ""
+    },
+    "method report_log_table_log::update_users_and_courses_used": {
+        "since": "2.9",
+        "replacement": ""
+    },
+    "method report_loglive_renderer::render_report_loglive_renderable": {
+        "since": "2.8",
+        "replacement": ""
+    },
+    "method report_loglive_renderer_ajax::render_report_loglive_renderable": {
+        "since": "2.8",
+        "replacement": ""
+    },
+    "method repository::antivir_scan_file": {
+        "since": "3.0",
+        "replacement": ""
+    },
+    "method repository::append_suffix": {
+        "since": "2.5",
+        "replacement": ""
+    },
+    "method repository::get_file_size": {
+        "since": "4.3",
+        "replacement": ""
+    },
+    "method repository::reset_caches": {
+        "since": "2.6",
+        "replacement": ""
+    },
+    "method repository::sync_external_file": {
+        "since": "2.6",
+        "replacement": ""
+    },
+    "method repository::uses_post_requests": {
+        "since": "3.2",
+        "replacement": ""
+    },
+    "method repository_googledocs::build_breadcrumb": {
+        "since": "3.11",
+        "replacement": ""
+    },
+    "method repository_googledocs::build_node_path": {
+        "since": "3.11",
+        "replacement": ""
+    },
+    "method repository_googledocs::explode_node_path": {
+        "since": "3.11",
+        "replacement": ""
+    },
+    "method repository_googledocs::query": {
+        "since": "3.11",
+        "replacement": ""
+    },
+    "method repository_onedrive::can_import_skydrive_files": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method repository_onedrive::import_skydrive_files": {
+        "since": "4.0",
+        "replacement": ""
+    },
+    "method search_lexer::search_lexer": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method search_token::search_token": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method statestack::statestack": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method stored_file::get_referencelifetime": {
+        "since": "2.6",
+        "replacement": ""
+    },
+    "method stored_file::replace_content_with": {
+        "since": "2.6",
+        "replacement": ""
+    },
+    "method stored_file::set_filesize": {
+        "since": "2.6",
+        "replacement": ""
+    },
+    "method testing_module_generator::post_add_instance": {
+        "since": "2.6",
+        "replacement": ""
+    },
+    "method testing_module_generator::precreate_course_module": {
+        "since": "2.6",
+        "replacement": ""
+    },
+    "method tgz_packer::has_required_extension": {
+        "since": "2.7",
+        "replacement": ""
+    },
+    "method tool_mfa\\output\\renderer::setup_factor": {
+        "since": "4.4",
+        "replacement": ""
+    },
+    "method tool_usertours\\step::get_string_from_input": {
+        "since": "4.0",
+        "replacement": "helper::get_string_from_input()"
+    },
+    "method user_filter_cohort::user_filter_cohort": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method user_filter_courserole::user_filter_courserole": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method user_filter_date::user_filter_date": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method user_filter_globalrole::user_filter_globalrole": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method user_filter_profilefield::user_filter_profilefield": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method user_filter_select::user_filter_select": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method user_filter_simpleselect::user_filter_simpleselect": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method user_filter_text::user_filter_text": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method user_filter_type::user_filter_type": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method user_filter_yesno::user_filter_yesno": {
+        "since": "3.1",
+        "replacement": ""
+    },
+    "method webservice::get_user_capabilities": {
+        "since": "3.11",
+        "replacement": ""
+    },
+    "method workshop::clean_file_extensions": {
+        "since": "3.4",
+        "replacement": "core_form\\filetypes_util"
+    },
+    "method workshop::invalid_file_extensions": {
+        "since": "3.4",
+        "replacement": "core_form\\filetypes_util"
+    },
+    "method workshop::is_allowed_file_type": {
+        "since": "3.4",
+        "replacement": "core_form\\filetypes_util"
+    },
+    "method workshop::log": {
+        "since": "2.7",
+        "replacement": ""
+    },
+    "method workshop::normalize_file_extensions": {
+        "since": "3.4",
+        "replacement": "core_form\\filetypes_util"
+    },
+    "method xmldb_field::getunsigned": {
+        "since": "2.3",
+        "replacement": ""
+    },
+    "method xmldb_field::setunsigned": {
+        "since": "2.3",
+        "replacement": ""
+    }
+}

@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace PluginProof\Cli;
 
 use PluginProof\Analysis;
+use PluginProof\Core\Builder;
 use PluginProof\Plugin\Plugin;
 use PluginProof\Plugin\PluginFinder;
 use PluginProof\Report\FindingsText;
@@ -51,6 +52,7 @@ final class Application
             return match ($options->command) {
                 'table' => $this->table($options),
                 'scan' => $this->scan($options),
+                'core-data' => $this->coreData($options),
                 'version' => $this->write('PluginProof ' . self::VERSION . "\n"),
                 'help' => $this->write(self::HELP),
                 default => throw new \InvalidArgumentException("Unknown command: $options->command"),
@@ -85,6 +87,16 @@ final class Application
                 | JSON_INVALID_UTF8_SUBSTITUTE) . "\n");
         }
         return 0;
+    }
+
+    /**
+     * Reads Moodle itself. Only needed when a new version of Moodle is out.
+     */
+    private function coreData(Options $options): int
+    {
+        $options->allow();
+        $version = (new Builder())->build($options->path(), dirname(__DIR__, 2) . '/data/core');
+        return $this->write("Data for Moodle $version written\n");
     }
 
     private function scan(Options $options): int

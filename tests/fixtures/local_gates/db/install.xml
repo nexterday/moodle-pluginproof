@@ -1,4 +1,4 @@
 <?xml version="1.0"?>
-<XMLDB><TABLES><TABLE NAME="local_gates_entry"><FIELDS>
+<!-- BAD missing-backup --><XMLDB><TABLES><TABLE NAME="local_gates_entry"><FIELDS>
 <FIELD NAME="id" TYPE="int"/><FIELD NAME="courseid" TYPE="int"/><FIELD NAME="userid" TYPE="int"/><FIELD NAME="body" TYPE="text"/>
 </FIELDS></TABLE></TABLES></XMLDB>

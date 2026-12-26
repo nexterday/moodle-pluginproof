@@ -19,6 +19,10 @@ use PluginProof\Flow\Scanner;
 use PluginProof\Plugin\Plugin;
 use PluginProof\Rule\AccessRules;
 use PluginProof\Rule\CapabilityRules;
+use PluginProof\Rule\CodeRules;
+use PluginProof\Rule\CoreRules;
+use PluginProof\Rule\PrivacyRules;
+use PluginProof\Rule\TextRules;
 
 /**
  * Runs all rules over one plugin.
@@ -41,7 +45,12 @@ final class Scan
         $scanner->run();
         (new AccessRules($this->analysis, $collector))->run();
         (new CapabilityRules($this->analysis, $collector))->run();
+        (new PrivacyRules($this->analysis, $collector))->run();
+        (new CodeRules($this->analysis, $collector))->run();
+        (new TextRules($this->analysis, $collector))->run();
+        $core = new CoreRules($this->analysis, $collector);
+        $core->run();
         $this->findings = $collector->all();
-        $this->gaps = $scanner->errors;
+        $this->gaps = [...$this->analysis->code->errors, ...$scanner->errors, ...$core->gaps];
     }
 }

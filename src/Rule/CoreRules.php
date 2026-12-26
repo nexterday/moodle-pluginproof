@@ -1,0 +1,243 @@
+<?php
+// PluginProof, a security scanner for Moodle plugins.
+//
+// Copyright 2026 Nexterday (https://github.com/nexterday)
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version. It comes without any warranty.
+// See the LICENSE file for details.
+
+declare(strict_types=1);
+
+namespace PluginProof\Rule;
+
+use PhpParser\Node;
+use PhpParser\NodeFinder;
+use PluginProof\Analysis;
+use PluginProof\Core\Knowledge;
+use PluginProof\Finding\Collector;
+use PluginProof\Finding\Finding;
+use PluginProof\Flow\Step;
+
+/**
+ * Compares a plugin with the Moodle versions it supports.
+ */
+final class CoreRules
+{
+    private const OVERRIDE = '~^templates/((?:core|mod|block|tool|report|format|qtype|gradereport)(?:_\w+)?)/(.+)'
+        . '\.mustache$~';
+
+    /** @var Knowledge[] Versions that the plugin supports. */
+    private array $versions = [];
+
+    /** @var string[] */
+    public array $gaps = [];
+
+    public function __construct(private readonly Analysis $analysis, private readonly Collector $findings)
+    {
+        [$from, $to] = $this->range();
+        $all = Knowledge::all();
+        foreach ($all as $version) {
+            if ($version->branch >= $from && $version->branch <= $to) {
+                $this->versions[] = $version;
+            }
+        }
+        $newest = $all === [] ? 0 : $all[count($all) - 1]->branch;
+        if ($to !== PHP_INT_MAX && $to > $newest) {
+            $this->gaps[] = "Moodle branch $to is not known to this version of PluginProof yet";
+        }
+        if ($this->versions === []) {
+            $this->gaps[] = 'No data for the Moodle versions of this plugin, so deprecated functions were not checked';
+        }
+    }
+
+    /**
+     * @return array{int, int} First and last branch, such as 405 and 503.
+     */
+    private function range(): array
+    {
+        $code = $this->analysis->plugin->read('version.php');
+        if (preg_match('/\$plugin->supported\s*=\s*(?:\[|array\()\s*(\d+)\s*,\s*(\d+)/', $code, $match)) {
+            return [(int) $match[1], (int) $match[2]];
+        }
+        return [0, PHP_INT_MAX];
+    }
+
+    public function run(): void
+    {
+        if ($this->versions === []) {
+            return;
+        }
+        $this->functions();
+        $this->classes();
+        $this->capabilities();
+        $this->templates();
+    }
+
+    private function functions(): void
+    {
+        $places = [];
+        foreach ($this->analysis->code->units as $unit) {
+            foreach ($this->analysis->calls->calls($unit) as $call) {
+                if ($call->node instanceof Node\Expr\FuncCall && $call->target === null && $call->name !== '') {
+                    $places[$call->name][] = [$unit->file->path, $call->line()];
+                }
+            }
+        }
+        $this->report('function', $places, static fn(Knowledge $version): array => $version->functions);
+    }
+
+    private function classes(): void
+    {
+        $places = [];
+        $finder = new NodeFinder();
+        foreach ($this->analysis->code->files as $file) {
+            foreach ($finder->findInstanceOf($file->statements, Node\Name\FullyQualified::class) as $name) {
+                $class = $name->toLowerString();
+                $parent = $name->getAttribute('parent');
+                if ($this->analysis->code->classInfo($class) === null && !$parent instanceof Node\Expr\FuncCall) {
+                    $places[$class][] = [$file->path, $name->getStartLine()];
+                }
+            }
+        }
+        $this->report('class', $places, static fn(Knowledge $version): array => $version->classes);
+    }
+
+    /**
+     * @param array<string, array{string, int}[]> $places Places of use by name.
+     * @param callable(Knowledge): array<string, true> $known
+     */
+    private function report(string $kind, array $places, callable $known): void
+    {
+        $last = $this->versions[count($this->versions) - 1];
+        foreach ($places as $name => $uses) {
+            $name = (string) $name;
+            $first = null;
+            $missing = null;
+            foreach ($this->versions as $version) {
+                if (isset($known($version)[$name])) {
+                    $first ??= $version;
+                } elseif ($first !== null) {
+                    $missing ??= $version;
+                }
+            }
+            $isMissingNow = !isset($known($last)[$name]);
+            if ($missing !== null && $isMissingNow && !$this->isGuarded($name)) {
+                $this->add($kind, $name, $uses, $missing->version, $first?->deprecated["$kind $name"] ?? null);
+                continue;
+            }
+            $renamed = $kind === 'class' ? ($last->renamed[$name] ?? null) : null;
+            $note = $last->deprecated["$kind $name"] ?? null;
+            $note ??= $renamed === null ? null : ['since' => '', 'replacement' => $renamed];
+            if ($note !== null) {
+                $this->add($kind, $name, $uses, null, $note);
+            }
+        }
+    }
+
+    private function isGuarded(string $name): bool
+    {
+        $pattern = '/(function|class)_exists\(\s*[\'"\\\\]*' . preg_quote($name, '/') . '\b/i';
+        foreach ($this->analysis->code->files as $file) {
+            if (preg_match($pattern, $this->analysis->plugin->read($file->path))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * @param array{string, int}[] $uses
+     * @param array{since: string, replacement: string}|null $note
+     */
+    private function add(string $kind, string $name, array $uses, ?string $missing, ?array $note): void
+    {
+        $since = ($note['since'] ?? '') === '' ? '' : " since Moodle {$note['since']}";
+        $use = ($note['replacement'] ?? '') === '' ? 'See the upgrade notes of Moodle for the replacement.'
+            : "Use {$note['replacement']}.";
+        $this->findings->add(new Finding(
+            $missing === null ? 'deprecated-core' : 'removed-core',
+            $missing === null ? Finding::NOTE : Finding::MEDIUM,
+            Finding::TRACED,
+            $uses[0][0],
+            $uses[0][1],
+            $missing === null
+                ? "The $kind $name is deprecated$since"
+                : "The $kind $name does not exist in Moodle $missing any more, so this code stops with an error there",
+            $name,
+            array_map(static fn(array $use): Step => new Step('Also used', $use[0], $use[1]), array_slice($uses, 1, 4)),
+            $use
+        ));
+    }
+
+    /**
+     * Capabilities of core that do not exist in a supported version.
+     */
+    private function capabilities(): void
+    {
+        $own = $this->analysis->plugin->type() . '/' . $this->analysis->plugin->name() . ':';
+        foreach ($this->analysis->code->units as $unit) {
+            foreach ($this->analysis->calls->calls($unit) as $call) {
+                if (!$call->isFunction('require_capability', 'has_capability')) {
+                    continue;
+                }
+                $name = $this->analysis->code->constant($call->argument(0), $unit->class);
+                if (!is_string($name) || !str_starts_with($name, 'moodle/') || str_starts_with($name, $own)) {
+                    continue;
+                }
+                foreach ($this->versions as $version) {
+                    if (!isset($version->capabilities[$name])) {
+                        $this->findings->add(new Finding(
+                            'unknown-capability',
+                            Finding::MEDIUM,
+                            Finding::TRACED,
+                            $unit->file->path,
+                            $call->line(),
+                            "Moodle $version->version has no capability $name, so the check fails for everybody but "
+                                . 'administrators',
+                            $name,
+                            [],
+                            'Correct the name, or ask get_capability_info() first.'
+                        ));
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Copies of core templates in themes that print a value raw which core escapes.
+     */
+    private function templates(): void
+    {
+        $last = $this->versions[count($this->versions) - 1];
+        foreach ($this->analysis->plugin->files('mustache') as $path) {
+            if (!preg_match(self::OVERRIDE, $path, $match)) {
+                continue;
+            }
+            $core = $last->templates["$match[1]/$match[2]"] ?? [];
+            foreach (explode("\n", $this->analysis->plugin->read($path)) as $number => $line) {
+                preg_match_all('/\{\{\{\s*([\w.]+)\s*\}\}\}/', $line, $raw);
+                foreach ($raw[1] as $name) {
+                    if (($core[$name] ?? '') === 'escaped') {
+                        $this->findings->add(new Finding(
+                            'outdated-template',
+                            Finding::MEDIUM,
+                            Finding::TRACED,
+                            $path,
+                            $number + 1,
+                            "This copy prints {{{{$name}}}} without escaping, while the template $match[1]/$match[2] of "
+                                . "Moodle $last->version escapes it",
+                            $name,
+                            [],
+                            'Take over the current template of Moodle.'
+                        ));
+                    }
+                }
+            }
+        }
+    }
+}
