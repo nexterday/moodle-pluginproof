@@ -1,44 +1,140 @@
 # PluginProof
 
-A security scanner for Moodle plugins.
-
-**Status:** in development. There is no usable version yet; this page describes the plan.
+A security scanner for Moodle plugins with fixed rules. It reads the code, and if you like, it also runs the plugin on
+a throwaway Moodle site and looks for data that reaches the wrong person.
 
 ## About this project
 
 I work full time as an engineer, and this is a hobby. I am not a world-renowned security expert. I add the checks that
 I use day to day on my own plugins, and I correct them when they turn out to be wrong.
 
-The tool is far from complete. It misses faults, and some of its findings will be false alarms. Take it as a second
-pair of eyes, not as a certificate. Corrections and examples are welcome.
+The tool is far from complete. It misses faults, and some of its findings are false alarms. Take it as a second pair of
+eyes, not as a certificate. Corrections and examples are welcome.
 
-## Purpose
+## Status
 
-A login check and a capability check do not answer whose data a page returns, whether a record belongs to the
-course that was checked, or whether a grade is already visible. PluginProof looks for these faults in two ways:
+Early stage, version 0.1. It works and I use it, but expect rough edges, wrong findings and changes between versions.
 
-- **Reading the code.** It lists every page, web service, task and download of a plugin with its access checks, and
-  follows values from PHP through Mustache templates to JavaScript to find missing or double escaping.
-- **Running the plugin.** On a throwaway Moodle site with marked test data, it opens each page as each role. A marker
-  that reaches the wrong person is a proven leak.
+What works today:
 
-## Principles
+- `scan` ran over 184 plugins that are part of Moodle and 51 public plugins of other people without a crash.
+- `prove` finds all planted faults of the [demo plugin](tests/fixtures/local_ppdemo) on a real Moodle 5.3 site, and says
+  nothing about its correct pages. The same goes for `guards`.
+- Data for Moodle 4.5 to 5.3. A weekly job looks for new versions.
 
-- Fixed rules: the same code gives the same result.
-- The code of the plugin stays on your computer or your build server.
-- Each finding shows its evidence.
-- The report says what was not checked. A report without findings does not mean that a plugin is secure.
+What is still weak:
 
-It does not replace `moodle-plugin-ci`, which covers coding style and tests, or a review by a person.
+- False alarms. I read every traced finding of medium or higher severity in plugins that I had not used for writing the
+  rules. In the first group 5 of 18 were wrong. After corrections, 3 of 45 were wrong in another group of 19 plugins.
+  That is one small sample, judged by me and not by the authors of the plugins.
+- Suspected findings are wrong more often. I have not measured how often.
+- How many faults it misses is not known.
+- `prove` has to guess data that fits the plugin. Pages with complicated data often stay closed without a
+  `pluginproof.php`.
 
-## Planned requirements
+## Why
 
-- PHP 8.2 or later
-- Plugins for Moodle 4.5 to 5.3
-- A container engine, only for running the plugin
+A login check and a capability check do not answer whose data a page returns, whether a record belongs to the course
+that was checked, or whether a grade is already visible. These were the faults I kept finding in my own plugins, and no
+coding style check looks for them.
+
+## What it does
+
+| Command | What you get |
+|---|---|
+| `scan` | Faults in the code: missing and double escaping from PHP through Mustache to JavaScript, queries, logins, capabilities, session keys, rows of other courses, separate groups, hidden grades, privacy provider, backup, secrets, libraries, and functions that Moodle removed |
+| `table` | Every page, web service, task and download with its access checks |
+| `prove` | The plugin on a throwaway site: each page is opened as eight different people, then backup, export and deletion are tried |
+| `guards` | Checks that no PHPUnit test looks after, found by taking them away one at a time |
+| `diff` | What changed between two releases: entry points, capabilities, personal data, outside addresses |
+| `baseline` | A file with the findings of today, so that only new ones are reported |
+| `make-rule` | A rule of your own from a finding, to look for the same fault in other plugins |
+
+Each finding says how sure the tool is:
+
+- **proven**: it happened on the test site
+- **traced**: every step from the source to the output is known
+- **suspected**: something had to be assumed, so have a look
+
+## Installation
+
+PHP 8.2 or later. Docker only for `prove` and `guards`. Git is needed for `prove`, `guards` and new Moodle versions.
+
+```bash
+composer global require nexterday/moodle-pluginproof
+```
+
+Or download `pluginproof.phar` from the releases.
+
+## Use
+
+```bash
+pluginproof scan path/to/plugin
+```
+
+```
+MEDIUM  any.php:5  [foreign-row, traced]
+  The parameter "noteid" chooses any row of local_ppdemo_note, and nothing else is checked.
+    Started by any.php (any.php:1)
+  Add the course, activity or person to the conditions of the query.
+```
+
+`pluginproof help` lists all options. The exit code is 0 without findings, 1 with findings, and 2 when the check itself
+failed.
+
+More about [the throwaway site](docs/test-site.md) and [rules of your own](docs/own-rules.md).
+
+### Accepted findings
+
+A finding that is wrong or accepted goes into `.pluginproof.yml` in the plugin. A reason is required:
+
+```yaml
+suppress:
+  - rule: missing-login
+    file: calendar.php
+    reason: The page checks a token from the address instead of a login.
+    until: 2027-06-30
+```
+
+### GitHub Actions
+
+```yaml
+- uses: actions/checkout@v7
+- uses: shivammathur/setup-php@v2
+  with:
+    php-version: '8.3'
+- uses: nexterday/moodle-pluginproof@v0.1.0
+  with:
+    fail-on: medium
+```
+
+It works with read-only rights, so also for pull requests from forks. These cannot accept their own findings: the file
+of the target branch counts. The action does not run the code of the plugin.
+
+## What it does not do
+
+- It does not replace `moodle-plugin-ci`, which covers coding style and tests, or a review by a person.
+- It does not follow values through every dynamic call, and it does not know themes and overridden renderers.
+- `prove` sends no requests that change something, and it looks for stored markup in the response, not in a browser.
+- The report lists what was not checked. A report without findings does not mean that a plugin is secure.
+
+Your code stays on your computer. Only `--online` asks osv.dev for known faults of libraries, and sends their names and
+versions.
+
+## Quality
+
+| What | How much (version 0.1.0) |
+|---|---|
+| Unit tests | @@T@@ tests with @@A@@ checks, PHP 8.4 |
+| Tests on a real site | 2 (`prove` and `guards`), Moodle 5.3 with PostgreSQL |
+| Static analysis | PHPStan level 8, PSR-12 |
+| Trial on other code | 184 plugins of Moodle 5.3, 51 public plugins |
+
+Not tested: Windows, other databases than PostgreSQL for the site, and Moodle versions other than 5.3 for `prove` and
+`guards`. These numbers do not replace a trial with your own plugin.
 
 ## Licence
 
-GNU GPL v3 or later. See [LICENSE](LICENSE).
+GNU GPL v3 or later. See [LICENSE](LICENSE). It comes without any warranty.
 
 Copyright 2026 Nexterday (https://github.com/nexterday)

@@ -563,6 +563,14 @@ final class CoreCalls
         );
     }
 
+    /** Form elements of Moodle. */
+    private const ELEMENTS = ['advcheckbox', 'autocomplete', 'button', 'cancel', 'checkbox', 'choicedropdown', 'cohort',
+        'course', 'date_selector', 'date_time_selector', 'defaultcustom', 'duration', 'editor', 'file', 'filemanager',
+        'filepicker', 'filetypes', 'float', 'grading', 'group', 'header', 'hidden', 'html', 'htmleditor', 'listing',
+        'modgrade', 'modvisible', 'password', 'passwordunmask', 'questioncategory', 'radio', 'recaptcha',
+        'searchableselector', 'select', 'selectgroups', 'selectwithlink', 'selectyesno', 'static', 'submit', 'submitlink', 'tags', 'text',
+        'textarea', 'url', 'warning'];
+
     /**
      * Forms print labels, options and static texts as HTML.
      *
@@ -571,6 +579,10 @@ final class CoreCalls
     private function formElement(array $list, Frame $frame, int $line): void
     {
         $type = ($list[0] ?? Value::safe())->constant();
+        if (is_string($type) && !in_array($type, self::ELEMENTS, true)) {
+            // An element that the plugin brings along may escape its label.
+            return;
+        }
         $texts = match ($type) {
             'html' => [1],
             'static', 'select', 'autocomplete', 'selectgroups', 'checkbox', 'advcheckbox', 'radio' => [2, 3],

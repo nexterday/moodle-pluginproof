@@ -248,7 +248,8 @@ final class AccessRules
             $fields = $this->schema->tables()[$found['table']] ?? [];
             $links = array_values(array_filter(
                 array_keys($fields),
-                fn(string $f): bool => preg_match(self::LINK, $f) === 1 || $f === $this->analysis->plugin->name()
+                fn(string $f): bool => (preg_match(self::LINK, $f) === 1 && !preg_match('/^(uu|gu|unique|external)id$/', $f))
+                    || $f === $this->analysis->plugin->name()
             ));
             $scopes = array_diff(array_keys($facts->scopes), [$found['parameter'], ...$found['without']]);
             // The access check follows from the row itself: load it, take its course, check that course.

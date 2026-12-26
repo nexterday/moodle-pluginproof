@@ -13,3 +13,9 @@
 - Baseline, accepted findings with a reason in `.pluginproof.yml`, output as JSON, SARIF and GitHub annotations
 - GitHub Action
 - `diff` compares access rules, personal data and outside addresses of two releases
+- `prove` runs a plugin on a throwaway site in Docker, opens everything as eight people, and tries backup, export and
+  deletion
+- `guards` takes away one check at a time and runs the tests of the plugin
+- Rules of your own in YAML, and `make-rule` to start one from a finding
+- Rule for secrets that are written to logs, badge file for shields.io, phar
+- Fewer false alarms for code that supports several versions of Moodle and for pages that are public on purpose
