@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 - 2026-12-26
 
 - Table of all entry points of a plugin with their access checks (`pluginproof table`)
 - Search for missing and double escaping from PHP through templates to scripts, and for request texts in queries
