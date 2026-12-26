@@ -122,7 +122,8 @@ final class GuardTest
         ($this->say)('Preparing PHPUnit');
         // The libraries are there already, but the script insists on a file of this name.
         $this->site->putText("<?php\nexit(0);\n", '/var/www/html/composer.phar');
-        $this->site->exec(['chown', 'www-data', '/var/www/html'], 'root');
+        // Moodle 5.1 asks whether public/ can be written, although the file goes to the directory above.
+        $this->site->exec(['chown', 'www-data', '/var/www/html', $this->site->root()], 'root');
         $init = $this->site->root() . '/admin/tool/phpunit/cli/init.php';
         $this->site->exec(['php', $init, '--disable-composer'], limit: 1800);
         $command = ['php', '-d', 'memory_limit=2G', '/var/www/html/vendor/bin/phpunit', '-c', '/var/www/html/phpunit.xml',

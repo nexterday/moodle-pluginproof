@@ -21,6 +21,7 @@ use PluginProof\Finding\Result;
 use PluginProof\Finding\Settings;
 use PluginProof\Plugin\Plugin;
 use PluginProof\Plugin\PluginFinder;
+use PluginProof\Proof\Database;
 use PluginProof\Proof\Docker;
 use PluginProof\Proof\GuardTest;
 use PluginProof\Proof\LeakTest;
@@ -71,6 +72,11 @@ final class Application
           --badge=<file>                    Write a file for a badge of shields.io, not in pull requests
           --online                          Ask osv.dev for known faults of libraries (sends name and version)
           --root=<directory>                Directory that paths in sarif and github start from
+
+        Options of prove and guards:
+          --database=pgsql|mariadb          Database of the throwaway site
+          --no-browser                      Do not open the pages in a browser (prove)
+          --limit=<number>                  Checks to take away, 25 if not given (guards)
 
         Exit codes: 0 nothing above the limit, 1 findings, 2 the check itself failed.
 
@@ -272,13 +278,16 @@ final class Application
      */
     private function prove(Options $options): int
     {
-        $options->allow('moodle', 'format', 'fail-on');
-        return $this->onSite($options, function (Analysis $analysis, Site $site, callable $say): ProofResult {
+        $options->allow('moodle', 'database', 'no-browser', 'format', 'fail-on');
+        $withBrowser = !$options->has('no-browser');
+        $run = static function (Analysis $analysis, Site $site, callable $say) use ($withBrowser): ProofResult {
             $say('Opening everything as different people');
             $test = new LeakTest($analysis, $site);
-            $test->run();
-            return new ProofResult($analysis->plugin, $test->findings, $test->gaps, "$test->requests requests sent");
-        });
+            $test->run($withBrowser);
+            $done = "$test->requests requests sent" . ($withBrowser ? ", $test->visits pages opened in a browser" : '');
+            return new ProofResult($analysis->plugin, $test->findings, $test->gaps, $done);
+        };
+        return $this->onSite($options, $run);
     }
 
     /**
@@ -286,7 +295,7 @@ final class Application
      */
     private function guards(Options $options): int
     {
-        $options->allow('moodle', 'format', 'fail-on', 'limit');
+        $options->allow('moodle', 'database', 'format', 'fail-on', 'limit');
         $limit = max(1, (int) $options->get('limit', '25'));
         return $this->onSite($options, function (Analysis $analysis, Site $site, callable $say) use ($limit): ProofResult {
             $test = new GuardTest($analysis, $site, $say);
@@ -309,11 +318,12 @@ final class Application
         if (!$options->has('moodle')) {
             throw new \InvalidArgumentException('Name a git checkout of Moodle with --moodle=<directory>');
         }
+        $database = Database::from($options->oneOf('database', array_column(Database::cases(), 'value')));
         $start = microtime(true);
         $say = function (string $line) use ($start): void {
             @fwrite($this->errors, sprintf("%4d s  %s\n", microtime(true) - $start, $line));
         };
-        $site = new Site(new Docker(), rtrim($options->get('moodle'), '/'), $say);
+        $site = new Site(new Docker(), rtrim($options->get('moodle'), '/'), $say, $database);
         if (function_exists('pcntl_async_signals')) {
             // exit() runs the function below, which removes the containers.
             $stop = static fn() => exit(2);

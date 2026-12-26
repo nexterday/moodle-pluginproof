@@ -24,6 +24,7 @@ final class Audience
     public const ROLES = [
         'visitor' => 'Somebody without a login',
         'unenrolled' => 'A user who is in no course',
+        'stranger' => 'A student of another course',
         'student' => 'A student',
         'peer' => 'A student of another group',
         'groupteacher' => 'A non-editing teacher of another group',
@@ -42,14 +43,14 @@ final class Audience
         if ($role === 'admin' || ($role === 'manager' && $kind !== 'secret')) {
             return null;
         }
-        $isOutside = $role === 'visitor' || $role === 'unenrolled';
+        $isOutside = in_array($role, ['visitor', 'unenrolled', 'stranger'], true);
         return match ($kind) {
             'secret' => [Finding::HIGH, Finding::PROVEN],
             'hidden' => $isOutside || in_array($role, ['student', 'peer'], true) ? [Finding::MEDIUM, Finding::PROVEN] : null,
             'hiddengrade' => $role === 'teacher' || $role === 'groupteacher' ? null : [Finding::HIGH, Finding::PROVEN],
             'personal' => self::personal($owner, $role, $isOutside),
             // Files and texts of a course can be public on purpose.
-            'file', 'course' => $isOutside ? [Finding::MEDIUM, Finding::SUSPECTED] : null,
+            'file', 'course' => $isOutside && $role !== $owner ? [Finding::MEDIUM, Finding::SUSPECTED] : null,
             default => null,
         };
     }

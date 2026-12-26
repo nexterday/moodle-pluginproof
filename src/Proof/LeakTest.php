@@ -35,19 +35,62 @@ final class LeakTest
 
     public int $requests = 0;
 
+    /** Pages that were opened in a browser. */
+    public int $visits = 0;
+
     public function __construct(private readonly Analysis $analysis, private readonly Site $site)
     {
     }
 
-    public function run(): void
+    public function run(bool $withBrowser = true): void
     {
         $this->site->write('plan', $this->plan());
         $this->site->script('seed');
         $this->site->script('arguments');
         $this->site->script('probe');
-        $this->judge($this->site->read('world'), $this->site->read('results'));
+        $results = $this->site->read('results');
+        $this->requests = count($results);
+        $results = [...$results, ...($withBrowser ? $this->browser() : [])];
+        // Tasks change and delete data, which would spoil the test that follows.
+        $this->site->keep();
+        $results = [...$results, ...$this->more('messages')];
+        $this->site->restore();
+        $this->judge($this->site->read('world'), $results);
         $this->site->script('roundtrip');
         $this->compare($this->site->read('roundtrip'));
+    }
+
+    /**
+     * @return array<int|string, mixed>
+     */
+    private function browser(): array
+    {
+        if (!$this->site->startBrowser()) {
+            $this->gaps[] = 'The browser did not start, so markup that a script makes was not looked for';
+            return [];
+        }
+        return $this->more('browser');
+    }
+
+    /**
+     * Results of a script that adds to those of the requests.
+     *
+     * @return array<int|string, mixed>
+     */
+    private function more(string $script): array
+    {
+        try {
+            $this->site->script($script);
+            $data = $this->site->read($script);
+        } catch (\RuntimeException $error) {
+            $this->gaps[] = "The step \"$script\" stopped: " . strtok($error->getMessage(), "\n");
+            return [];
+        }
+        $this->visits += (int) ($data['visits'] ?? 0);
+        foreach (is_array($data['notes'] ?? null) ? $data['notes'] : [] as $note) {
+            $this->gaps[] = (string) $note;
+        }
+        return is_array($data['results'] ?? null) ? $data['results'] : [];
     }
 
     /**
@@ -179,7 +222,6 @@ final class LeakTest
             if (!is_array($result)) {
                 continue;
             }
-            $this->requests++;
             $entry = (string) $result['entry'];
             $opened[$entry] = ($opened[$entry] ?? false) || !$result['refused'];
             // What the owner of the data gets says more than the refusal of a stranger.
@@ -272,10 +314,13 @@ final class LeakTest
     private function fileOf(string $name): array
     {
         foreach ($this->analysis->entries as $entry) {
-            if ($entry->name === $name || ($entry->kind === Kind::Files && str_starts_with($name, 'file area '))) {
+            $isArea = $entry->kind === Kind::Files && str_starts_with($name, 'file area ');
+            if ($isArea || ltrim($entry->name, '\\') === ltrim($name, '\\')) {
                 return [$entry->file(), $entry->line()];
             }
         }
-        return ['version.php', 1];
+        $isMessage = $name === 'messages' && $this->analysis->plugin->read('db/messages.php') !== '';
+        return $isMessage ? ['db/messages.php', 1]
+            : ['version.php', 1];
     }
 }

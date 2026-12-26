@@ -241,6 +241,7 @@ class pluginproof_probe {
             'refused' => $isRefused,
             'reason' => $isRefused ? $this->reason($body, $status) : '',
             'markers' => array_values(array_unique($found[0])),
+            'page' => $isHtml && $post === null,
             'live' => $isHtml && $found[0] !== [] ? $this->living($body) : [],
         ];
     }
@@ -266,7 +267,7 @@ class pluginproof_probe {
         $document = new DOMDocument();
         @$document->loadHTML(substr($body, (int) strpos($body, "\r\n\r\n") + 4), LIBXML_NONET);
         $result = [];
-        foreach ((new DOMXPath($document))->query('//*[@data-pp]') ?: [] as $element) {
+        foreach ((new DOMXPath($document))->query('//*[@data-pp and @onclick]') ?: [] as $element) {
             $result[] = $element instanceof DOMElement ? $element->getAttribute('data-pp') : '';
         }
         return array_values(array_unique($result));

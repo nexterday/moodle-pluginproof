@@ -21,6 +21,7 @@ use PluginProof\Cli\Application;
 /**
  * Runs a plugin with known faults on a real site. Needs Docker and a git checkout of Moodle:
  * PLUGINPROOF_MOODLE=/path/to/moodle vendor/bin/phpunit --group site
+ * PLUGINPROOF_DATABASE=mariadb uses another database than PostgreSQL.
  */
 #[Group('site')]
 final class SiteTest extends TestCase
@@ -33,6 +34,9 @@ final class SiteTest extends TestCase
         return [
             'prove' => ['prove', [
                 'leak proven any.php',
+                'leak proven classes/task/digest.php',
+                'leak proven classes/task/remind.php',
+                'live-markup proven later.php',
                 'live-markup proven live.php',
                 'missing-backup proven db/install.xml',
                 'privacy-delete proven db/install.xml',
@@ -60,7 +64,8 @@ final class SiteTest extends TestCase
         $errors = fopen('php://memory', 'w+');
         self::assertIsResource($errors);
         $code = (new Application($output, $errors))->run(
-            [$command, __DIR__ . '/fixtures/local_ppdemo', "--moodle=$moodle", '--format=json']
+            [$command, __DIR__ . '/fixtures/local_ppdemo', "--moodle=$moodle", '--format=json',
+                '--database=' . (getenv('PLUGINPROOF_DATABASE') ?: 'pgsql')]
         );
         rewind($output);
         rewind($errors);

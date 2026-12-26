@@ -23,7 +23,7 @@ use PluginProof\Plugin\Plugin;
 final class Site
 {
     private const WEB = 'moodlehq/moodle-php-apache:8.3';
-    private const DATABASE = 'postgres:17-alpine';
+    private const BROWSER = 'selenium/standalone-chromium:4';
     private const COMPOSER = 'composer:2';
 
     private readonly string $run;
@@ -43,7 +43,8 @@ final class Site
     public function __construct(
         private readonly Docker $docker,
         private readonly string $moodle,
-        private readonly mixed $say
+        private readonly mixed $say,
+        private readonly Database $database = Database::PostgreSql
     ) {
         $this->run = 'pluginproof-' . bin2hex(random_bytes(5));
         $this->password = bin2hex(random_bytes(12));
@@ -60,20 +61,19 @@ final class Site
     public function start(Plugin $plugin): void
     {
         ($this->say)('Starting the containers');
-        $label = "pluginproof=$this->run";
-        $this->docker->run(['network', 'create', '--internal', '--label', $label, $this->run]);
+        $this->docker->run(['network', 'create', '--internal', '--label', "pluginproof=$this->run", $this->run]);
         $this->hasNetwork = true;
-        $limits = ['--label', $label, '--network', $this->run, '--memory', '2g', '--pids-limit', '512',
-            '--security-opt', 'no-new-privileges'];
+        $limits = $this->limits();
         $this->containers[] = "$this->run-db";
-        $this->docker->run(['run', '-d', '--name', "$this->run-db", ...$limits, '-e', 'POSTGRES_USER=moodle',
-            '-e', "POSTGRES_PASSWORD=$this->password", '--tmpfs', '/var/lib/postgresql/data', self::DATABASE,
-            '-c', 'fsync=off', '-c', 'synchronous_commit=off', '-c', 'full_page_writes=off']);
+        [$options, $server] = $this->database->container($this->password);
+        $this->docker->run(['run', '-d', '--name', "$this->run-db", ...$limits, ...$options, ...$server]);
         $this->containers[] = "$this->run-web";
         $root = $this->hasPublic() ? '/var/www/html/public' : '/var/www/html';
         $this->docker->run(['run', '-d', '--name', "$this->run-web", ...$limits, '-e', "APACHE_DOCUMENT_ROOT=$root",
             '-e', "PLUGINPROOF_RUN=$this->run", '-e', "PLUGINPROOF_DB=$this->run-db",
-            '-e', "PLUGINPROOF_HOST=$this->run-web",
+            '-e', "PLUGINPROOF_HOST=$this->run-web", '-e', 'PLUGINPROOF_DBTYPE=' . $this->database->value,
+            // Nothing is sent. Each mail becomes a file.
+            '-e', 'PHP_INI-sendmail_path=sh /tmp/pluginproof/sendmail.sh',
             '-e', "PLUGINPROOF_PASSWORD=$this->password", self::WEB]);
 
         ($this->say)('Copying Moodle');
@@ -86,33 +86,85 @@ final class Site
         $this->putText((string) file_get_contents("$scripts/config.php"), '/var/www/html/config.php');
         $service = (string) file_get_contents("$scripts/service.php");
         $this->putText($service, $this->root() . '/pluginproofservice.php');
-        foreach (['start', 'seed', 'arguments', 'probe', 'roundtrip'] as $name) {
+        foreach (['start', 'seed', 'arguments', 'probe', 'browser', 'messages', 'roundtrip'] as $name) {
             if (is_file("$scripts/$name.php")) {
                 $this->putText((string) file_get_contents("$scripts/$name.php"), "/tmp/pluginproof/$name.php");
             }
         }
+        $this->putText((string) file_get_contents("$scripts/sendmail.sh"), '/tmp/pluginproof/sendmail.sh');
+        $this->exec(['mkdir', '-p', '/tmp/pluginproof/mail'], 'root');
         $own = ['/var/www/moodledata', '/var/www/phpunitdata', '/tmp/pluginproof'];
         $this->exec(['chown', '-R', 'www-data:www-data', ...$own], 'root');
-        for ($try = 0; $this->docker->attempt(['exec', "$this->run-db", 'pg_isready', '-U', 'moodle'])[0] !== 0; $try++) {
-            if ($try > 60) {
+        for ($try = 0; $this->docker->attempt(['exec', "$this->run-db", ...$this->database->ready()])[0] !== 0; $try++) {
+            if ($try > 90) {
                 throw new \RuntimeException('The database did not start');
             }
             sleep(1);
         }
     }
 
+    /**
+     * @return list<string>
+     */
+    private function limits(): array
+    {
+        return ['--label', "pluginproof=$this->run", '--network', $this->run, '--memory', '2g', '--pids-limit', '512',
+            '--security-opt', 'no-new-privileges'];
+    }
+
+    /**
+     * Starts a browser in the closed network.
+     *
+     * @return bool False when it cannot be used on this computer.
+     */
+    public function startBrowser(): bool
+    {
+        $name = "$this->run-browser";
+        $this->containers[] = $name;
+        $start = ['run', '-d', '--name', $name, ...$this->limits(), '--shm-size', '512m', self::BROWSER];
+        // The first time the image has to be downloaded.
+        if ($this->docker->attempt($start, null, null, 1800)[0] !== 0) {
+            return false;
+        }
+        for ($try = 0; $try < 60; $try++) {
+            $text = $this->docker->attempt(['exec', "$this->run-web", 'curl', '-s', "http://$name:4444/status"])[1];
+            if (preg_match('/"ready":\s*true/', $text)) {
+                return true;
+            }
+            sleep(1);
+        }
+        return false;
+    }
+
+    /**
+     * Keeps a copy of the database, so that something can be tried that changes data.
+     */
+    public function keep(): void
+    {
+        $this->docker->run(['exec', "$this->run-db", ...$this->database->keep()]);
+    }
+
+    /**
+     * Goes back to the copy of the database.
+     */
+    public function restore(): void
+    {
+        $this->docker->run(['exec', "$this->run-db", ...$this->database->restore()]);
+        $this->exec(['php', '/var/www/html/admin/cli/purge_caches.php']);
+    }
+
     public function install(Plugin $plugin): void
     {
-        $cached = $this->cache('site') . '.sql';
+        $isUsual = $this->database === Database::PostgreSql;
+        $cached = $this->cache($isUsual ? 'site' : "site-{$this->database->value}") . '.sql';
         $database = ['exec', '-i', "$this->run-db"];
         if (is_file($cached)) {
             ($this->say)('Loading an empty site');
-            $load = ['psql', '-q', '-U', 'moodle', '-d', 'moodle', '-v', 'ON_ERROR_STOP=1'];
-            $this->docker->run([...$database, ...$load], $cached);
+            $this->docker->run([...$database, ...$this->database->load()], $cached);
         } else {
             ($this->say)('Installing Moodle, only the first time');
             $this->installEmpty();
-            $this->docker->run([...$database, 'pg_dump', '-U', 'moodle', 'moodle'], null, "$cached.$this->run");
+            $this->docker->run([...$database, ...$this->database->dump()], null, "$cached.$this->run");
             rename("$cached.$this->run", $cached);
         }
         ($this->say)('Installing the plugin');

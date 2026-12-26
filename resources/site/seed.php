@@ -49,8 +49,8 @@ class pluginproof_seed {
     public function marker(string $place, string $kind, string $owner = '', bool $markup = false): string {
         $id = sprintf('ppm%04dq', count($this->markers) + 1);
         $this->markers[$id] = ['place' => $place, 'kind' => $kind, 'owner' => $owner];
-        // Moodle's own cleaning removes data attributes, so a living element with this one was neither cleaned nor escaped.
-        return $markup ? "<b data-pp=\"$id\">$id</b>" : $id;
+        // Every kind of cleaning removes onclick, so a living element with it was neither cleaned nor escaped.
+        return $markup ? "<b data-pp=\"$id\" onclick=\"1\">$id</b>" : $id;
     }
 
     public function people(string $password): void {
@@ -319,4 +319,5 @@ $seed->secrets();
 $seed->tables($plan['tables']);
 $files = $seed->files($plan['areas']);
 purge_all_caches();
-pluginproof_write('world', ['markers' => $seed->markers, 'ids' => $seed->ids, 'notes' => $seed->notes, 'files' => $files]);
+pluginproof_write('world', ['markers' => $seed->markers, 'ids' => $seed->ids, 'notes' => $seed->notes, 'files' => $files,
+    'people' => array_map(static fn(stdClass $user): array => [(int) $user->id, $user->email], $seed->users)]);
