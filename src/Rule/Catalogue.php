@@ -50,12 +50,16 @@ final class Catalogue
         'raw-curl' => 'A request ignores the network settings of the site',
         'visible-secret' => 'A setting shows a secret as plain text',
         'secret-in-code' => 'The code contains a secret',
+        'secret-in-log' => 'A secret is written to a log or to the page',
         'library-fault' => 'A library has known faults',
         'unsafe-path' => 'Text of a request is part of a file path',
         'missing-text' => 'A text of the interface is missing',
         'deprecated-core' => 'A deprecated function or class of Moodle is used',
         'removed-core' => 'A function or class is missing in a supported version of Moodle',
         'outdated-template' => 'A copied template lacks escaping that Moodle has',
+        'leak' => 'On the test site, a person got data of somebody else',
+        'live-markup' => 'On the test site, stored markup became a part of the page',
+        'untested-guard' => 'No test fails when a check is taken away',
     ];
 
     public static function title(string $rule): string

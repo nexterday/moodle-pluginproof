@@ -35,8 +35,16 @@ final class Choices
             if (preg_match('~^(tests|lang)/~', $unit->file->path)) {
                 continue;
             }
-            foreach ((new NodeFinder())->findInstanceOf($unit->statements, Expr::class) as $expr) {
+            $finder = new NodeFinder();
+            foreach ($finder->findInstanceOf($unit->statements, Expr::class) as $expr) {
                 $this->look($expr, $unit);
+            }
+            foreach ($finder->findInstanceOf($unit->statements, Node\Stmt\Switch_::class) as $switch) {
+                foreach ($switch->cases as $case) {
+                    if ($case->cond !== null) {
+                        $this->add($switch->cond, $case->cond, $unit);
+                    }
+                }
             }
         }
     }
@@ -49,6 +57,19 @@ final class Choices
         ) {
             $this->add($expr->left, $expr->right, $unit);
             $this->add($expr->right, $expr->left, $unit);
+        } elseif (
+            $expr instanceof Expr\FuncCall && $expr->name instanceof Node\Name
+            && $expr->name->toLowerString() === 'in_array' && count($expr->getArgs()) > 1
+        ) {
+            $list = $expr->getArgs()[1]->value;
+            if ($list instanceof Expr\ClassConstFetch && $list->name instanceof Node\Identifier) {
+                $class = $list->class instanceof Node\Name && $list->class->toLowerString() !== 'self'
+                    ? $this->code->classInfo($list->class->toString()) : $unit->class;
+                $list = $class?->constants[$list->name->toString()] ?? null;
+            }
+            foreach ($list instanceof Expr\Array_ ? $list->items : [] as $item) {
+                $this->add($expr->getArgs()[0]->value, $item->value, $unit);
+            }
         } elseif ($expr instanceof Expr\Match_) {
             foreach ($expr->arms as $arm) {
                 foreach ($arm->conds ?? [] as $cond) {

@@ -141,6 +141,7 @@ final class ProofTest extends TestCase
         $world = ['markers' => ['ppm0001q' => $marker], 'notes' => ['A note']];
         $test->judge($world, [
             ['role' => 'visitor', 'markers' => ['ppm0001q'], 'live' => ['ppm0001q']] + $request,
+            ['role' => 'peer', 'markers' => ['ppm0001q']] + $request,
             ['role' => 'teacher', 'markers' => ['ppm0001q']] + $request,
             ['entry' => 'row.php', 'role' => 'admin', 'markers' => [], 'refused' => true, 'reason' => 'HTTP 404'] + $request,
         ]);

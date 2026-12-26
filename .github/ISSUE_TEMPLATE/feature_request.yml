@@ -1,0 +1,14 @@
+name: Idea
+description: A new rule or another improvement.
+body:
+  - type: textarea
+    id: fault
+    attributes:
+      label: Which fault should be found, or what is missing
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Code with the fault, and the same code corrected
+      render: php

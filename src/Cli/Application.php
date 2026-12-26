@@ -26,12 +26,14 @@ use PluginProof\Proof\GuardTest;
 use PluginProof\Proof\LeakTest;
 use PluginProof\Proof\ProofResult;
 use PluginProof\Proof\Site;
+use PluginProof\Report\Badge;
 use PluginProof\Report\FindingsJson;
 use PluginProof\Report\FindingsText;
 use PluginProof\Report\GitHub;
 use PluginProof\Report\ReleaseDiff;
 use PluginProof\Report\Sarif;
 use PluginProof\Rule\LibraryRules;
+use PluginProof\Rule\OwnRules;
 use PluginProof\Report\TableText;
 use PluginProof\Scan;
 
@@ -50,6 +52,7 @@ final class Application
           pluginproof table <path> [--format=text|json]   List all entry points with their access checks
           pluginproof prove <path> --moodle=<directory>   Run the plugin on a throwaway site (needs Docker)
           pluginproof guards <path> --moodle=<directory>  Find checks that no test of the plugin looks after (needs Docker)
+          pluginproof make-rule <path> --finding=<file>:<line>   Make a rule of your own from a finding
           pluginproof diff <old> <new>                    Compare access and personal data of two releases
           pluginproof baseline <path> [--out=<file>]      Write a file with all present findings
           pluginproof --version
@@ -64,6 +67,8 @@ final class Application
           --level=traced                    Leave out findings that are only suspected
           --fail-on=low|medium|high|note    Lowest severity for exit code 1, low if not given
           --summary=<file>                  Add a summary in Markdown to this file
+          --rules=<file>                    Your own rules in YAML, see docs/own-rules.md
+          --badge=<file>                    Write a file for a badge of shields.io, not in pull requests
           --online                          Ask osv.dev for known faults of libraries (sends name and version)
           --root=<directory>                Directory that paths in sarif and github start from
 
@@ -94,6 +99,7 @@ final class Application
                 'diff' => $this->diff($options),
                 'prove' => $this->prove($options),
                 'guards' => $this->guards($options),
+                'make-rule' => $this->makeRule($options),
                 'core-data' => $this->coreData($options),
                 'version' => $this->write('PluginProof ' . self::VERSION . "\n"),
                 'help' => $this->write(self::HELP),
@@ -143,7 +149,18 @@ final class Application
 
     private function scan(Options $options): int
     {
-        $options->allow('format', 'baseline', 'config', 'fail-on', 'level', 'summary', 'root', 'online');
+        $options->allow(
+            'format',
+            'baseline',
+            'config',
+            'fail-on',
+            'level',
+            'summary',
+            'root',
+            'online',
+            'rules',
+            'badge'
+        );
         $format = $options->oneOf('format', ['text', 'json', 'sarif', 'github']);
         $limit = $options->oneOf('fail-on', [Finding::LOW, ...Finding::SEVERITIES]);
         $level = $options->oneOf('level', ['', Finding::TRACED]);
@@ -157,6 +174,9 @@ final class Application
         });
         if ($options->has('summary')) {
             $this->save($options->get('summary'), GitHub::summary($results), true);
+        }
+        if ($options->has('badge') && Badge::isAllowed()) {
+            $this->save($options->get('badge'), Badge::render($results, self::VERSION));
         }
         foreach ($results as $result) {
             if ($result->exceeds($limit)) {
@@ -173,6 +193,7 @@ final class Application
     {
         $baseline = $options->has('baseline') ? Baseline::load($options->get('baseline')) : Baseline::none();
         $ask = $options->has('online') ? LibraryRules::osv(...) : null;
+        $rules = $options->has('rules') ? OwnRules::load($this->existing($options->get('rules'))) : OwnRules::none();
         $results = [];
         foreach ($this->plugins($options->path()) as $plugin) {
             $own = $plugin->root . '/' . Settings::FILE;
@@ -182,7 +203,7 @@ final class Application
                 is_file($own) => Settings::load($own),
                 default => Settings::none(),
             };
-            $results[] = new Result(new Scan($plugin, $ask), $baseline, $settings, $level);
+            $results[] = new Result(new Scan($plugin, $ask, $rules), $baseline, $settings, $level);
         }
         return $results;
     }
@@ -202,6 +223,31 @@ final class Application
         $out = $options->get('out', 'pluginproof-baseline.json');
         $this->save($out, Baseline::write($plugins));
         return $this->write("$count findings written to $out\n");
+    }
+
+    /**
+     * Writes a rule that looks for the fault of one finding in other plugins.
+     */
+    private function makeRule(Options $options): int
+    {
+        $options->allow('finding');
+        [$file, $line] = explode(':', $options->get('finding')) + ['', ''];
+        $number = max(0, (int) $line);
+        foreach ($this->plugins($options->path()) as $plugin) {
+            $scan = new Scan($plugin);
+            foreach ($scan->findings as $finding) {
+                if ($finding->file === $file && $finding->line === $number) {
+                    return $this->write(OwnRules::from($scan->analysis, $finding));
+                }
+            }
+            if ($number > 0 && $plugin->read($file) !== '') {
+                // A fault that somebody found by reading and not with this tool.
+                $text = 'Describe the fault here';
+                $own = new Finding('rule', Finding::MEDIUM, Finding::SUSPECTED, $file, $number, $text, '');
+                return $this->write(OwnRules::from($scan->analysis, $own));
+            }
+        }
+        throw new \InvalidArgumentException('Name the place with --finding=<file>:<line>, as in the report');
     }
 
     private function diff(Options $options): int

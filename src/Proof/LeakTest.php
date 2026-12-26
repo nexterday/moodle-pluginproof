@@ -58,30 +58,25 @@ final class LeakTest
     public function compare(array $trip): void
     {
         $rules = [
-            'lost' => ['missing-backup', Finding::LOW, 'The rows of %s are missing in the copy of a course',
+            'lost' => ['missing-backup', Finding::LOW, Finding::PROVEN, 'The rows of %s are missing in the copy of a course',
                 'Add backup and restore classes, or say in the README that this data is left out on purpose.'],
-            'mapping' => ['restore-mapping', Finding::MEDIUM, 'After a restore, %s still points to the old course',
+            'mapping' => ['restore-mapping', Finding::MEDIUM, Finding::PROVEN,
+                'After a restore, %s still points to the old course',
                 'Set the new id with get_mappingid() or from the task.'],
-            'export' => ['privacy-export', Finding::LOW, 'The export of personal data does not contain %s',
-                'Export this field in export_user_data().'],
-            'delete' => ['privacy-delete', Finding::MEDIUM, 'After the deletion of personal data, %s is still there',
+            // A plugin may export the text of an answer instead of its key, so a person has to look.
+            'export' => ['privacy-export', Finding::LOW, Finding::SUSPECTED,
+                'The export of personal data does not contain the stored value of %s',
+                'Export this field in export_user_data(), if it is not there in another form.'],
+            // Text can stay on purpose when it no longer belongs to a person, but then the row must not name them.
+            'delete' => ['privacy-delete', Finding::MEDIUM, Finding::PROVEN,
+                'After the deletion of personal data, %s is still there',
                 'Remove or clear this field in delete_data_for_user().'],
         ];
-        foreach ($rules as $key => [$rule, $severity, $message, $advice]) {
+        foreach ($rules as $key => [$rule, $severity, $level, $message, $advice]) {
             foreach (is_array($trip[$key] ?? null) ? $trip[$key] : [] as $place) {
                 $place = (string) $place;
                 $text = sprintf($message, $place);
-                $this->findings[] = new Finding(
-                    $rule,
-                    $severity,
-                    Finding::PROVEN,
-                    'db/install.xml',
-                    1,
-                    $text,
-                    $place,
-                    [],
-                    $advice
-                );
+                $this->findings[] = new Finding($rule, $severity, $level, 'db/install.xml', 1, $text, $place, [], $advice);
             }
         }
         foreach (is_array($trip['notes'] ?? null) ? $trip['notes'] : [] as $note) {
@@ -178,6 +173,7 @@ final class LeakTest
         $markers = is_array($world['markers'] ?? null) ? $world['markers'] : [];
         $opened = [];
         $reasons = [];
+        $proven = [];
         $leaks = [];
         foreach ($results as $result) {
             if (!is_array($result)) {
@@ -186,9 +182,9 @@ final class LeakTest
             $this->requests++;
             $entry = (string) $result['entry'];
             $opened[$entry] = ($opened[$entry] ?? false) || !$result['refused'];
-            // What the administrator gets says more than a missing capability.
-            if ($result['role'] === 'admin' && $result['refused']) {
-                $reasons[$entry] ??= (string) $result['reason'];
+            // What the owner of the data gets says more than the refusal of a stranger.
+            if ($result['refused'] && in_array($result['role'], ['student', 'admin'], true)) {
+                $reasons[$entry][$result['role']] ??= (string) $result['reason'];
             }
             foreach ($result['markers'] as $id) {
                 $marker = $markers[$id] ?? null;
@@ -198,6 +194,9 @@ final class LeakTest
                 $role = (string) $result['role'];
                 $verdict = Audience::judge($marker['kind'], $marker['owner'], $role);
                 if ($verdict !== null) {
+                    if ($verdict[1] === Finding::PROVEN) {
+                        $proven[$entry][$marker['place']] = true;
+                    }
                     $leaks[$entry][$verdict[1]][$verdict[0]][$marker['place']][$role] ??= (string) $result['path'];
                 }
                 if (in_array($id, $result['live'], true)) {
@@ -209,13 +208,18 @@ final class LeakTest
             foreach ($levels as $level => $severities) {
                 foreach ($severities as $severity => $places) {
                     foreach ($places as $place => $roles) {
+                        // One finding for each place is enough, with the clearest case.
+                        if ($level === Finding::SUSPECTED && isset($proven[$entry][$place])) {
+                            continue;
+                        }
                         $this->add($entry, $level, $severity, $place, $roles);
                     }
                 }
             }
         }
         foreach (array_keys($opened, false, true) as $entry) {
-            $reason = isset($reasons[$entry]) ? " ($reasons[$entry])" : '';
+            $reason = $reasons[$entry]['student'] ?? $reasons[$entry]['admin'] ?? null;
+            $reason = $reason === null ? '' : " ($reason)";
             $this->gaps[] = "$entry refused every request, so nothing is known about it$reason";
         }
         foreach (is_array($world['notes'] ?? null) ? $world['notes'] : [] as $note) {

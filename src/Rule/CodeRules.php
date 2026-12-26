@@ -90,6 +90,10 @@ final class CodeRules
         if (!$call->node instanceof Expr\FuncCall || $call->target !== null) {
             return;
         }
+        if (in_array($call->name, ['mtrace', 'error_log', 'debugging', 'var_dump', 'print_r', 'mtrace_exception'], true)) {
+            $this->logged($unit, $call);
+            return;
+        }
         if ($call->name === 'unserialize' && !$this->allowsNoClasses($call)) {
             $this->add(
                 'unserialize',
@@ -123,6 +127,30 @@ final class CodeRules
                 $call->name,
                 'Use the class curl of Moodle or \core\http_client.'
             );
+        }
+    }
+
+    /**
+     * "mtrace(get_config('local_x', 'apikey'))".
+     */
+    private function logged(Unit $unit, Call $call): void
+    {
+        foreach ((new NodeFinder())->findInstanceOf($call->node->getArgs(), Expr\FuncCall::class) as $inner) {
+            $isConfig = $inner->name instanceof Node\Name && $inner->name->toLowerString() === 'get_config'
+                && isset($inner->getArgs()[1]);
+            $name = $isConfig ? $this->analysis->code->constant($inner->getArgs()[1]->value, $unit->class) : null;
+            if (is_string($name) && preg_match('/(secret|password|apikey|api_key|token|privatekey)$/i', $name)) {
+                $this->add(
+                    'secret-in-log',
+                    Finding::MEDIUM,
+                    Finding::TRACED,
+                    $unit,
+                    $call->line(),
+                    "$call->name() writes the setting $name",
+                    $name,
+                    'Write whether the setting is filled in, not its value.'
+                );
+            }
         }
     }
 
