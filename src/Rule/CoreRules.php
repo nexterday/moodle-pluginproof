@@ -184,7 +184,10 @@ final class CoreRules
 
     private function isGuarded(string $name): bool
     {
-        $pattern = '/(function|class)_exists\(\s*[\'"\\\\]*' . preg_quote($name, '/') . '\b/i';
+        // Also a class that the plugin brings itself under the old name, with class_alias().
+        $quoted = preg_quote($name, '/');
+        $pattern = '/(function|class)_exists\(\s*[\'"\\\\]*' . $quoted . '\b'
+            . '|class_alias\([^,;]+,\s*[\'"\\\\]*' . $quoted . '\b/i';
         foreach ($this->analysis->code->files as $file) {
             if (preg_match($pattern, $this->analysis->plugin->read($file->path))) {
                 return true;

@@ -560,6 +560,9 @@ final class Request
             $this->facts->changes[$place] ??= ['unit' => $unit, 'line' => $call->line(), 'what' => $what,
                 'parameter' => (string) strstr($condition, ':', true), 'near' => $depth < 2, 'deep' => $depth > 3];
         }
+        if ($call->isDatabase() && $call->name === 'record_exists') {
+            $this->compared($call, $call->argument(1), $unit, $known);
+        }
         if ($call->isDatabase() && in_array($call->name, self::READS, true) && is_string($table)) {
             $conditions = $call->argument($call->name === 'set_field' ? 3 : ($call->name === 'get_field' ? 2 : 1));
             foreach ($conditions instanceof Expr\Array_ ? $conditions->items : [] as $item) {
@@ -571,7 +574,7 @@ final class Request
                         'parameter' => (string) strstr($parameter, ':', true)];
                 }
             }
-            $this->compared($call, $table, $conditions, $unit, $known);
+            $this->compared($call, $conditions, $unit, $known);
             if ($conditions instanceof Expr\Array_ && count($conditions->items) === 1) {
                 $item = $conditions->items[0];
                 $parameter = $this->requested($item->value, $unit, $known);
@@ -590,7 +593,7 @@ final class Request
      *
      * @param array<string, string> $known
      */
-    private function compared(Call $call, string $table, ?Expr $conditions, Unit $unit, array $known): void
+    private function compared(Call $call, ?Expr $conditions, Unit $unit, array $known): void
     {
         $isEnforced = $call->name === 'record_exists' || $this->finder->findFirst(
             $call->node->getArgs(),
@@ -599,11 +602,17 @@ final class Request
         if (!$isEnforced || !$conditions instanceof Expr\Array_ || count($conditions->items) < 2) {
             return;
         }
+        // The row that is looked for is "id", or else the first field: ['source' => $recordid, 'activity' => $activityid].
+        $names = [];
         foreach ($conditions->items as $item) {
             $parameter = $this->requested($item->value, $unit, $known);
-            if ($item->key instanceof Node\Scalar\String_ && $item->key->value === 'id' && $parameter !== null) {
-                $this->facts->compared[$table . ' ' . strstr($parameter, ':', true)] = true;
+            if ($item->key instanceof Node\Scalar\String_ && $parameter !== null) {
+                $names[$item->key->value] = (string) strstr($parameter, ':', true);
             }
+        }
+        $name = $names['id'] ?? reset($names);
+        if ($name !== false) {
+            $this->facts->compared[$name] = true;
         }
     }
 

@@ -13,7 +13,9 @@ declare(strict_types=1);
 
 namespace PluginProof\Entry;
 
+use PhpParser\Node;
 use PhpParser\Node\Expr;
+use PhpParser\NodeFinder;
 use PluginProof\Code\Call;
 use PluginProof\Code\CallResolver;
 use PluginProof\Code\CodeBase;
@@ -49,8 +51,11 @@ final class GuardFinder
     private const FOREIGN_CHECK = '/^(require_\w+|(check|ensure|assert|verify)_?(\w+_)?'
         . '(login|loggedin|view|access|permissions?|capability|capabilities|can_\w+))$/';
 
+    private readonly NodeFinder $finder;
+
     public function __construct(private readonly CodeBase $code, private readonly CallResolver $calls)
     {
+        $this->finder = new NodeFinder();
     }
 
     /**
@@ -101,9 +106,32 @@ final class GuardFinder
                 $this->follow($call->target, [...$path, $call->target->label()], $result, $seen);
             }
         }
+        // $token == sha1($userid . $secret), as in the calendar export of Moodle.
+        $signature = $this->finder->findFirst($unit->statements, self::isSignature(...));
+        if ($signature !== null) {
+            $result[] = new Guard(Guard::TOKEN, 'signature', false, $unit, $signature->getStartLine(), $path);
+        }
         foreach ($this->calls->includes($unit) as $file) {
             $this->follow($file, [...$path, $file->label()], $result, $seen);
         }
+    }
+
+    private static function isSignature(Node $node): bool
+    {
+        if (
+            !$node instanceof Expr\BinaryOp\Equal && !$node instanceof Expr\BinaryOp\Identical
+            && !$node instanceof Expr\BinaryOp\NotEqual && !$node instanceof Expr\BinaryOp\NotIdentical
+        ) {
+            return false;
+        }
+        foreach ([$node->left, $node->right] as $side) {
+            $isHash = $side instanceof Expr\FuncCall && $side->name instanceof Node\Name
+                && in_array($side->name->toLowerString(), ['sha1', 'md5', 'hash', 'hash_hmac'], true);
+            if ($isHash) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

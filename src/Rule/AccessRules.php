@@ -76,7 +76,8 @@ final class AccessRules
             $this->service($row);
             $this->task($row);
             $this->hiddenGrades($row, $facts);
-            foreach ($facts->redirects as $redirect) {
+            // A signed address was written by the site itself.
+            foreach ($row->of(Guard::TOKEN) === [] ? $facts->redirects : [] as $redirect) {
                 $this->add(
                     'open-redirect',
                     Finding::MEDIUM,
@@ -158,7 +159,10 @@ final class AccessRules
     {
         $says = '~RequireLogin|ignore[^\n]{0,40}login|(no|without)\s(a\s)?login|'
             . 'login[^\n;]{0,30}(not (needed|required|necessary)|elsewhere|on purpose)~i';
-        return $this->analysis->plugin->type() === 'auth'
+        // The service that takes the payment calls these pages.
+        $isCallback = $this->analysis->plugin->type() === 'paygw'
+            && preg_match('~(callback|webhook|notif|ipn|result|return)\w*\.php$~', $unit->file->path);
+        return $isCallback || $this->analysis->plugin->type() === 'auth'
             || preg_match($says, $this->analysis->plugin->read($unit->file->path)) === 1;
     }
 
@@ -245,7 +249,7 @@ final class AccessRules
     private function rows(AccessRow $row, Facts $facts): void
     {
         foreach ($row->of(Guard::TOKEN) === [] ? $facts->rows : [] as $found) {
-            if (isset($facts->compared[$found['table'] . ' ' . $found['parameter']])) {
+            if (isset($facts->compared[$found['parameter']])) {
                 continue;
             }
             $fields = $this->schema->tables()[$found['table']] ?? [];
@@ -438,16 +442,18 @@ final class AccessRules
             }
         }
         $touches = $row->of(Guard::WRITE) !== [] || $row->of(Guard::READ) !== [];
+        $isAllowed = $row->capability() === AccessRow::PRESENT;
         $public = ($row->entry->declaration['loginrequired'] ?? true) === false;
         if (!$public && array_intersect_key($calls, self::CONTEXT_CHECKS) === [] && $touches) {
             $this->add(
                 'service-context',
-                Finding::MEDIUM,
+                $isAllowed ? Finding::LOW : Finding::MEDIUM,
                 Finding::TRACED,
                 $unit,
                 $unit->line(),
-                "The web service {$row->entry->name} does not call validate_context(), so nobody checks that the person "
-                    . 'may enter the course or activity',
+                "The web service {$row->entry->name} does not call validate_context(), so " . ($isAllowed
+                    ? 'only a capability is checked, and not whether the course or activity is open to the person'
+                    : 'nobody checks that the person may enter the course or activity'),
                 $row->entry->name,
                 'Call self::validate_context() with the context of the object.'
             );

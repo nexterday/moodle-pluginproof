@@ -152,7 +152,8 @@ final class World
     {
         $class = $value->class;
         if ($class === 'server') {
-            return in_array($name, ['REMOTE_ADDR', 'REQUEST_METHOD', 'SERVER_NAME', 'REQUEST_TIME', 'HTTPS'], true)
+            return in_array($name, ['REMOTE_ADDR', 'REQUEST_METHOD', 'SERVER_NAME', 'REQUEST_TIME', 'HTTPS', 'argv',
+                'argc'], true)
                 ? Value::safe()
                 : Value::of(Value::RAW, new Origin(Origin::REQUEST, "\$_SERVER['$name']", $file, $line));
         }

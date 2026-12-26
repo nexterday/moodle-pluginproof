@@ -372,6 +372,14 @@ final class PrivacyRules
         $names = [];
         foreach ($this->finder->find($unit->statements, static fn(Node $n): bool => true) as $node) {
             $target = $node instanceof Expr\Assign ? $node->var : null;
+            // $record = (object) ['userid' => $userid]
+            $new = $node instanceof Expr\Assign ? $node->expr : null;
+            $new = $new instanceof Expr\Cast\Object_ ? $new->expr : $new;
+            foreach ($new instanceof Expr\Array_ ? $new->items : [] as $item) {
+                if ($item->key instanceof Node\Scalar\String_) {
+                    $names[$item->key->value] = true;
+                }
+            }
             foreach ($node instanceof Node\Stmt\Unset_ ? $node->vars : array_filter([$target]) as $changed) {
                 if ($changed instanceof Expr\PropertyFetch || $changed instanceof Expr\ArrayDimFetch) {
                     $name = $changed instanceof Expr\PropertyFetch ? $changed->name : $changed->dim;

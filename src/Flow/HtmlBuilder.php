@@ -44,6 +44,10 @@ final class HtmlBuilder
         $start = $parts[0] ?? '';
         $start = $start instanceof Value ? (string) $start->constant() : $start;
         $anchored = preg_match('~^(https?://.|/|#|\?|mailto:)~i', $start) === 1;
+        // $CFG->wwwroot . '/course/view.php?id=' . $id
+        $second = $parts[1] ?? '';
+        $anchored = $anchored || ($parts[0] ?? null) instanceof Value && $parts[0]->states === []
+            && is_string($second) && str_starts_with($second, '/');
         foreach ($parts as $part) {
             if (is_string($part)) {
                 $context->text($part);
