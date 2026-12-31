@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 264" role="img" aria-labelledby="t">
+<title id="t">Three steps. A test site gets a note that belongs to a student and holds a marker. Eight different people open every page. One of them, a user who is in no course, can read the note. The finding is proven, and the site is deleted.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="16" y="4" width="222" height="24" fill="#ffffff"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">1 data with a marker</text>
+<rect x="20" y="62" width="248" height="112" rx="4" fill="none" stroke="#8c959f" stroke-width="2"/>
+<rect x="30" y="52" width="90" height="20" fill="#ffffff"/>
+<text x="36" y="67" font-size="14" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">test site</text>
+<text x="36" y="93" font-size="14" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">note of a student</text>
+<text x="36" y="116" font-size="14" font-weight="700" fill="#0f766e" text-anchor="start" xml:space="preserve">marker: k7f2</text>
+<rect x="20" y="101" width="6" height="20" fill="#0f766e"/>
+<text x="20" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Every text gets a marker</text>
+<text x="20" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">of its own.</text>
+<path d="M303 147l-12-9v18z" fill="#59636e"/>
+<rect x="308" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="322" y="4" width="212" height="24" fill="#ffffff"/>
+<text x="330" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">2 eight people look</text>
+<rect x="326" y="62" width="248" height="112" rx="4" fill="none" stroke="#8c959f" stroke-width="2"/>
+<rect x="336" y="52" width="90" height="20" fill="#ffffff"/>
+<text x="342" y="67" font-size="14" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">test site</text>
+<circle cx="360" cy="82" r="8" fill="none" stroke="#8c959f" stroke-width="2.4"/><path d="M346 112a14 16 0 0 1 28 0z" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<circle cx="420" cy="82" r="8" fill="#b42318" stroke="#b42318" stroke-width="2.4"/><path d="M406 112a14 16 0 0 1 28 0z" fill="#b42318" stroke="#b42318" stroke-width="2.4"/>
+<circle cx="480" cy="82" r="8" fill="none" stroke="#8c959f" stroke-width="2.4"/><path d="M466 112a14 16 0 0 1 28 0z" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<circle cx="540" cy="82" r="8" fill="none" stroke="#8c959f" stroke-width="2.4"/><path d="M526 112a14 16 0 0 1 28 0z" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<circle cx="360" cy="130" r="8" fill="none" stroke="#8c959f" stroke-width="2.4"/><path d="M346 160a14 16 0 0 1 28 0z" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<circle cx="420" cy="130" r="8" fill="none" stroke="#8c959f" stroke-width="2.4"/><path d="M406 160a14 16 0 0 1 28 0z" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<circle cx="480" cy="130" r="8" fill="none" stroke="#8c959f" stroke-width="2.4"/><path d="M466 160a14 16 0 0 1 28 0z" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<circle cx="540" cy="130" r="8" fill="none" stroke="#8c959f" stroke-width="2.4"/><path d="M526 160a14 16 0 0 1 28 0z" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="326" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Each page is opened as</text>
+<text x="326" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">eight different people.</text>
+<path d="M609 147l-12-9v18z" fill="#59636e"/>
+<rect x="614" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="628" y="4" width="160" height="24" fill="#ffffff"/>
+<text x="636" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">3 it is proven</text>
+<rect x="632" y="62" width="248" height="112" rx="4" fill="none" stroke="#8c959f" stroke-width="2"/>
+<rect x="642" y="52" width="64" height="20" fill="#ffffff"/>
+<text x="648" y="67" font-size="14" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">report</text>
+<text x="648" y="93" font-size="14" font-weight="700" fill="#b42318" text-anchor="start" xml:space="preserve">a user in no course</text>
+<rect x="632" y="78" width="6" height="20" fill="#b42318"/>
+<text x="648" y="116" font-size="14" font-weight="700" fill="#b42318" text-anchor="start" xml:space="preserve">read the note</text>
+<rect x="632" y="101" width="6" height="20" fill="#b42318"/>
+<text x="648" y="139" font-size="14" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">high, proven</text>
+<text x="632" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">It has happened. Then the</text>
+<text x="632" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">site is deleted.</text>
+</g>
+</svg>

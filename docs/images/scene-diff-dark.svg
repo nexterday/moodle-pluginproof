@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 264" role="img" aria-labelledby="t">
+<title id="t">Three steps. An administrator has release 2.3 of a plugin and wants to install 2.4. The command diff lists what is new: a web service without a capability check, and an outside address. The administrator asks the author before installing.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="16" y="4" width="170" height="24" fill="#0d1117"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">1 a new release</text>
+<rect x="20" y="62" width="116" height="112" rx="4" fill="none" stroke="#6e7681" stroke-width="2"/>
+<rect x="30" y="52" width="38" height="20" fill="#0d1117"/>
+<text x="36" y="67" font-size="14" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">2.3</text>
+<text x="36" y="93" font-size="14" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">plugin</text>
+<rect x="152" y="62" width="116" height="112" rx="4" fill="none" stroke="#5eead4" stroke-width="2"/>
+<rect x="162" y="52" width="38" height="20" fill="#0d1117"/>
+<text x="168" y="67" font-size="14" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">2.4</text>
+<text x="168" y="93" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">plugin</text>
+<text x="20" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">You know 2.3 and want to</text>
+<text x="20" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">install 2.4.</text>
+<path d="M303 147l-12-9v18z" fill="#9198a1"/>
+<rect x="308" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="322" y="4" width="160" height="24" fill="#0d1117"/>
+<text x="330" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">2 compare them</text>
+<rect x="326" y="62" width="248" height="112" rx="4" fill="none" stroke="#6e7681" stroke-width="2"/>
+<rect x="336" y="52" width="99" height="20" fill="#0d1117"/>
+<text x="342" y="67" font-size="14" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">2.3 to 2.4</text>
+<text x="342" y="93" font-size="14" font-weight="700" fill="#5eead4" text-anchor="start" xml:space="preserve">+ web service: export</text>
+<rect x="326" y="78" width="6" height="20" fill="#5eead4"/>
+<text x="342" y="116" font-size="14" font-weight="700" fill="#ff9b8f" text-anchor="start" xml:space="preserve">  capability: none</text>
+<text x="342" y="139" font-size="14" font-weight="700" fill="#5eead4" text-anchor="start" xml:space="preserve">+ address: example.org</text>
+<rect x="326" y="124" width="6" height="20" fill="#5eead4"/>
+<text x="326" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">New ways in and new</text>
+<text x="326" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">addresses are listed.</text>
+<path d="M609 147l-12-9v18z" fill="#9198a1"/>
+<rect x="614" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="628" y="4" width="181" height="24" fill="#0d1117"/>
+<text x="636" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">3 ask the author</text>
+<rect x="632" y="62" width="248" height="112" rx="4" fill="none" stroke="#6e7681" stroke-width="2"/>
+<rect x="642" y="52" width="134" height="20" fill="#0d1117"/>
+<text x="648" y="67" font-size="14" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">your questions</text>
+<text x="648" y="93" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Who may export?</text>
+<text x="648" y="116" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">What is sent to</text>
+<text x="648" y="139" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">example.org?</text>
+<text x="632" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">You ask before you</text>
+<text x="632" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">install it.</text>
+</g>
+</svg>
