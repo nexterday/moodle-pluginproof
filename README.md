@@ -9,7 +9,7 @@ plugin on a test site that is deleted afterwards. It is made for people who writ
 I work full time as an engineer, and this is a hobby. I am not a world-renowned security expert. The tool is at an
 early stage (version 0.1): it misses faults, and some of its findings are wrong. Take it as a second pair of eyes, not as a certificate.
 
-![Figure 1. Reading the code asks whether a check is missing. Running the plugin asks whether the wrong person sees data. If not, the case is dismissed. If so, it becomes a finding that a person reads.](docs/images/figure-1.svg)
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/figure-1-dark.svg"><img src="docs/images/figure-1-light.svg" width="100%" alt="Figure 1. Two separate passes lead to a finding. Reading the code asks whether a check is missing. Running the plugin asks whether the wrong person sees data. If the answer is no, the case is dismissed. If it is yes, it becomes a finding, and a person reads it and decides."></picture>
 
 *Figure 1. The two passes are separate commands. A dismissed case is not proof that the code is safe.*
 
@@ -33,12 +33,7 @@ The rules are fixed. Your code stays on your computer; only the option `--online
 Version 0.1.0 was tried on 184 plugins of Moodle and about 2,380 public plugins. Findings of medium or higher severity were read by me,
 not by the authors of the plugins. The samples are small.
 
-| Question | Result |
-|:--|:--|
-| Wrong *traced* findings, last three groups of recent plugins | 31 of 83, 22 of 81, 4 of 27 |
-| Wrong *traced* findings, older plugins | 0 of 45 |
-| Wrong *suspected* findings | 12 of 30, before the last correction |
-| Planted faults that `scan` found | 23 of 50 |
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/table-results-dark.svg"><img src="docs/images/table-results-light.svg" width="100%" alt="Wrong traced findings, last three groups of recent plugins: 31 of 83, 22 of 81, 4 of 27. Wrong traced findings, older plugins: 0 of 45. Wrong suspected findings: 12 of 30, before the last correction. Planted faults that scan found: 23 of 50."></picture>
 
 My goal is less than one wrong finding in ten. For recent plugins it is not reached yet. Please read a finding before you send it to an
 author.
