@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 264" role="img" aria-labelledby="t">
+<title id="t">Three steps. The scan says that the page calendar.php has no login check. You read the page: it checks a token instead, so the finding is wrong. You write the rule, the file, the reason and a date into the file .pluginproof.yml. The next scan counts no finding and lists one as suppressed.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="16" y="4" width="191" height="24" fill="#0d1117"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">1 a wrong finding</text>
+<rect x="20" y="62" width="248" height="112" rx="4" fill="none" stroke="#6e7681" stroke-width="2"/>
+<rect x="30" y="52" width="116" height="20" fill="#0d1117"/>
+<text x="36" y="67" font-size="14" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">calendar.php</text>
+<text x="36" y="93" font-size="14" font-weight="700" fill="#ff9b8f" text-anchor="start" xml:space="preserve">login is missing</text>
+<rect x="20" y="78" width="6" height="20" fill="#ff9b8f"/>
+<text x="36" y="116" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">but: checks a token</text>
+<text x="20" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">You read the page. It is</text>
+<text x="20" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">open on purpose.</text>
+<path d="M303 147l-12-9v18z" fill="#9198a1"/>
+<rect x="308" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="322" y="4" width="150" height="24" fill="#0d1117"/>
+<text x="330" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">2 you say why</text>
+<rect x="326" y="62" width="248" height="112" rx="4" fill="none" stroke="#6e7681" stroke-width="2"/>
+<rect x="336" y="52" width="151" height="20" fill="#0d1117"/>
+<text x="342" y="67" font-size="14" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">.pluginproof.yml</text>
+<text x="342" y="93" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">rule: missing-login</text>
+<text x="342" y="116" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">file: calendar.php</text>
+<text x="342" y="139" font-size="14" font-weight="700" fill="#5eead4" text-anchor="start" xml:space="preserve">reason: checks a token</text>
+<rect x="326" y="124" width="6" height="20" fill="#5eead4"/>
+<text x="342" y="162" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">until: 2027-06-30</text>
+<text x="326" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">Without a reason it is not</text>
+<text x="326" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">accepted.</text>
+<path d="M609 147l-12-9v18z" fill="#9198a1"/>
+<rect x="614" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="628" y="4" width="170" height="24" fill="#0d1117"/>
+<text x="636" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">3 the next scan</text>
+<rect x="632" y="62" width="248" height="112" rx="4" fill="none" stroke="#6e7681" stroke-width="2"/>
+<rect x="642" y="52" width="64" height="20" fill="#0d1117"/>
+<text x="648" y="67" font-size="14" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">report</text>
+<text x="648" y="93" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">0 findings</text>
+<text x="648" y="116" font-size="14" font-weight="700" fill="#5eead4" text-anchor="start" xml:space="preserve">1 suppressed</text>
+<rect x="632" y="101" width="6" height="20" fill="#5eead4"/>
+<text x="632" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">It no longer counts. After</text>
+<text x="632" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">the date it comes back.</text>
+</g>
+</svg>
